@@ -228,8 +228,8 @@ struct DeinterlaceOptions {
     # Route user choice into the source open description. Explicit CPU/GPU choices
     # override the generic decode selector for this file only.
     replace_once(root, "src/engine/EngineController.cpp",
-                 """                  const auto& si=activeSource->info();if(si.deinterlaced)snapshot_.sourceNotice+=std::format(L"{}去隔行：{} · {:.3f}i → {:.3f}p",snapshot_.sourceNotice.empty()?L"":L" · ",si.deinterlacePath=="d3d12-video-processor"?L"GPU":L"兼容软解",si.averageFps*0.5,si.averageFps);} """.rstrip(),
-                 """                  const auto& si=activeSource->info();if(si.deinterlaced){
+                 """const auto& si=activeSource->info();if(si.deinterlaced)snapshot_.sourceNotice+=std::format(L"{}去隔行：{} · {:.3f}i → {:.3f}p",snapshot_.sourceNotice.empty()?L"":L" · ",si.deinterlacePath=="d3d12-video-processor"?L"GPU":L"兼容软解",si.averageFps*0.5,si.averageFps);} """.lstrip().rstrip(),
+                 """const auto& si=activeSource->info();if(si.deinterlaced){
                       const bool film=si.deinterlacePath=="bwdif-software"&&options.deinterlaceOptions.output==media::DeinterlaceOutput::Film;
                       const double inputFps=film?si.averageFps:si.averageFps*0.5;
                       snapshot_.sourceNotice+=std::format(L"{}去隔行：{} · {:.3f}i → {:.3f}p",snapshot_.sourceNotice.empty()?L"":L" · ",si.deinterlacePath=="d3d12-video-processor"?L"GPU":L"兼容软解",inputFps,si.averageFps);
@@ -449,8 +449,10 @@ def main() -> int:
             apply(root)
         return 0 if check(root) else 2
     except Exception as exc:
-        print(f"ERROR: {exc}")
+        message = str(exc).encode("ascii", "backslashreplace").decode("ascii")
+        print(f"ERROR: {message}")
         return 2
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

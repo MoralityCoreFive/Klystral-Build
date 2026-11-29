@@ -10,6 +10,7 @@ This is the first automated path to a **separate Klystral Windows application**.
 4. When the run completes, open its Artifacts section and download `klystral-0.3.0-windows-x64`.
 5. Extract `Klystral-0.3.0-win64-portable.zip` to a normal local folder, then launch **Klystral.exe**. Do not run it from inside the ZIP, a cloud-placeholder folder, or a network share.
 6. Keep the `Klystral-0.3.0-corresponding-source.zip` and `SHA256SUMS.txt` with the build. The source archive is included for GPL corresponding-source obligations; the checksum file lets you verify the downloaded ZIPs.
+7. To add the full Veyra 2.2.2 NVIDIA runtime set from a verified local Veyra installation, follow **Import the Veyra NVIDIA runtime set** below. The GitHub workflow itself continues to produce a clean baseline without vendor binaries.
 
 The workflow is manual by default and may also run when build-kit files are pushed to `main` or `master`. It produces build artifacts; it does not publish an official public release or configure an online update channel.
 
@@ -23,9 +24,23 @@ The Direct3D 12 playback path supports NVIDIA RTX GPUs. The engine follows a sel
 - A local Klystral Doctor script that reports Windows, CPU, memory, detected display adapters/drivers and required package-file presence. The report is saved locally and is not uploaded by the script.
 - A pinned source commit, pinned dependency revisions, source archive, package-structure verification, checksums and GitHub build-provenance attestation.
 
-## Deliberate limitations of this first build
+## Baseline package and optional Veyra runtime import
 
-The baseline intentionally omits proprietary NVIDIA/AMD runtime DLLs and model weights. Consequently some DLSS/FSR/XeSS/ANR/RIFE neural enhancement or frame-generation paths may be unavailable even though their source adapters or public SDK headers are present. This is a clean build/test baseline, not a complete hardware-specific AI runtime release. NVIDIA hardware compatibility covers the Direct3D 12 rendering/playback path; vendor-specific AI effects need separately authorized runtime payloads. No unsupported acceleration path is advertised, no vendor DLL is copied from another installation, and no Veyra executable is renamed and passed off as a Klystral build.
+The GitHub workflow intentionally omits proprietary NVIDIA/AMD runtime DLLs and model weights. Consequently some vendor AI effects are unavailable in the baseline ZIP even though the Veyra 2.2.2 source adapters are present. The optional local importer below copies runtime assets from the installed Veyra 2.2.2 NVIDIA package after checking its pinned package manifest and every runtime file hash. It never copies or renames the Veyra application executable.
+
+### Import the Veyra NVIDIA runtime set
+
+The official Veyra 2.2.2 NVIDIA package contains the runtime files used by the same upstream source commit as Klystral 0.3.0. First download/install it from the official [Veyra 2.2.2 release](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.2) and verify the installer or portable ZIP against that release's `SHA256SUMS.txt`. Then extract the Klystral portable ZIP and run PowerShell from its root:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\Import-Veyra-Runtimes.ps1 `
+  -VeyraVersionDirectory "$env:LOCALAPPDATA\Programs\Veyra (NVIDIA)\versions\2.2.2" `
+  -KlystralPackageRoot "$PWD"
+```
+
+The importer verifies the pinned Veyra package-manifest SHA-256 and all 54 runtime payload entries before copying. It places NGX, NR, RTX Video, VFG and DLSSG files under `runtime_local\nvidia`, supporting VFG libraries under `runtime_local\nvidia-vfg`, and the matching AMD FSR/Intel XeSS and capture/model files in their versioned runtime folders. It leaves Veyra's NGX application-identity file out so Klystral keeps its own settings identity. A `KLYSTRAL-VEYRA-RUNTIME-IMPORT.json` records each copied file and hash.
+
+The importer adds the NVIDIA package's experimental and community runtime variants exactly as published by Veyra. The helper and runtime manifest stay in the Klystral package, while the vendor payloads remain out of source Git and the GitHub build artifact. Keep the imported package local unless you have redistribution rights for every included vendor and community asset.
 
 ### Add your own NVIDIA runtime files
 
@@ -46,4 +61,3 @@ The original upstream `LICENSE`, `THIRD_PARTY_NOTICES.md` and dependency notices
 ## If the build fails
 
 Open the failed GitHub Actions run and inspect the first red step. Do not work around source-pin, SDK hash, FFmpeg patch hash, compiler or package verification failures by removing the checks. Save the full log and the `Klystral-Doctor` report from your machine; those are the two useful inputs for diagnosing the failure or a launch problem.
-

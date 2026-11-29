@@ -12,6 +12,7 @@ on:
       - 'KLYSTRAL_*.md'
       - 'README.md'
       - 'Klystral-Doctor.ps1'
+      - 'Import-Veyra-Runtimes.ps1'
       - 'Start-Klystral-Doctor.cmd'
 
 permissions:
@@ -69,6 +70,7 @@ jobs:
           Copy-Item "$env:GITHUB_WORKSPACE\scripts" "$source\klystral-patches\scripts" -Recurse
           Copy-Item "$env:GITHUB_WORKSPACE\KLYSTRAL_*.md" "$source\klystral-patches\" -ErrorAction SilentlyContinue
           Copy-Item "$env:GITHUB_WORKSPACE\NVIDIA-RUNTIME-INSTALL.txt" "$source\klystral-patches\NVIDIA-RUNTIME-INSTALL.txt"
+          Copy-Item "$env:GITHUB_WORKSPACE\Import-Veyra-Runtimes.ps1" "$source\klystral-patches\Import-Veyra-Runtimes.ps1"
           Copy-Item "$env:GITHUB_WORKSPACE\README.md" "$source\klystral-patches\README.md"
           Copy-Item "$env:GITHUB_WORKSPACE\Klystral-Doctor.ps1" "$source\klystral-patches\Klystral-Doctor.ps1"
           Copy-Item "$env:GITHUB_WORKSPACE\Start-Klystral-Doctor.cmd" "$source\klystral-patches\Start-Klystral-Doctor.cmd"
@@ -259,15 +261,16 @@ jobs:
           The playback engine follows the selected compute adapter or Windows' high-performance adapter order,
           supporting NVIDIA RTX GPUs on hybrid systems.
 
-          IMPORTANT: this baseline build intentionally does not include proprietary NVIDIA/AMD runtime DLLs,
-          RIFE/ANR model weights, or other vendor-licensed inference payloads. Some AI enhancement and frame
-          generation paths will therefore be unavailable. Do not mistake this baseline for the full GPU release.
-          To add authorized NVIDIA runtime files yourself, use runtime_local\nvidia and read the README.txt there.
+          This baseline build does not include proprietary vendor runtime DLLs. For the Veyra 2.2.2 NVIDIA
+          runtime set, install and verify the official Veyra release, then run Import-Veyra-Runtimes.ps1 from
+          this package root. It checks the package manifest and every runtime payload hash before copying.
+          To add or replace NVIDIA runtime files manually, use runtime_local\nvidia and read the README.txt there.
           Klystral's own signed update channel is not configured yet, so automatic updates are disabled.
 
           Use Start-Klystral-Doctor.cmd to produce a local hardware/package diagnostic report.
           '@ | Set-Content -Encoding utf8 (Join-Path $stage 'KLYSTRAL-START-HERE.txt')
           Copy-Item "$env:GITHUB_WORKSPACE\Klystral-Doctor.ps1" $stage
+          Copy-Item "$env:GITHUB_WORKSPACE\Import-Veyra-Runtimes.ps1" $stage
           Copy-Item "$env:GITHUB_WORKSPACE\Start-Klystral-Doctor.cmd" $stage
           Copy-Item "$env:GITHUB_WORKSPACE\NVIDIA-RUNTIME-INSTALL.txt" (Join-Path $manualNvidiaRuntime 'README.txt')
           [ordered]@{

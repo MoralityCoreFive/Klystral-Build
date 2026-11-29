@@ -270,6 +270,7 @@ def main() -> int:
             "Internal QML module entry point remains Veyra": 'engine.loadFromModule("Veyra", "Main");' in read(ROOT_TREE / "apps/veyra-qml/main.cpp"),
             "Internal QML module identifier remains Veyra": read(ROOT_TREE / "qml/Veyra/qmldir").startswith("module Veyra\n"),
             "Klystral English UI catalog translations": english_ui_catalog_complete(ROOT_TREE / "i18n/catalog.json"),
+            "GTA 6 console first-run default profile": 'entry.name = L"GTA 6 Console (NVIDIA)"' in read(ROOT_TREE / "src/ui/PlayerUiFacade.cpp"),
             "Upstream licence retained": (ROOT_TREE / "LICENSE").is_file(),
             "Third-party notices retained": (ROOT_TREE / "THIRD_PARTY_NOTICES.md").is_file(),
         }
@@ -413,6 +414,75 @@ QObject* QmlPlayerBridge::updates() const'''
     if n != 1:
         raise RuntimeError("Could not safely replace the inherited PSN guide link")
     write(remote, remote_text)
+
+    # Seed a user-editable GTA 6 console preset on a clean Klystral install.
+    # Existing user sessions and presets always take priority.
+    facade = ROOT_TREE / "src/ui/PlayerUiFacade.cpp"
+    facade_text = read(facade)
+    profile_helper = '''veyra::engine::PresetEntry gta6ConsolePreset() {
+    using namespace veyra::engine;
+    EnhancementSettings settings;
+    settings.nr = false;
+    settings.sr = true;
+    settings.srTarget = pipeline::SrTarget::Uhd4K;
+    settings.videoSrQuality = videoSrQualityFor(VideoSrFamily::Standard, 2);
+    settings.multiplier = 2;
+    settings.frameGenerationBackend = FrameGenerationBackend::Vfg;
+    settings.vfgQuality = 1; // Medium
+    settings.flow = FlowQuality::Balanced;
+    settings.opticalFlowBackend = OpticalFlowBackend::Nvidia;
+    settings.content = ContentRate::Auto;
+
+    PresetEntry entry;
+    entry.name = L"GTA 6 Console (NVIDIA)";
+    entry.note = L"For console capture, use 1440p60 NV12 SDR / BT.709, or P010 + HDR/PQ for native HDR10. Auto cadence removal and 2X frame generation; NVIDIA VFG and RTX Video SR Standard/Medium activate when their required runtimes are available.";
+    entry.kind = ChainMode::List;
+    entry.builtin = false;
+    entry.contents = presetContentMask(PresetContent::Chain) |
+                     presetContentMask(PresetContent::Color) |
+                     presetContentMask(PresetContent::FrameGeneration) |
+                     presetContentMask(PresetContent::Flow);
+    entry.chain = toChain(settings);
+    entry.color = settings.color;
+    entry.fg = {settings.multiplier, settings.frameGenerationBackend, settings.vfgQuality};
+    entry.globals = ChainGlobalSettings::capture(settings);
+    entry.flow = PresetFlowSettings::capture(settings);
+    return entry;
+}
+
+'''
+    profile_anchor = "// Network buffering keeps the playback position frozen"
+    if facade_text.count(profile_anchor) != 1 or "gta6ConsolePreset()" in facade_text:
+        raise RuntimeError("Could not safely add the GTA 6 console profile helper")
+    facade_text = facade_text.replace(profile_anchor, profile_helper + profile_anchor, 1)
+    old_legacy_tail = '''    if (imported.empty()) return true;
+    if (!presets_.importLegacy(imported)) { error_ = presets_.error(); return false; }
+    return true;
+}'''
+    new_legacy_tail = '''    if (!imported.empty() && !presets_.importLegacy(imported)) { error_ = presets_.error(); return false; }
+
+    // Give a clean Klystral install a useful console-game starting point. The
+    // profile lives in the user's library and can be changed or removed; an
+    // existing session, preset library, or legacy profile always takes priority.
+    const auto exists = [](const std::filesystem::path& path) {
+        std::error_code ec;
+        return std::filesystem::exists(path, ec);
+    };
+    const bool hasSavedState = exists(dataDirectory_ / L"presets.v1") ||
+        exists(dataDirectory_ / L"chain-session.v1") || exists(dataDirectory_ / L"ui-session.v1") ||
+        exists(dataDirectory_ / L"user-presets.v1") || exists(dataDirectory_ / L"nr-presets.v1");
+    if (!hasSavedState && presets_.entries().empty()) {
+        if (!presets_.put(gta6ConsolePreset()) || !presets_.setDefault(presets_.entries().size() - 1)) {
+            error_ = presets_.error();
+            return false;
+        }
+    }
+    return true;
+}'''
+    if facade_text.count(old_legacy_tail) != 1:
+        raise RuntimeError("Could not safely seed the GTA 6 console default profile")
+    facade_text = facade_text.replace(old_legacy_tail, new_legacy_tail, 1)
+    write(facade, facade_text)
 
     # Disable default network update checks until an owned repository/key is configured.
     update_header = ROOT_TREE / "include/veyra/ui/UpdateChecker.h"

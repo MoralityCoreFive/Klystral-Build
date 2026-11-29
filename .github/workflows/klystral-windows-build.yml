@@ -61,11 +61,14 @@ jobs:
           python "$env:GITHUB_WORKSPACE\apply_klystral_portable_base.py" --root $source --apply
           python "$source\scripts\klystral-rebrand-check.py" $source
           python "$env:GITHUB_WORKSPACE\apply_klystral_portable_base.py" --root $source --check
+          python "$env:GITHUB_WORKSPACE\apply_klystral_manual_nvidia_runtime.py" --root $source --apply
+          python "$env:GITHUB_WORKSPACE\apply_klystral_manual_nvidia_runtime.py" --root $source --check
           New-Item -ItemType Directory -Force "$source\klystral-patches" | Out-Null
           Copy-Item "$env:GITHUB_WORKSPACE\apply_klystral_*.py" "$source\klystral-patches\"
           Copy-Item "$env:GITHUB_WORKSPACE\assets" "$source\klystral-patches\assets" -Recurse
           Copy-Item "$env:GITHUB_WORKSPACE\scripts" "$source\klystral-patches\scripts" -Recurse
           Copy-Item "$env:GITHUB_WORKSPACE\KLYSTRAL_*.md" "$source\klystral-patches\" -ErrorAction SilentlyContinue
+          Copy-Item "$env:GITHUB_WORKSPACE\NVIDIA-RUNTIME-INSTALL.txt" "$source\klystral-patches\NVIDIA-RUNTIME-INSTALL.txt"
           Copy-Item "$env:GITHUB_WORKSPACE\README.md" "$source\klystral-patches\README.md"
           Copy-Item "$env:GITHUB_WORKSPACE\Klystral-Doctor.ps1" "$source\klystral-patches\Klystral-Doctor.ps1"
           Copy-Item "$env:GITHUB_WORKSPACE\Start-Klystral-Doctor.cmd" "$source\klystral-patches\Start-Klystral-Doctor.cmd"
@@ -194,7 +197,8 @@ jobs:
         run: |
           $stage = 'C:\out\Klystral-0.3.0-win64'
           $versionRoot = Join-Path $stage 'versions\0.3.0'
-          New-Item -ItemType Directory -Force $stage, $versionRoot, "$versionRoot\qml", "$versionRoot\licenses" | Out-Null
+          $manualNvidiaRuntime = Join-Path $stage 'runtime_local\nvidia'
+          New-Item -ItemType Directory -Force $stage, $versionRoot, "$versionRoot\qml", "$versionRoot\licenses", $manualNvidiaRuntime | Out-Null
           Copy-Item C:\b\veyra_portable_launcher.exe "$stage\Klystral.exe"
           Copy-Item C:\b\veyra_qml_ui.exe $versionRoot
           Copy-Item C:\b\veyra_update_worker.exe $versionRoot
@@ -258,12 +262,14 @@ jobs:
           IMPORTANT: this baseline build intentionally does not include proprietary NVIDIA/AMD runtime DLLs,
           RIFE/ANR model weights, or other vendor-licensed inference payloads. Some AI enhancement and frame
           generation paths will therefore be unavailable. Do not mistake this baseline for the full GPU release.
+          To add authorized NVIDIA runtime files yourself, use runtime_local\nvidia and read the README.txt there.
           Klystral's own signed update channel is not configured yet, so automatic updates are disabled.
 
           Use Start-Klystral-Doctor.cmd to produce a local hardware/package diagnostic report.
           '@ | Set-Content -Encoding utf8 (Join-Path $stage 'KLYSTRAL-START-HERE.txt')
           Copy-Item "$env:GITHUB_WORKSPACE\Klystral-Doctor.ps1" $stage
           Copy-Item "$env:GITHUB_WORKSPACE\Start-Klystral-Doctor.cmd" $stage
+          Copy-Item "$env:GITHUB_WORKSPACE\NVIDIA-RUNTIME-INSTALL.txt" (Join-Path $manualNvidiaRuntime 'README.txt')
           [ordered]@{
             product = 'Klystral'; version = '0.3.0'; architecture = 'windows-x64'
             upstreamRepository = $env:UPSTREAM_REPOSITORY; upstreamTag = $env:UPSTREAM_TAG

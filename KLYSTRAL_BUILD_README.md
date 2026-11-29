@@ -27,6 +27,10 @@ The Direct3D 12 playback path supports NVIDIA RTX GPUs. The engine follows a sel
 
 The baseline intentionally omits proprietary NVIDIA/AMD runtime DLLs and model weights. Consequently some DLSS/FSR/XeSS/ANR/RIFE neural enhancement or frame-generation paths may be unavailable even though their source adapters or public SDK headers are present. This is a clean build/test baseline, not a complete hardware-specific AI runtime release. NVIDIA hardware compatibility covers the Direct3D 12 rendering/playback path; vendor-specific AI effects need separately authorized runtime payloads. No unsupported acceleration path is advertised, no vendor DLL is copied from another installation, and no Veyra executable is renamed and passed off as a Klystral build.
 
+### Add your own NVIDIA runtime files
+
+The portable package includes an empty `runtime_local\nvidia` folder with a `README.txt`. You can put authorized runtime files there yourself; Klystral detects DLSS SR (`nvngx_dlss.dll`), RTX Video HDR (`nvngx_truehdr.dll`), RTX Video SR (`nvngx_vsr.dll`), and the NVIDIA-original NR runtime (`nvngx_dlssnr.dll`) from that folder. The root NR DLL is used for the NVIDIA-original RTX 50 path. If you keep multiple NR variants, place them in `nr-original` and `nr-ampere`; the matching subfolder takes precedence. Keep companion DLLs and model files from the same runtime package together, and restart Klystral after adding files. The app does not fetch or redistribute these proprietary runtimes.
+
 The application still requires Windows 11 x64 and a compatible DirectX 12 GPU. The cloud runner can compile the DirectX code, but it cannot validate image quality, frame pacing or actual output on your physical GPU. Those checks must be run on the target PC.
 
 ## First-run diagnostics

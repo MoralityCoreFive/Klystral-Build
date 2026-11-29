@@ -1,0 +1,26 @@
+KLYSTRAL — MANUAL NVIDIA RUNTIME FILES
+
+Place separately obtained, authorized NVIDIA runtime files in this folder:
+
+  <Klystral portable folder>\runtime_local\nvidia\
+
+Directly recognized runtime DLLs include:
+
+  nvngx_dlss.dll       DLSS Super Resolution
+  nvngx_truehdr.dll    RTX Video HDR
+  nvngx_vsr.dll        RTX Video Super Resolution
+  nvngx_dlssnr.dll     NVIDIA-original Neural Rendering on supported RTX 50 GPUs
+
+For side-by-side NR runtime variants, preserve these folders instead:
+
+  nr-original\nvngx_dlssnr.dll   NVIDIA-original runtime; preferred over the root DLL
+  nr-ampere\nvngx_dlssnr.dll     Ampere-compatible runtime variant
+
+This build loads DLSS NR through the direct NGX runtime DLL. A Streamline header,
+feature ID, or plugin by itself is not a substitute for nvngx_dlssnr.dll. Keep any
+companion runtime DLLs and model files from the same authorized package together;
+do not mix files from different runtime releases. Restart Klystral after adding or
+replacing files so its capability scan is refreshed.
+
+Klystral does not include or redistribute these proprietary runtime payloads.
+

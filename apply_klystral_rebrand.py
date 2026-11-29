@@ -184,6 +184,8 @@ def main() -> int:
             "Updater has no implicit repository": 'QUrl endpoint = veyra::portable::releaseApiUrl()' in read(ROOT_TREE / "include/veyra/ui/UpdateChecker.h"),
             "Updater checks for missing endpoint": 'if (endpoint_.isEmpty())' in read(ROOT_TREE / "src/ui/UpdateChecker.cpp"),
             "Klystral icon present": (ROOT_TREE / "assets/veyra.ico").is_file(),
+            "Internal QML import directory remains Veyra": 'QStringLiteral("/qml/Veyra")' in read(ROOT_TREE / "apps/veyra-qml/main.cpp"),
+            "Internal QML module identifier remains Veyra": read(ROOT_TREE / "qml/Veyra/qmldir").startswith("module Veyra\n"),
             "Upstream licence retained": (ROOT_TREE / "LICENSE").is_file(),
             "Third-party notices retained": (ROOT_TREE / "THIRD_PARTY_NOTICES.md").is_file(),
         }
@@ -245,6 +247,8 @@ def main() -> int:
     main_cpp = ROOT_TREE / "apps/veyra-qml/main.cpp"
     replace_text(main_cpp, [
         ("Veyra", "Klystral"),
+        # The QML import URI remains Veyra for module/resource compatibility.
+        ('QStringLiteral("/qml/Klystral")', 'QStringLiteral("/qml/Veyra")'),
         ("veyra-crash-", "klystral-crash-"),
         ("veyra-last-failure", "klystral-last-failure"),
         ("veyra-qml.old.log", "klystral.old.log"),

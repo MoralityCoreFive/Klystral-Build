@@ -15,6 +15,8 @@ The workflow is manual by default and may also run when build-kit files are push
 
 ## What the 0.3.0 baseline contains
 
+The Direct3D 12 playback path supports NVIDIA RTX GPUs. The engine follows a selected compute adapter or Windows' high-performance adapter order, so a discrete RTX adapter is preferred on hybrid systems.
+
 - Klystral product identity, isolated settings/profile identity and its own portable launcher.
 - The Klystral 0.2.0 deinterlacing improvements: Automatic, D3D12 GPU, CPU BWDIF and Off, plus Film/Video cadence and field-order selection for the CPU path.
 - A generic portable marker so the launcher can start a baseline build without pretending it is an NVIDIA-only or AMD-only runtime package.
@@ -23,7 +25,7 @@ The workflow is manual by default and may also run when build-kit files are push
 
 ## Deliberate limitations of this first build
 
-The baseline intentionally omits proprietary NVIDIA/AMD runtime DLLs and model weights. Consequently some DLSS/FSR/XeSS/ANR/RIFE neural enhancement or frame-generation paths may be unavailable even though their source adapters or public SDK headers are present. This is a clean build/test baseline, not a complete hardware-specific AI runtime release. No unsupported acceleration path is advertised, no vendor DLL is copied from another installation, and no Veyra executable is renamed and passed off as a Klystral build.
+The baseline intentionally omits proprietary NVIDIA/AMD runtime DLLs and model weights. Consequently some DLSS/FSR/XeSS/ANR/RIFE neural enhancement or frame-generation paths may be unavailable even though their source adapters or public SDK headers are present. This is a clean build/test baseline, not a complete hardware-specific AI runtime release. NVIDIA hardware compatibility covers the Direct3D 12 rendering/playback path; vendor-specific AI effects need separately authorized runtime payloads. No unsupported acceleration path is advertised, no vendor DLL is copied from another installation, and no Veyra executable is renamed and passed off as a Klystral build.
 
 The application still requires Windows 11 x64 and a compatible DirectX 12 GPU. The cloud runner can compile the DirectX code, but it cannot validate image quality, frame pacing or actual output on your physical GPU. Those checks must be run on the target PC.
 
@@ -40,3 +42,4 @@ The original upstream `LICENSE`, `THIRD_PARTY_NOTICES.md` and dependency notices
 ## If the build fails
 
 Open the failed GitHub Actions run and inspect the first red step. Do not work around source-pin, SDK hash, FFmpeg patch hash, compiler or package verification failures by removing the checks. Save the full log and the `Klystral-Doctor` report from your machine; those are the two useful inputs for diagnosing the failure or a launch problem.
+

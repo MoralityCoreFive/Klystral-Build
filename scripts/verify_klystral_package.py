@@ -17,6 +17,7 @@ REQUIRED = (
     f"versions/{VERSION}/veyra_qml_ui.exe",
     f"versions/{VERSION}/veyra_update_worker.exe",
     f"versions/{VERSION}/veyra_frame_analyzer.exe",
+    f"versions/{VERSION}/qml/Veyra/qmldir",
     f"versions/{VERSION}/qml/QtCore/qmldir",
     f"versions/{VERSION}/qml/QtCore/qtqmlcoreplugin.dll",
     f"versions/{VERSION}/qml/QtQuick/Dialogs/qmldir",
@@ -42,6 +43,9 @@ def check_stage(root: Path) -> list[str]:
         path = root / Path(rel)
         if not path.is_file():
             errors.append(f"required file missing: {rel}")
+    module_qmldir = root / "versions" / VERSION / "qml" / "Veyra" / "qmldir"
+    if module_qmldir.is_file() and not module_qmldir.read_text(encoding="utf-8-sig").startswith("module Veyra\n"):
+        errors.append("the inherited QML import directory must declare module Veyra")
     for rel in ("Klystral.exe", f"versions/{VERSION}/veyra_qml_ui.exe", f"versions/{VERSION}/veyra_update_worker.exe", f"versions/{VERSION}/veyra_frame_analyzer.exe"):
         path = root / Path(rel)
         if path.is_file() and path.read_bytes()[:2] != b"MZ":
@@ -84,6 +88,11 @@ def check_zip(path: Path) -> list[str]:
             for rel in REQUIRED:
                 if rel not in files:
                     errors.append(f"ZIP missing required entry: {rel}")
+            try:
+                if not archive.read(f"versions/{VERSION}/qml/Veyra/qmldir").decode("utf-8-sig").startswith("module Veyra\n"):
+                    errors.append("ZIP QML import directory does not declare module Veyra")
+            except KeyError:
+                pass
             for rel in ("Klystral.exe", f"versions/{VERSION}/veyra_qml_ui.exe",
                         f"versions/{VERSION}/veyra_update_worker.exe",
                         f"versions/{VERSION}/veyra_frame_analyzer.exe"):
@@ -136,3 +145,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

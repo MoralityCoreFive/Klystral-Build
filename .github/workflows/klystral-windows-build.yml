@@ -246,6 +246,8 @@ jobs:
           Launch Klystral.exe. This is a standalone portable package; Veyra does not need to be installed.
           Extract the entire ZIP into a normal local folder before launching. Do not run it from inside the ZIP,
           a cloud placeholder folder, or a network share. Windows 11 x64 and a compatible DirectX 12 GPU are required.
+          The playback engine follows the selected compute adapter or Windows' high-performance adapter order,
+          supporting NVIDIA RTX GPUs on hybrid systems.
 
           IMPORTANT: this baseline build intentionally does not include proprietary NVIDIA/AMD runtime DLLs,
           RIFE/ANR model weights, or other vendor-licensed inference payloads. Some AI enhancement and frame

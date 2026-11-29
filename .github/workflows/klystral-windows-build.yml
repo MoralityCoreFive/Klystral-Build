@@ -182,6 +182,8 @@ jobs:
         run: |
           cmake --build C:\b --parallel --target veyra_ui_contract_tests veyra_network_interlace_tests
           New-Item -ItemType Directory -Force C:\klystral-test-profile | Out-Null
+          Copy-Item C:\v\installed\x64-windows\bin\*.dll C:\b -Force
+          Copy-Item C:\dovi\bin\*.dll C:\b -Force
           $env:PATH = "C:\v\installed\x64-windows\bin;C:\dovi\bin;$env:PATH"
           & C:\b\veyra_ui_contract_tests.exe C:\klystral-test-profile
           if ($LASTEXITCODE -ne 0) { throw "UI contract tests failed: $LASTEXITCODE" }

@@ -97,7 +97,7 @@ def patch_intro(path: Path) -> None:
     value = read(path)
     # Replace the old three-piece Veyra paper-mark sequence with one Klystral lockup.
     pattern = re.compile(
-        r"    // The paper layers, far to near, each decoded at their resting size\..*?\n"
+        r"    // The paper layers, far to near, each decoded at its resting size\..*?\n"
         r"    Image \{\n        x: intro\.target\.x",
         re.S,
     )
@@ -649,3 +649,4 @@ The launcher/installer packaging path requires a complete audited GPU stage and 
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

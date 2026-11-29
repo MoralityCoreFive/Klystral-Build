@@ -213,6 +213,12 @@ jobs:
           }
           Copy-Item C:\v\installed\x64-windows\bin\*.dll $versionRoot
           Copy-Item C:\dovi\bin\*.dll $versionRoot
+          $opensslBin = 'C:\Program Files\OpenSSL\bin'
+          foreach ($name in 'libcrypto-3-x64.dll', 'libssl-3-x64.dll') {
+            $opensslDll = Join-Path $opensslBin $name
+            if (-not (Test-Path -LiteralPath $opensslDll -PathType Leaf)) { throw "Required OpenSSL runtime DLL missing: $opensslDll" }
+            Copy-Item -LiteralPath $opensslDll -Destination $versionRoot
+          }
           $savedPath = $env:PATH
           try {
             $env:PATH = "$env:QT_ROOT_DIR\bin;$env:SystemRoot\System32;$env:SystemRoot"
@@ -265,6 +271,11 @@ jobs:
             workflowRun = $env:GITHUB_RUN_ID; runner = "$env:ImageOS $env:ImageVersion"
             msvc = $env:VCToolsVersion; windowsSdk = $env:WindowsSDKVersion; qt = $env:QT_VERSION
             vcpkgCommit = $env:VCPKG_COMMIT; vcpkgPackages = (Get-Content C:\vcpkg-list.txt)
+            openssl = @{
+              version = (Get-Item (Join-Path $opensslBin 'libcrypto-3-x64.dll')).VersionInfo.ProductVersion
+              runtimeFiles = @('libcrypto-3-x64.dll', 'libssl-3-x64.dll')
+              source = 'Windows 2022 runner image'
+            }
             sdkPins = (Get-Content C:\sdk-manifest.json -Raw | ConvertFrom-Json)
             packageFlavor = 'GENERIC'
             omitted = @('proprietary GPU runtime DLLs','RIFE and ANR model weights','vendor-specific inference payloads')
@@ -278,6 +289,41 @@ jobs:
           Get-ChildItem C:\out\*.zip | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName).Hash.ToLowerInvariant(), $_.Name } |
             Set-Content -Encoding utf8 C:\out\SHA256SUMS.txt
           "STAGE=$stage" >> $env:GITHUB_ENV
+
+      - name: Smoke-test staged Windows launcher
+        run: |
+          $stage = 'C:\out\Klystral-0.3.0-win64'
+          $log = 'C:\out\klystral-launch-smoke.log'
+          $testRoot = 'C:\klystral-launch-smoke'
+          if (Test-Path -LiteralPath $log) { throw "Smoke log already exists: $log" }
+          New-Item -ItemType Directory -Force $testRoot | Out-Null
+          $oldLog = $env:VEYRA_LOG_FILE
+          $oldCache = $env:VEYRA_TEST_QML_CACHE_ROOT
+          $process = $null
+          try {
+            $env:VEYRA_LOG_FILE = $log
+            $env:VEYRA_TEST_QML_CACHE_ROOT = Join-Path $testRoot 'qmlcache'
+            $data = Join-Path $testRoot 'userdata'
+            $process = Start-Process -FilePath (Join-Path $stage 'Klystral.exe') -WorkingDirectory $stage `
+              -ArgumentList @('--data-dir', $data, '--exit-after', '7000') -WindowStyle Hidden -PassThru
+            $deadline = (Get-Date).AddSeconds(30)
+            $text = ''
+            do {
+              Start-Sleep -Milliseconds 250
+              $process.Refresh()
+              if (Test-Path -LiteralPath $log) { $text = Get-Content -LiteralPath $log -Raw }
+              if ($text -match 'No module named|no root object') { throw "QML startup failure: $log" }
+              if ($process.HasExited -and $text -notmatch 'stage=qml-window-ready') { throw "Klystral exited before the UI became ready: $log" }
+            } while ($text -notmatch 'stage=qml-window-ready' -and (Get-Date) -lt $deadline)
+            if ($text -notmatch 'stage=qml-window-ready') { throw "Klystral UI did not become ready within 30 seconds: $log" }
+          } finally {
+            if ($process) {
+              $process.Refresh()
+              if (-not $process.HasExited) { & taskkill.exe /PID $process.Id /T /F | Out-Null }
+            }
+            $env:VEYRA_LOG_FILE = $oldLog
+            $env:VEYRA_TEST_QML_CACHE_ROOT = $oldCache
+          }
 
       - name: Create corresponding GPL source archive
         run: |
@@ -315,4 +361,3 @@ jobs:
         with:
           subject-path: |
             C:\out\*.zip
-

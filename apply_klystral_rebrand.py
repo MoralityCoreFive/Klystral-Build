@@ -17,6 +17,48 @@ ROOT = Path(__file__).resolve().parent
 ASSETS = ROOT / "assets"
 BASE = "project(veyra VERSION 2.2.2 LANGUAGES C CXX)"
 
+# Product-facing Chinese strings introduced by the Klystral fork, plus inherited
+# UI strings that were missing English catalog entries. Keep these source keys
+# aligned with the strings after the rebrand pass below.
+ENGLISH_UI_TRANSLATIONS = {
+    "Klystral 是独立开源分支，欢迎了解项目 →": "Klystral is an independent open-source fork. Learn about the project →",
+    "项目说明": "About the project",
+    "隔行处理方式": "Deinterlace mode",
+    "只处理被标记为隔行的视频。自动保留原有硬件优先策略；GPU 强制使用 D3D12 视频处理器；CPU 使用 BWDIF。下次打开视频生效。": "Only deinterlace videos marked as interlaced. Automatic mode keeps the existing hardware-first strategy; GPU mode forces the D3D12 video processor; CPU mode uses BWDIF. Changes take effect the next time you open a video.",
+    "当前软件包没有可用的去隔行滤镜模块": "This package does not include an available deinterlacing filter module.",
+    "自动（推荐）": "Auto (Recommended)",
+    "BWDIF 输出帧率": "BWDIF output frame rate",
+    "仅用于 CPU BWDIF（包括自动模式回退到软解时）：电影模式保留 25p/30p；视频模式输出 50p/60p。D3D12 路径固定为场率输出。": "Applies only to CPU BWDIF (including automatic fallback to software decoding): Film mode preserves 25p/30p; Video mode outputs 50p/60p. The D3D12 path always outputs at the field rate.",
+    "电影 25p/30p": "Film 25p/30p",
+    "视频 50p/60p": "Video 50p/60p",
+    "BWDIF 场顺序": "BWDIF field order",
+    "自动检测适用于大多数素材；只有画面出现梳齿或抖动时才手动指定。": "Auto-detect works for most footage. Specify the field order manually only if you see combing or judder.",
+    "上场优先": "Top field first",
+    "下场优先": "Bottom field first",
+    "正在识别 Klystral 音频…": "Recognizing Klystral audio…",
+    "NVIDIA Smooth Motion 正作用于 Klystral": "NVIDIA Smooth Motion is active for Klystral",
+    "在 NVIDIA App → 图形 → 程序设置里对 Klystral（veyra_qml_ui.exe）关闭 Smooth Motion。": "In NVIDIA App → Graphics → Program Settings, turn off Smooth Motion for Klystral (veyra_qml_ui.exe).",
+    "%1 注入了 Klystral": "%1 injected into Klystral",
+    "显示器的可变刷新正在跟随 Klystral": "The display's variable refresh rate is following Klystral",
+    "若画面闪烁或有果冻感：在 NVIDIA 控制面板对 Klystral 设“显示器技术：固定刷新”，或在 Klystral 里开启可变刷新。": "If the picture flickers or looks wobbly, set “Monitor Technology” to “Fixed Refresh” for Klystral in NVIDIA Control Panel, or enable variable refresh in Klystral.",
+    "无法重启 Klystral，请重试": "Could not restart Klystral. Please try again.",
+    "全屏期间显存持续增长了 %1 GB，已退出全屏保护播放；当前会话使用窗口播放。增强设置保留。": "Video memory kept increasing by %1 GB in fullscreen, so fullscreen was closed to protect playback. This session is now using windowed playback. Enhanced settings are unchanged.",
+    "检测到 OBS 游戏采集和小飞机（RTSS）同时注入 Klystral。两者默认的挂钩方式冲突，OBS 游戏采集可能抓不到画面（任何 D3D12 程序都一样）。": "OBS Game Capture and MSI Afterburner (RTSS) are both hooked into Klystral. Their default hooks conflict, so OBS may fail to capture the video. This can affect any D3D12 app.",
+    "上次 Klystral 异常退出（崩溃在 %1）": "Klystral did not shut down correctly last time (crashed at %1)",
+    "此键用于系统或 Klystral 快捷键，请换一个键。": "This key is reserved by Windows or a Klystral shortcut. Choose another key.",
+    "另一个 Klystral 窗口正在下载模型": "Another Klystral window is downloading a model",
+    "Klystral 虚拟扬声器 · %1": "Klystral Virtual Speaker · %1",
+    "采集设备查询超时。请关闭占用采集卡的软件。如果驱动一直未返回，请重启 Klystral。": "The capture device query timed out. Close any software using the capture card. If the driver does not respond, restart Klystral.",
+    "Klystral 颜色预设 (*.vpcolor);;所有文件 (*.*)": "Klystral color presets (*.vpcolor);;All files (*.*)",
+    "Klystral 颜色预设 (*.vpcolor)": "Klystral color preset (*.vpcolor)",
+    "采集卡驱动响应缓慢（已等待 %1 秒）。可以停止采集或退出 Klystral。": "The capture card driver is responding slowly (waited %1 seconds). You can stop capture or exit Klystral.",
+    "Klystral 启动项已指向其他位置。请先移除原来的启动项。": "The Klystral startup entry points to a different location. Remove the old startup entry first.",
+    "Klystral 预设 (*.vpreset);;所有文件 (*)": "Klystral presets (*.vpreset);;All files (*)",
+    "Klystral 预设 (*.vpreset)": "Klystral preset (*.vpreset)",
+    "虚拟摄像机已启用，在直播软件中选择 Klystral Virtual Camera": "The virtual camera is enabled. Select Klystral Virtual Camera in your streaming software.",
+    "已卸载当前用户的 Klystral 虚拟摄像机": "The Klystral virtual camera has been uninstalled for the current user.",
+}
+
 
 def read(path: Path) -> str:
     return path.read_text(encoding="utf-8")
@@ -55,6 +97,46 @@ def transform_catalog(path: Path) -> None:
             return node.replace("Veyra", "Klystral")
         return node
     write(path, json.dumps(visit(data), ensure_ascii=False, indent=2) + "\n")
+
+
+def add_english_ui_translations(path: Path) -> None:
+    data = json.loads(read(path))
+    entries = data.setdefault("entries", [])
+    for source, translation in ENGLISH_UI_TRANSLATIONS.items():
+        matches = [entry for entry in entries
+                   if entry.get("zh") == source and not entry.get("ctx")]
+        if matches:
+            for entry in matches:
+                entry["en"] = translation
+        else:
+            entries.append({"zh": source, "en": translation})
+    write(path, json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+
+
+def english_ui_catalog_complete(path: Path) -> bool:
+    data = json.loads(read(path))
+    entries = data.get("entries", [])
+    for source, translation in ENGLISH_UI_TRANSLATIONS.items():
+        if not any(entry.get("zh") == source and not entry.get("ctx")
+                   and entry.get("en") == translation for entry in entries):
+            return False
+    return True
+
+
+def rebrand_cpp_catalog_source_keys(tree: Path) -> None:
+    """Keep C++ tr() source strings aligned with the rebranded catalog keys."""
+    for path in (tree / "src/ui").rglob("*"):
+        if path.suffix not in (".cpp", ".h"):
+            continue
+        value = read(path)
+        original = value
+        for source in ENGLISH_UI_TRANSLATIONS:
+            if "Klystral" not in source:
+                continue
+            inherited = source.replace("Klystral", "Veyra")
+            value = value.replace(inherited, source)
+        if value != original:
+            write(path, value)
 
 
 def rebrand_qml_tree(tree: Path) -> None:
@@ -179,7 +261,7 @@ def main() -> int:
 
     if args.check:
         checks = {
-            "Klystral project/version": "project(klystral VERSION 0.1.0 LANGUAGES C CXX)" in read(cmake),
+            "Klystral project/version": bool(re.search(r"project\(klystral VERSION \d+\.\d+\.\d+ LANGUAGES C CXX\)", read(cmake))),
             "Klystral portable launcher": 'launcherName = L"Klystral.exe"' in read(ROOT_TREE / "include/veyra/base/PortableLayout.h"),
             "Updater has no implicit repository": 'QUrl endpoint = veyra::portable::releaseApiUrl()' in read(ROOT_TREE / "include/veyra/ui/UpdateChecker.h"),
             "Updater checks for missing endpoint": 'if (endpoint_.isEmpty())' in read(ROOT_TREE / "src/ui/UpdateChecker.cpp"),
@@ -187,6 +269,7 @@ def main() -> int:
             "Internal QML import directory remains Veyra": 'QStringLiteral("/qml/Veyra")' in read(ROOT_TREE / "apps/veyra-qml/main.cpp"),
             "Internal QML module entry point remains Veyra": 'engine.loadFromModule("Veyra", "Main");' in read(ROOT_TREE / "apps/veyra-qml/main.cpp"),
             "Internal QML module identifier remains Veyra": read(ROOT_TREE / "qml/Veyra/qmldir").startswith("module Veyra\n"),
+            "Klystral English UI catalog translations": english_ui_catalog_complete(ROOT_TREE / "i18n/catalog.json"),
             "Upstream licence retained": (ROOT_TREE / "LICENSE").is_file(),
             "Third-party notices retained": (ROOT_TREE / "THIRD_PARTY_NOTICES.md").is_file(),
         }
@@ -506,9 +589,11 @@ QObject* QmlPlayerBridge::updates() const'''
     replace_sponsor_panel(ROOT_TREE / "qml/Veyra/SponsorPanel.qml")
 
     # Update translated, visible product references while retaining upstream URLs in translations.
+    rebrand_cpp_catalog_source_keys(ROOT_TREE)
     catalog = ROOT_TREE / "i18n/catalog.json"
     if catalog.is_file():
         transform_catalog(catalog)
+        add_english_ui_translations(catalog)
 
     # Drop in brand art. Original asset file names are kept because the QRC/CMake manifests use them.
     asset_map = {
@@ -655,3 +740,4 @@ The launcher/installer packaging path requires a complete audited GPU stage and 
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

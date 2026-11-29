@@ -7,4 +7,3 @@ This is the reproducible Windows build kit for Klystral, an independent GPL-3.0 
 The included 0.3.0 patch adds a generic portable marker for the baseline package. Proprietary GPU runtime DLLs and model weights are intentionally omitted; advanced vendor-specific paths are not promised in this baseline. The updater remains disabled until Klystral has its own repository and signing key.
 
 The kit does not contain a compiled EXE. It contains the source patchers, brand assets, package verifier, local diagnostics script and a Windows build workflow. See [`KLYSTRAL_BUILD_STATUS.md`](KLYSTRAL_BUILD_STATUS.md) for exactly what has and has not been validated, and [`KLYSTRAL_ROADMAP.md`](KLYSTRAL_ROADMAP.md) for the next product features and their acceptance criteria.
-

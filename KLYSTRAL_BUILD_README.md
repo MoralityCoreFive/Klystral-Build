@@ -1,0 +1,42 @@
+# Klystral 0.3.0 — Windows build kit
+
+This is the first automated path to a **separate Klystral Windows application**. It does not install Veyra, use a Veyra install, or rename a Veyra release binary. The workflow fetches the open-source upstream source at a pinned commit, applies the Klystral patches, compiles the program on a Windows 2022 runner, and assembles a portable folder with its own `Klystral.exe` launcher and user-data identity.
+
+## Build it without Visual Studio on your PC
+
+1. Create a new repository in your GitHub account, for example `Klystral-Build`. Do not upload this into the original Veyra repository.
+2. Extract the entire build-kit ZIP and upload the contents to the root of that new repository. The `.github/workflows/klystral-windows-build.yml` file must remain in that exact path.
+3. In the repository, open **Actions → Klystral Windows build → Run workflow**. GitHub's Windows runner does the MSVC, Qt, FFmpeg and SDK build; Visual Studio does not need to be installed on your own PC.
+4. When the run completes, open its Artifacts section and download `klystral-0.3.0-windows-x64`.
+5. Extract `Klystral-0.3.0-win64-portable.zip` to a normal local folder, then launch **Klystral.exe**. Do not run it from inside the ZIP, a cloud-placeholder folder, or a network share.
+6. Keep the `Klystral-0.3.0-corresponding-source.zip` and `SHA256SUMS.txt` with the build. The source archive is included for GPL corresponding-source obligations; the checksum file lets you verify the downloaded ZIPs.
+
+The workflow is manual by default and may also run when build-kit files are pushed to `main` or `master`. It produces build artifacts; it does not publish an official public release or configure an online update channel.
+
+## What the 0.3.0 baseline contains
+
+- Klystral product identity, isolated settings/profile identity and its own portable launcher.
+- The Klystral 0.2.0 deinterlacing improvements: Automatic, D3D12 GPU, CPU BWDIF and Off, plus Film/Video cadence and field-order selection for the CPU path.
+- A generic portable marker so the launcher can start a baseline build without pretending it is an NVIDIA-only or AMD-only runtime package.
+- A local Klystral Doctor script that reports Windows, CPU, memory, detected display adapters/drivers and required package-file presence. The report is saved locally and is not uploaded by the script.
+- A pinned source commit, pinned dependency revisions, source archive, package-structure verification, checksums and GitHub build-provenance attestation.
+
+## Deliberate limitations of this first build
+
+The baseline intentionally omits proprietary NVIDIA/AMD runtime DLLs and model weights. Consequently some DLSS/FSR/XeSS/ANR/RIFE neural enhancement or frame-generation paths may be unavailable even though their source adapters or public SDK headers are present. This is a clean build/test baseline, not a complete hardware-specific AI runtime release. No unsupported acceleration path is advertised, no vendor DLL is copied from another installation, and no Veyra executable is renamed and passed off as a Klystral build.
+
+The application still requires Windows 11 x64 and a compatible DirectX 12 GPU. The cloud runner can compile the DirectX code, but it cannot validate image quality, frame pacing or actual output on your physical GPU. Those checks must be run on the target PC.
+
+## First-run diagnostics
+
+Run `Start-Klystral-Doctor.cmd` from the extracted folder. It creates a local text report in `%LOCALAPPDATA%\Klystral\diagnostics` and opens it in Notepad. The Doctor is diagnostic only: it does not install drivers, alter Windows graphics settings, change game profiles, install virtual-camera drivers or transmit system data.
+
+## Safety and source integrity
+
+The workflow clones only `https://github.com/Likely7/Veyra-NRVideo` at tag `v2.2.2` and refuses to proceed unless the checked-out commit is exactly `52481824847b6ad20c9872af1fa3575ff8b74141`. It obtains public SDK headers from pinned upstream commits and builds FFmpeg from source using the upstream repository's hash-verified patches. It does not download a precompiled Veyra release.
+
+The original upstream `LICENSE`, `THIRD_PARTY_NOTICES.md` and dependency notices are retained in the app package and corresponding-source archive. Klystral is an independent fork and is not endorsed by the upstream maintainers.
+
+## If the build fails
+
+Open the failed GitHub Actions run and inspect the first red step. Do not work around source-pin, SDK hash, FFmpeg patch hash, compiler or package verification failures by removing the checks. Save the full log and the `Klystral-Doctor` report from your machine; those are the two useful inputs for diagnosing the failure or a launch problem.

@@ -271,6 +271,7 @@ def main() -> int:
             "Internal QML module identifier remains Veyra": read(ROOT_TREE / "qml/Veyra/qmldir").startswith("module Veyra\n"),
             "Klystral English UI catalog translations": english_ui_catalog_complete(ROOT_TREE / "i18n/catalog.json"),
             "GTA 6 console first-run default profile": 'entry.name = L"GTA 6 Console (NVIDIA)"' in read(ROOT_TREE / "src/ui/PlayerUiFacade.cpp"),
+            "GTA 6 profile enables NVIDIA NR detail restoration": 'settings.nr = true;' in read(ROOT_TREE / "src/ui/PlayerUiFacade.cpp"),
             "Upstream licence retained": (ROOT_TREE / "LICENSE").is_file(),
             "Third-party notices retained": (ROOT_TREE / "THIRD_PARTY_NOTICES.md").is_file(),
         }
@@ -422,7 +423,7 @@ QObject* QmlPlayerBridge::updates() const'''
     profile_helper = '''veyra::engine::PresetEntry gta6ConsolePreset() {
     using namespace veyra::engine;
     EnhancementSettings settings;
-    settings.nr = false;
+    settings.nr = true;
     settings.sr = true;
     settings.srTarget = pipeline::SrTarget::Uhd4K;
     settings.videoSrQuality = videoSrQualityFor(VideoSrFamily::Standard, 2);
@@ -435,7 +436,7 @@ QObject* QmlPlayerBridge::updates() const'''
 
     PresetEntry entry;
     entry.name = L"GTA 6 Console (NVIDIA)";
-    entry.note = L"For console capture, use 1440p60 NV12 SDR / BT.709, or P010 + HDR/PQ for native HDR10. Auto cadence removal and 2X frame generation; NVIDIA VFG and RTX Video SR Standard/Medium activate when their required runtimes are available.";
+    entry.note = L"For console capture, use 1440p60 NV12 SDR / BT.709, or P010 + HDR/PQ for native HDR10. One NVIDIA NR detail-restoration layer, Auto cadence removal, RTX Video SR to UHD 4K, and 2X NVIDIA VFG activate when their required runtimes are available.";
     entry.kind = ChainMode::List;
     entry.builtin = false;
     entry.contents = presetContentMask(PresetContent::Chain) |

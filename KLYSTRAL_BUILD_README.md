@@ -22,6 +22,7 @@ The Direct3D 12 playback path supports NVIDIA RTX GPUs. The engine follows a sel
 - The Klystral 0.2.0 deinterlacing improvements: Automatic, D3D12 GPU, CPU BWDIF and Off, plus Film/Video cadence and field-order selection for the CPU path.
 - A generic portable marker so the launcher can start a baseline build without pretending it is an NVIDIA-only or AMD-only runtime package.
 - English translations for joined capture-format and controller status fragments, including “Range candidate (verified on connection)”.
+- The first-run **GTA 6 Console (NVIDIA)** preset enables one NVIDIA NR detail-restoration layer, RTX Video SR to UHD 4K, Auto cadence, and 2X NVIDIA VFG for 1440p60 console capture. It remains editable.
 - A refreshable NVIDIA runtime readiness panel for NR, DLSS SR/FG, RTX Video HDR and VFG, including the DLSS NGX identity file and a shortcut to `runtime_local\nvidia`.
 - A local Klystral Doctor script that reports Windows, CPU, memory, detected display adapters/drivers and required package-file presence. The report is saved locally and is not uploaded by the script.
 - A pinned source commit, pinned dependency revisions, source archive, package-structure verification and checksums. GitHub provenance attestation is omitted because the repository is user-owned and private.

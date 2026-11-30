@@ -86,6 +86,7 @@ def validate_entries(
         version = info.get("version")
         flavor = info.get("packageFlavor")
     except (KeyError, OSError, UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
+        info = {}
         errors.append(f"{label} has invalid KLYSTRAL-BUILD-INFO.json: {exc}")
 
     if not isinstance(version, str) or not VERSION_PATTERN.fullmatch(version):
@@ -205,7 +206,7 @@ def check_zip(path: Path) -> tuple[list[str], str | None, str | None, bool | Non
                 errors.append("ZIP contains duplicate case-insensitive paths")
             for name in names:
                 pure = PurePosixPath(name)
-                if pure.is_absolute() or ".." in pure.parts or "\\" in name:
+                if not name or pure.is_absolute() or ".." in pure.parts or "\\" in name or ":" in name or "\0" in name:
                     errors.append(f"unsafe ZIP path: {name}")
             files = {name for name in names if not name.endswith("/")}
             validate_errors, version, flavor, audit_complete = validate_entries(

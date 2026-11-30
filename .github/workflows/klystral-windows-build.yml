@@ -400,7 +400,7 @@ jobs:
             Copy-Item "$stage\KLYSTRAL-SBOM.spdx.json" "C:\out\Klystral-$env:KLYSTRAL_VERSION-GENERIC-SBOM.spdx.json"
             Copy-Item "$stage\KLYSTRAL-LICENSE-AUDIT.txt" "C:\out\Klystral-$env:KLYSTRAL_VERSION-GENERIC-LICENSE-AUDIT.txt"
           }
-          Get-ChildItem C:\out -Recurse -File | Where-Object { $_.Extension -eq '.zip' -or $_.Name -like '*SBOM.spdx.json' -or $_.Name -like '*LICENSE-AUDIT.txt' } | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName).Hash.ToLowerInvariant(), $_.Name } |
+          Get-ChildItem C:\out -File | Where-Object { $_.Extension -eq '.zip' -or $_.Name -like '*SBOM.spdx.json' -or $_.Name -like '*LICENSE-AUDIT.txt' } | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName).Hash.ToLowerInvariant(), $_.Name } |
             Set-Content -Encoding utf8 C:\out\SHA256SUMS.txt
           "STAGE=$stage" >> $env:GITHUB_ENV
 
@@ -484,7 +484,7 @@ jobs:
               if ($LASTEXITCODE -ne 0) { throw "Failed to wrap $flavor update package" }
             }
           }
-          Get-ChildItem C:\out -Recurse -File | Where-Object { $_.Extension -eq '.zip' -or $_.Name -like '*SBOM.spdx.json' -or $_.Name -like '*LICENSE-AUDIT.txt' } | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName).Hash.ToLowerInvariant(), $_.Name } |
+          Get-ChildItem C:\out -File | Where-Object { $_.Extension -eq '.zip' -or $_.Name -like '*SBOM.spdx.json' -or $_.Name -like '*LICENSE-AUDIT.txt' } | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName).Hash.ToLowerInvariant(), $_.Name } |
             Set-Content -Encoding utf8 C:\out\SHA256SUMS.txt
 
       - name: Create corresponding GPL source archive
@@ -497,7 +497,7 @@ jobs:
           if (-not (Test-Path $sourceBundle) -or (Get-Item $sourceBundle).Length -lt 1MB) {
             throw 'Corresponding source archive is missing or unexpectedly small'
           }
-          Get-ChildItem C:\out -Recurse -File | Where-Object { $_.Extension -eq '.zip' -or $_.Name -like '*SBOM.spdx.json' -or $_.Name -like '*LICENSE-AUDIT.txt' } | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName).Hash.ToLowerInvariant(), $_.Name } |
+          Get-ChildItem C:\out -File | Where-Object { $_.Extension -eq '.zip' -or $_.Name -like '*SBOM.spdx.json' -or $_.Name -like '*LICENSE-AUDIT.txt' } | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName).Hash.ToLowerInvariant(), $_.Name } |
             Set-Content -Encoding utf8 C:\out\SHA256SUMS.txt
 
       - name: Microsoft Defender scan

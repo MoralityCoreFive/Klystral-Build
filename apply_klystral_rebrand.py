@@ -22,6 +22,7 @@ BASE = "project(veyra VERSION 2.2.2 LANGUAGES C CXX)"
 # aligned with the strings after the rebrand pass below.
 ENGLISH_UI_TRANSLATIONS = {
     "Klystral 是独立开源分支，欢迎了解项目 →": "Klystral is an independent open-source fork. Learn about the project →",
+    "运行组件均为实验运行时，非 NVIDIA 官方合作或认证。详细哈希见 release-runtime-manifest.json。": "Runtime components are experimental. Klystral is not an official NVIDIA partner or NVIDIA-certified.",
     "项目说明": "About the project",
     "隔行处理方式": "Deinterlace mode",
     "只处理被标记为隔行的视频。自动保留原有硬件优先策略；GPU 强制使用 D3D12 视频处理器；CPU 使用 BWDIF。下次打开视频生效。": "Only deinterlace videos marked as interlaced. Automatic mode keeps the existing hardware-first strategy; GPU mode forces the D3D12 video processor; CPU mode uses BWDIF. Changes take effect the next time you open a video.",

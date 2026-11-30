@@ -31,6 +31,7 @@ The Direct3D 12 playback path supports NVIDIA RTX GPUs. The engine follows a sel
 - English translations for joined capture-format and controller status fragments, including “Range candidate (verified on connection)”.
 - The first-run **GTA 6 Console (NVIDIA)** preset enables one NVIDIA NR detail-restoration layer, RTX Video SR to UHD 4K, Auto cadence, and 2X NVIDIA VFG for 1440p60 console capture. It remains editable. The Windows build includes hash-pinned CUDA Driver API, ONNX Runtime and DirectML headers for the VFG, high-bitrate/streaming SR and RIFE backends; proprietary NVIDIA DLLs and optional RIFE runtime/model files are installed separately.
 - A refreshable NVIDIA runtime readiness panel for NR, DLSS SR/FG, RTX Video HDR and VFG, including the DLSS NGX identity file and a shortcut to `runtime_local\nvidia`.
+- In-app runtime setup help: open the packaged NVIDIA setup guide or copy a local readiness report with detected capabilities and missing-runtime reasons. Klystral does not send the report.
 - A local Klystral Doctor script that reports Windows, CPU, memory, detected display adapters/drivers and required package-file presence. The report is saved locally and is not uploaded by the script.
 - A pinned source commit, pinned dependency revisions, source archive, package-structure verification and checksums. GitHub provenance attestations are not currently generated.
 

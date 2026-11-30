@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Add a live NVIDIA runtime readiness panel to Klystral's settings."""
+"""Add NVIDIA runtime readiness, setup help and a copyable diagnostic report."""
 from __future__ import annotations
 
 import argparse
@@ -75,6 +75,57 @@ CATALOG_TRANSLATIONS = [
         "pt-BR": "Arquivo de identidade NGX válido ausente: runtime_local/config/ngx-local.json",
         "ru": "Отсутствует корректный файл идентификатора NGX: runtime_local/config/ngx-local.json",
     },
+    {
+        "zh": "运行组件帮助", "src": "qml/SettingsPage.qml", "zh-TW": "執行元件說明",
+        "en": "Runtime help", "ja": "ランタイムのヘルプ", "ko": "런타임 도움말",
+        "es": "Ayuda de runtimes", "fr": "Aide sur les runtimes", "de": "Laufzeithilfe",
+        "pt-BR": "Ajuda dos runtimes", "ru": "Справка по средам выполнения",
+    },
+    {
+        "zh": "打开安装指南", "src": "qml/SettingsPage.qml", "zh-TW": "開啟安裝指南",
+        "en": "Open setup guide", "ja": "セットアップガイドを開く", "ko": "설정 가이드 열기",
+        "es": "Abrir guía de instalación", "fr": "Ouvrir le guide d’installation", "de": "Einrichtungsanleitung öffnen",
+        "pt-BR": "Abrir guia de instalação", "ru": "Открыть руководство по настройке",
+    },
+    {
+        "zh": "复制运行组件报告", "src": "qml/SettingsPage.qml", "zh-TW": "複製執行元件報告",
+        "en": "Copy runtime report", "ja": "ランタイムレポートをコピー", "ko": "런타임 보고서 복사",
+        "es": "Copiar informe de runtimes", "fr": "Copier le rapport des runtimes", "de": "Laufzeitbericht kopieren",
+        "pt-BR": "Copiar relatório dos runtimes", "ru": "Скопировать отчет о средах выполнения",
+    },
+    {
+        "zh": "在本机打开 NVIDIA 安装说明，或复制运行组件状态用于排障；报告不会自动发送。",
+        "src": "qml/SettingsPage.qml", "zh-TW": "在本機開啟 NVIDIA 安裝說明，或複製執行元件狀態以利排解；報告不會自動傳送。",
+        "en": "Open the NVIDIA setup notes or copy runtime status for troubleshooting. Reports are never sent automatically.",
+        "ja": "NVIDIA のセットアップ手順を開くか、トラブルシューティング用にランタイム状態をコピーします。レポートは自動送信されません。",
+        "ko": "NVIDIA 설정 안내를 열거나 문제 해결을 위해 런타임 상태를 복사합니다. 보고서는 자동 전송되지 않습니다.",
+        "es": "Abre las instrucciones de NVIDIA o copia el estado de los runtimes para diagnosticar problemas. Los informes nunca se envían automáticamente.",
+        "fr": "Ouvrez les instructions NVIDIA ou copiez l’état des runtimes pour le dépannage. Les rapports ne sont jamais envoyés automatiquement.",
+        "de": "Öffnet die NVIDIA-Anleitung oder kopiert Laufzeitstatus zur Fehlersuche. Berichte werden nie automatisch gesendet.",
+        "pt-BR": "Abra as instruções da NVIDIA ou copie o estado dos runtimes para solucionar problemas. Os relatórios nunca são enviados automaticamente.",
+        "ru": "Откройте инструкции NVIDIA или скопируйте состояние компонентов для диагностики. Отчеты не отправляются автоматически.",
+    },
+    {
+        "zh": "运行组件报告已复制到剪贴板", "src": "src/ui/bridge/Hardware.cpp", "zh-TW": "執行元件報告已複製到剪貼簿",
+        "en": "Runtime readiness report copied to clipboard", "ja": "ランタイムの準備状況レポートをクリップボードにコピーしました",
+        "ko": "런타임 준비 상태 보고서를 클립보드에 복사했습니다", "es": "Informe de estado de runtimes copiado al portapapeles",
+        "fr": "Rapport d’état des runtimes copié dans le presse-papiers", "de": "Laufzeitstatusbericht in die Zwischenablage kopiert",
+        "pt-BR": "Relatório de estado dos runtimes copiado para a área de transferência", "ru": "Отчет о готовности компонентов скопирован в буфер обмена",
+    },
+    {
+        "zh": "无法打开 NVIDIA 运行组件指南", "src": "src/ui/bridge/Hardware.cpp", "zh-TW": "無法開啟 NVIDIA 執行元件指南",
+        "en": "Could not open the NVIDIA runtime guide", "ja": "NVIDIA ランタイムガイドを開けませんでした",
+        "ko": "NVIDIA 런타임 가이드를 열 수 없습니다", "es": "No se pudo abrir la guía de runtimes de NVIDIA",
+        "fr": "Impossible d’ouvrir le guide des runtimes NVIDIA", "de": "Die NVIDIA-Laufzeitanleitung konnte nicht geöffnet werden",
+        "pt-BR": "Não foi possível abrir o guia de runtimes da NVIDIA", "ru": "Не удалось открыть руководство NVIDIA по компонентам",
+    },
+    {
+        "zh": "剪贴板不可用", "src": "src/ui/bridge/Hardware.cpp", "zh-TW": "剪貼簿無法使用",
+        "en": "Clipboard is unavailable", "ja": "クリップボードを使用できません",
+        "ko": "클립보드를 사용할 수 없습니다", "es": "El portapapeles no está disponible",
+        "fr": "Le presse-papiers est indisponible", "de": "Die Zwischenablage ist nicht verfügbar",
+        "pt-BR": "A área de transferência está indisponível", "ru": "Буфер обмена недоступен",
+    },
 ]
 
 HARDWARE_HELPER = '''bool ngxLocalIdentityAvailable(const std::filesystem::path& runtime) {
@@ -133,7 +184,9 @@ SR0_NEW = '''    // KLYSTRAL_RUNTIME_READINESS_SR0
 BRIDGE_OLD = '''    Q_INVOKABLE QVariantMap effectAvailability(const QString& id) const;'''
 BRIDGE_NEW = '''    Q_INVOKABLE QVariantMap effectAvailability(const QString& id) const;
     Q_INVOKABLE void refreshEffectCapabilities();
-    Q_INVOKABLE void openNvidiaRuntimeFolder();'''
+    Q_INVOKABLE void openNvidiaRuntimeFolder();
+    Q_INVOKABLE void openNvidiaRuntimeGuide();
+    Q_INVOKABLE void copyRuntimeReadinessReport();'''
 UI_ANCHOR = '''                    VGroup {
                         // Reported by the engine's component state rather than a
                         // hand-written list that could drift from the package.
@@ -155,6 +208,15 @@ UI_INSERT = '''                    VGroup {
                                 spacing: 6
                                 VButton { text: qsTr("刷新"); onClicked: veyra.refreshEffectCapabilities() }
                                 VButton { text: qsTr("打开目录"); onClicked: veyra.openNvidiaRuntimeFolder() }
+                            }
+                        }
+                        VRow {
+                            label: qsTr("运行组件帮助")
+                            hint: qsTr("在本机打开 NVIDIA 安装说明，或复制运行组件状态用于排障；报告不会自动发送。")
+                            Row {
+                                spacing: 6
+                                VButton { text: qsTr("打开安装指南"); onClicked: veyra.openNvidiaRuntimeGuide() }
+                                VButton { text: qsTr("复制运行组件报告"); onClicked: veyra.copyRuntimeReadinessReport() }
                             }
                         }
                         Repeater {
@@ -193,6 +255,36 @@ void QmlPlayerBridge::openNvidiaRuntimeFolder() {
     const QString directory=QString::fromStdWString(runtime::localRuntimeDirectory().wstring());
     if(!QDir().mkpath(directory)||!QDesktopServices::openUrl(QUrl::fromLocalFile(directory)))
         emit notice(tr("无法打开目录：%1").arg(directory),true);
+}
+void QmlPlayerBridge::openNvidiaRuntimeGuide() {
+    const QString path=QString::fromStdWString((runtime::localRuntimeDirectory()/L"README.txt").wstring());
+    if(!QFileInfo(path).isFile()||!QDesktopServices::openUrl(QUrl::fromLocalFile(path)))
+        emit notice(tr("无法打开 NVIDIA 运行组件指南"),true);
+}
+void QmlPlayerBridge::copyRuntimeReadinessReport() {
+    const auto caps=effectCapabilities();
+    const std::initializer_list<std::pair<const char*,const char*>> checks={
+        {"nr2","NVIDIA NR (RTX 20–50)"}, {"nr3","NVIDIA NR original (RTX 50)"},
+        {"sr0","DLSS Super Resolution"}, {"dlss","DLSS Frame Generation"},
+        {"hdr","RTX Video HDR"}, {"vfg","NVIDIA Video Frame Generation"}
+    };
+    QStringList lines={QStringLiteral("Klystral NVIDIA runtime readiness report"),
+        QStringLiteral("Generated: ")+QDateTime::currentDateTime().toString(Qt::ISODate),
+        QStringLiteral("Runtime folder: runtime_local/nvidia"),
+        QStringLiteral("DLSS Frame Generation also requires runtime_local/config/ngx-local.json."),
+        QStringLiteral("Availability checks detect the adapter and local files; actual runtime initialization is verified when an effect starts."),
+        QString{}};
+    for(const auto& [id,label]:checks){
+        const auto capability=caps.value(QString::fromLatin1(id)).toMap();
+        const bool available=capability.value(QStringLiteral("available")).toBool();
+        lines << QString::fromLatin1(label)+QStringLiteral(": ")+(available?QStringLiteral("Available"):QStringLiteral("Unavailable"));
+        const QString reason=capability.value(QStringLiteral("reason")).toString().trimmed();
+        if(!available&&!reason.isEmpty())lines << QStringLiteral("  ")+reason;
+    }
+    auto* clipboard=QGuiApplication::clipboard();
+    if(!clipboard){emit notice(tr("剪贴板不可用"),true);return;}
+    clipboard->setText(lines.join(QLatin1Char('\n')));
+    emit notice(tr("运行组件报告已复制到剪贴板"),false);
 }
 
 QVariantList QmlPlayerBridge::nrRuntimeChoices() const {'''
@@ -248,7 +340,7 @@ def apply(root: Path) -> None:
     patch_once(root, "src/ui/bridge/Hardware.cpp", NR2_OLD, NR2_NEW, "KLYSTRAL_RUNTIME_READINESS_NR2")
     patch_once(root, "src/ui/bridge/Hardware.cpp", NR3_OLD, NR3_NEW, "KLYSTRAL_RUNTIME_READINESS_NR3")
     patch_once(root, "src/ui/bridge/Hardware.cpp", SR0_OLD, SR0_NEW, "KLYSTRAL_RUNTIME_READINESS_SR0")
-    patch_once(root, "include/veyra/ui/QmlPlayerBridge.h", BRIDGE_OLD, BRIDGE_NEW, "openNvidiaRuntimeFolder")
+    patch_once(root, "include/veyra/ui/QmlPlayerBridge.h", BRIDGE_OLD, BRIDGE_NEW, "copyRuntimeReadinessReport")
     patch_once(root, "src/ui/bridge/Hardware.cpp", IMPL_OLD, IMPL_NEW, "QmlPlayerBridge::refreshEffectCapabilities()")
     patch_once(root, "qml/Veyra/SettingsPage.qml", UI_ANCHOR, UI_INSERT, "runtimeReadinessRow")
     upsert_catalog(root)
@@ -265,6 +357,13 @@ def verify(root: Path) -> bool:
             marker in hardware for marker in (MARKER, "KLYSTRAL_RUNTIME_READINESS_NR2", "KLYSTRAL_RUNTIME_READINESS_NR3", "KLYSTRAL_RUNTIME_READINESS_SR0")
         ) and "ngxLocalIdentityAvailable(nr)" in hardware,
         "runtime folder actions are implemented": "refreshEffectCapabilities" in header and "openNvidiaRuntimeFolder" in header and "QmlPlayerBridge::openNvidiaRuntimeFolder()" in hardware,
+        "runtime help opens the packaged guide and copies a readiness report":
+            "openNvidiaRuntimeGuide" in header and "copyRuntimeReadinessReport" in header and
+            "runtime::localRuntimeDirectory()/L\"README.txt\"" in hardware and
+            all(f'{{"{key}"' in hardware for key in ("nr2", "nr3", "sr0", "dlss", "hdr", "vfg")) and
+            "QmlPlayerBridge::openNvidiaRuntimeGuide()" in hardware and
+            "QmlPlayerBridge::copyRuntimeReadinessReport()" in hardware and
+            "copyRuntimeReadinessReport" in qml and "openNvidiaRuntimeGuide" in qml,
         "settings show NVIDIA runtime readiness": "runtimeReadinessRow" in qml and all(f'id: "{key}"' in qml for key in ("nr2", "nr3", "sr0", "dlss", "hdr", "vfg")),
         "all new user-facing strings have full translations": all(
             zh in entries and all(entries[zh].get(lang) for lang in ("zh-TW", "en", "ja", "ko", "es", "fr", "de", "pt-BR", "ru"))
@@ -272,7 +371,10 @@ def verify(root: Path) -> bool:
                        "DLSS Frame Generation 还需要 runtime_local/config/ngx-local.json。",
                        "缺少 DLSS 帧生成运行组件：runtime_local/nvidia/nvngx_dlssg.dll",
                        "缺少 DLSS 超分运行组件：runtime_local/nvidia/nvngx_dlss.dll",
-                       "缺少有效的 NGX 身份文件：runtime_local/config/ngx-local.json")
+                       "缺少有效的 NGX 身份文件：runtime_local/config/ngx-local.json",
+                       "运行组件帮助", "打开安装指南", "复制运行组件报告",
+                       "在本机打开 NVIDIA 安装说明，或复制运行组件状态用于排障；报告不会自动发送。",
+                       "运行组件报告已复制到剪贴板", "无法打开 NVIDIA 运行组件指南", "剪贴板不可用")
         ),
     }
     for label, okay in checks.items():

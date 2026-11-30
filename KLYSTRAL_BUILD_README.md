@@ -39,7 +39,7 @@ The Direct3D 12 playback path supports NVIDIA RTX GPUs. The engine follows a sel
 - A refreshable NVIDIA runtime readiness panel for NR, DLSS SR/FG, RTX Video HDR and VFG, including the DLSS NGX identity file and a shortcut to `runtime_local\nvidia`.
 - In-app runtime setup help: open the packaged NVIDIA setup guide or copy a local readiness report with detected capabilities and missing-runtime reasons. Klystral does not send the report.
 - A local Klystral Doctor script that reports Windows, CPU, memory, detected display adapters/drivers and required package-file presence. The report is saved locally and is not uploaded by the script.
-- A pinned source commit, pinned dependency revisions, source archive, package-structure verification and checksums. GitHub provenance attestations are not currently generated.
+- A pinned source commit, pinned dependency revisions, corresponding source archive, package-structure verification, checksums, SPDX file inventories, license-audit reports and GitHub attestations for versioned candidate source archives and package SBOMs.
 
 ## Klystral Tide visual identity
 

@@ -1,6 +1,6 @@
 # Klystral roadmap progress toward 1.0
 
-Status date: 2026-11-30. This document tracks the acceptance evidence for [KLYSTRAL_ROADMAP.md](KLYSTRAL_ROADMAP.md). The 1.0.0 build path is a QA candidate until every stable-release gate below is met.
+Status date: 2026-12-01. This document tracks the acceptance evidence for [KLYSTRAL_ROADMAP.md](KLYSTRAL_ROADMAP.md). The 1.0.0 build path is a QA candidate until every stable-release gate below is met.
 
 ## 0.4 — Smart Setup and hardware profiles
 
@@ -36,4 +36,6 @@ The workflow accepts a 1.0.0 `candidate` for QA, but blocks `stable` 1.0.0 until
 - Physical regression runs on supported NVIDIA and AMD hardware, with exact GPU model, driver, OS, source clip hashes, settings, frame pacing, dropped frames, end-to-end latency and audio-sync results. Intel is tested only for backends the app actually supports.
 - A release SBOM with no unresolved license conclusions, corresponding source archive, checksums, signed provenance, and a verified rollback test.
 
-The local PC reports an NVIDIA GeForce RTX 5070 Ti (driver 32.0.16.2101) and AMD Radeon integrated graphics (driver 32.0.13036.4). The new code has not yet passed a native build or a physical playback run in this workspace; the Windows Actions candidate build must pass first. CI compilation alone does not count as hardware regression evidence.
+The local PC reports an NVIDIA GeForce RTX 5070 Ti (driver 32.0.16.2101) and AMD Radeon integrated graphics (driver 32.0.13036.4). Candidate run [#32](https://github.com/MoralityCoreFive/Klystral-Build/actions/runs/46436554991), built from commit `8e17033c5f1423e7e627a6353480cdcdc713f4e7`, completed successfully on a Windows 2022 runner. MSVC compilation, playback/UI regression checks, staged Windows launcher smoke test, NVIDIA and AMD package generation and SBOM verification, corresponding-source archive generation, Defender scan, artifact upload and three GitHub attestations all passed. The uploaded artifact digest is `sha256:ca078b9eb9f95ba9cd9da092ba802cdd1fffa7d29e4b61830d6621a9ede7b381`.
+
+The NVIDIA candidate was also extracted and launched locally in an isolated QA directory. It reached `qml-window-ready`, exited cleanly, and the app enumerated the NVIDIA GeForce RTX 5070 Ti with 15,995 MiB dedicated memory. This verifies startup and adapter enumeration only; it is not a playback-quality, performance, frame-pacing or audio-sync test. The app enumerated only the NVIDIA adapter during this run, so there is no local AMD physical validation receipt. Both generated standalone ZIPs passed their package inventory/hash verification and contain no proprietary runtime payload. Their metadata marks them `1.0.0` QA candidates with stable update checks disabled. The complete per-file license review and physical playback regression matrix remain open, so this evidence does not authorize a stable 1.0.0 release.

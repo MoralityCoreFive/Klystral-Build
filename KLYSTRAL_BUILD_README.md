@@ -19,6 +19,8 @@ The workflow also builds the generic baseline when build-kit files are pushed to
 
 Settings → Performance now offers runtime-gated Conservative, Balanced and Quality Smart Setup profiles. It shows exact stages and keeps a saved choice per device/source; nothing is applied until you click a profile. Settings → Quality Lab compares matching paused SDR screenshots, verifies the capture sidecars and hashes, and reports PSNR plus luma SSIM. HDR metrics are disabled until a verified common HDR conversion path is available.
 
+If the active preview's conservative GPU-memory estimate exceeds current adapter headroom, Klystral retries with optional stages disabled one at a time (frame generation, NR, DLAA, super resolution, then HDR conversion) and names the stage in its notice. The source dimensions are retained while effects are trimmed; export does not change requested effects automatically.
+
 The 1.0.0 `candidate` channel is for QA and is built with update checks disabled. `stable` 1.0.0 is blocked until the complete license audit and physical-device regression matrix are attached. See [KLYSTRAL_1.0_STATUS.md](KLYSTRAL_1.0_STATUS.md) for current evidence and open acceptance items.
 
 ## Signed update channel

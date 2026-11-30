@@ -19,6 +19,8 @@ The public repository name and Ed25519 public key are compiled into updater-enab
 
 The updater only replaces versioned application files. It leaves `runtime_local\nvidia`, the Klystral NGX identity and user data in the portable root, so locally installed NVIDIA runtime files remain in place across updates. The 0.3.0 baseline and previously built run18 package do not contain the new trust key; they cannot update themselves and need a one-time manual move to the 0.3.1 standalone package.
 
+The optional RIFE runtime is installed under the active version folder, so reinstall it with `Install-Rife-Runtime.ps1` after moving to a later app version. For the first move, copy `runtime_local\nvidia` from the existing run18 folder into the new standalone folder if you want to keep the same locally installed NVIDIA runtime set; copy its `runtime_local\config\ngx-local.json` too if you want to preserve that Klystral NGX identity.
+
 ## What the 0.3.0 baseline contains
 
 The Direct3D 12 playback path supports NVIDIA RTX GPUs. The engine follows a selected compute adapter or Windows' high-performance adapter order, so a discrete RTX adapter is preferred on hybrid systems.

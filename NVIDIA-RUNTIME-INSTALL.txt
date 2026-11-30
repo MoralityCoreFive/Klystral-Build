@@ -1,9 +1,9 @@
-KLYSTRAL — Veyra NVIDIA runtimes and manual replacements
+KLYSTRAL — NVIDIA runtime setup
 
-To import the full Veyra 2.2.2 NVIDIA runtime set into an extracted Klystral
-portable package, use Import-Veyra-Runtimes.ps1 from the package root. It checks
-the official Veyra package-manifest identity and hashes each runtime file before
-copying. See KLYSTRAL_BUILD_README.md for the command line.
+To import the NVIDIA runtime set from the official Veyra 2.2.2 package into an
+extracted Klystral portable package, use Import-Veyra-Runtimes.ps1 from the
+package root. It checks the official Veyra package-manifest identity and hashes
+each runtime file before copying. See KLYSTRAL_BUILD_README.md for the command line.
 
 Public GitHub packages omit proprietary NVIDIA/AMD runtime DLLs and model
 weights. Runtime files are imported locally from a separately verified Veyra

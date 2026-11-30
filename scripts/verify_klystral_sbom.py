@@ -11,6 +11,11 @@ import zipfile
 SBOM_NAME = "KLYSTRAL-SBOM.spdx.json"
 AUDIT_NAME = "KLYSTRAL-LICENSE-AUDIT.txt"
 EXCLUDED = {SBOM_NAME}
+RUN_STATE_FILES = {".veyra-running.lock", ".klystral-running.lock"}
+
+
+def is_run_state_file(name: str) -> bool:
+    return PurePosixPath(name.replace("\\", "/")).name.casefold() in RUN_STATE_FILES
 
 
 def sha256_file(path: Path) -> str:
@@ -95,7 +100,11 @@ def check_stage(stage: Path) -> list[str]:
     audit_path = stage / AUDIT_NAME
     if not sbom_path.is_file() or not audit_path.is_file():
         return ["stage is missing the SPDX SBOM or license audit report"]
-    doc, errors = parse_sbom(sbom_path.read_bytes())
+    leaked = [p.relative_to(stage).as_posix() for p in stage.rglob("*") if p.is_file() and is_run_state_file(p.name)]
+    if leaked:
+        errors.extend(f"launcher run-state lock must not ship in package: {name}" for name in leaked)
+    doc, parse_errors = parse_sbom(sbom_path.read_bytes())
+    errors.extend(parse_errors)
     rows = {row.get("fileName", ""): row for row in doc.get("files", [])}
     actual = {"./" + p.relative_to(stage).as_posix() for p in stage.rglob("*") if p.is_file() and p.name not in EXCLUDED}
     if set(rows) != actual:
@@ -117,6 +126,9 @@ def check_zip(path: Path) -> list[str]:
     try:
         with zipfile.ZipFile(path) as archive:
             file_names = [name for name in archive.namelist() if not name.endswith("/")]
+            leaked = [name for name in file_names if is_run_state_file(name)]
+            if leaked:
+                errors.extend(f"launcher run-state lock must not ship in package: {name}" for name in leaked)
             if len(file_names) != len(set(name.casefold() for name in file_names)):
                 errors.append("ZIP contains duplicate case-insensitive file paths")
             names = set(file_names)

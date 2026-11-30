@@ -450,6 +450,11 @@ jobs:
         run: |
           $version = $env:KLYSTRAL_VERSION
           $baseStage = "C:\out\Klystral-$version-win64"
+          $staleLaunchLock = Join-Path $baseStage '.veyra-running.lock'
+          if (Test-Path -LiteralPath $staleLaunchLock -PathType Leaf) {
+            Remove-Item -LiteralPath $staleLaunchLock -Force
+          }
+          if (Test-Path -LiteralPath $staleLaunchLock) { throw 'Launcher smoke-test lock leaked into portable stage' }
           $versionRoot = Join-Path $baseStage "versions\$version"
           $tool = Join-Path $env:KLYSTRAL_SOURCE 'scripts\package-portable-update.py'
           if (-not (Test-Path -LiteralPath $tool)) { throw 'Klystral portable update packager is missing' }

@@ -129,6 +129,41 @@ foreach ($mapping in $mappings) {
     }
 }
 
+# NGX needs a project identity. It belongs to Klystral, so preserve an existing
+# Klystral identity or create one locally; never copy Veyra's app-specific ID.
+$ngxConfigDirectory = Join-Path $packageRoot 'runtime_local\config'
+$ngxIdentityPath = Join-Path $ngxConfigDirectory 'ngx-local.json'
+$veyraIdentityPath = Join-Path $sourceRoot 'runtime\config\ngx-local.json'
+$veyraProjectId = ''
+if (Test-Path -LiteralPath $veyraIdentityPath -PathType Leaf) {
+    $veyraIdentity = Get-Content -LiteralPath $veyraIdentityPath -Raw | ConvertFrom-Json
+    $veyraProjectId = [string]$veyraIdentity.ngxProjectId
+}
+New-Item -ItemType Directory -Force -Path $ngxConfigDirectory | Out-Null
+if (Test-Path -LiteralPath $ngxIdentityPath -PathType Leaf) {
+    $ngxIdentity = Get-Content -LiteralPath $ngxIdentityPath -Raw | ConvertFrom-Json
+    $parsedProjectId = [guid]::Empty
+    if (-not [guid]::TryParse([string]$ngxIdentity.ngxProjectId, [ref]$parsedProjectId) -or
+        [string]::IsNullOrWhiteSpace([string]$ngxIdentity.engineVersion)) {
+        throw 'The existing Klystral NGX identity is invalid; it was left unchanged.'
+    }
+} else {
+    $parsedProjectId = [guid]::Empty
+}
+$isVeyraIdentity = $false
+$parsedVeyraProjectId = [guid]::Empty
+if ($veyraProjectId -and [guid]::TryParse($veyraProjectId, [ref]$parsedVeyraProjectId)) {
+    $isVeyraIdentity = $parsedProjectId -eq $parsedVeyraProjectId
+}
+if (-not (Test-Path -LiteralPath $ngxIdentityPath -PathType Leaf) -or $isVeyraIdentity) {
+    $ngxIdentity = [ordered]@{
+        ngxProjectId = [guid]::NewGuid().ToString()
+        engineType = 'custom'
+        engineVersion = 'Klystral-0.3.0'
+    }
+    [IO.File]::WriteAllText($ngxIdentityPath, ($ngxIdentity | ConvertTo-Json) + "`n", [Text.UTF8Encoding]::new($false))
+}
+
 # Keep Veyra's NVIDIA VFG dependency manifest beside the Klystral package
 # manifest. KLYSTRAL-VEYRA-RUNTIME-IMPORT.json records the mapped file paths.
 $vfgManifestSource = Join-Path $sourceRoot 'vfg-runtime-manifest.json'
@@ -209,6 +244,7 @@ $importManifest = [ordered]@{
     sourceCommit = '52481824847b6ad20c9872af1fa3575ff8b74141'
     sourceGpuPackage = 'NVIDIA'
     sourcePackageManifestSha256 = $manifestHash
+    klystralNgxIdentity = 'persistent Klystral identity; Veyra app identity excluded'
     includedFiles = $imported
     includedBytes = $importedBytes
     excluded = @('runtime/config/ngx-local.json: Veyra-specific NGX application identity')

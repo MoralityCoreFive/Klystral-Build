@@ -54,6 +54,17 @@ $checks.Add([pscustomobject]@{ Name='FFmpeg avutil'; Path=(Join-Path $versionRoo
 $checks.Add([pscustomobject]@{ Name='FFmpeg swscale'; Path=(Join-Path $versionRoot 'swscale-10.dll') })
 $checks.Add([pscustomobject]@{ Name='Portable marker'; Path=(Join-Path $root 'portable-package.txt') })
 $checks.Add([pscustomobject]@{ Name='Version state'; Path=(Join-Path $root 'current-version.txt') })
+$nvidiaRuntime = Join-Path $root 'runtime_local\nvidia'
+$nvidiaVfxRuntime = Join-Path $root 'runtime_local\nvidia-vfg'
+$rifeRuntime = Join-Path $versionRoot 'runtime\rife'
+$checks.Add([pscustomobject]@{ Name='Klystral NGX identity'; Path=(Join-Path $root 'runtime_local\config\ngx-local.json') })
+$checks.Add([pscustomobject]@{ Name='DLSS Super Resolution runtime'; Path=(Join-Path $nvidiaRuntime 'nvngx_dlss.dll') })
+$checks.Add([pscustomobject]@{ Name='DLSS Frame Generation runtime'; Path=(Join-Path $nvidiaRuntime 'nvngx_dlssg.dll') })
+$checks.Add([pscustomobject]@{ Name='RTX Video HDR runtime'; Path=(Join-Path $nvidiaRuntime 'nvngx_truehdr.dll') })
+$checks.Add([pscustomobject]@{ Name='RTX Video SR runtime'; Path=(Join-Path $nvidiaRuntime 'nvngx_vsr.dll') })
+$checks.Add([pscustomobject]@{ Name='NVIDIA VFG runtime'; Path=(Join-Path $nvidiaVfxRuntime 'nvVFXVideoFrameGeneration.dll') })
+$checks.Add([pscustomobject]@{ Name='RIFE DirectML runtime'; Path=(Join-Path $rifeRuntime 'onnxruntime.dll') })
+$checks.Add([pscustomobject]@{ Name='RIFE 4.26 model'; Path=(Join-Path $rifeRuntime 'rife_v4.26_fp16.onnx') })
 $shaderCount = 0
 $shaderRoot = Join-Path $versionRoot 'shaders'
 if (Test-Path -LiteralPath $shaderRoot -PathType Container) { $shaderCount = @(Get-ChildItem $shaderRoot -Filter *.dxil -Recurse -File).Count }
@@ -71,8 +82,8 @@ if (Test-File $markerPath) {
 $report.Add(('Generic portable marker: ' + [string]$markerOkay))
 $report.Add('')
 $report.Add('[IMPORTANT LIMITS]')
-$report.Add('This baseline package intentionally omits proprietary NVIDIA/AMD runtime DLLs and model weights.')
-$report.Add('Vendor-specific AI super-resolution, neural rendering and frame-generation paths may therefore be unavailable.')
+$report.Add('Runtime file checks show package presence only. Hardware support and successful GPU initialization are checked by Klystral when an effect is enabled.')
+$report.Add('AMD-only options still require supported AMD hardware and driver components; Intel XeSS live-capture limits also remain in effect.')
 $report.Add('No hardware benchmark or GPU image-quality test is performed by this report.')
 $report.Add('This report is generated locally. Klystral Doctor does not upload or transmit it.')
 

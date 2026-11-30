@@ -12,14 +12,16 @@ The package layout keeps the player, update worker and frame analyser together u
 - **0.2.0 — playback:** explicit Automatic / D3D12 GPU / CPU BWDIF / Off deinterlacing choices, Film / Video cadence and Auto / TFF / BFF field order for the CPU BWDIF path. The patch does not claim CUDA, Vulkan or NVDEC support.
 - **0.3.0 — portable baseline:** adds a `GENERIC` portable marker for a clean build that omits vendor-specific proprietary runtime payloads. Adds a local-only Klystral Doctor hardware/package report and a package verifier.
 - **English UI localization fix:** normalizes four separator-prefixed capture and controller label entries so the runtime translator can find them after splitting joined labels. The complete catalog contains English entries; the screenshot’s Chinese range-candidate label was caused by this lookup mismatch.
-- **Runtime readiness inspector:** adds refreshable in-app checks for NVIDIA NR, DLSS SR/FG, RTX Video HDR and VFG, plus a button to open the local NVIDIA runtime directory. NVIDIA NR and DLSS SR/FG require a valid `runtime_local/config/ngx-local.json`; DLSS SR and FG report a missing feature DLL separately.
+- **Runtime readiness inspector:** adds refreshable in-app checks for NVIDIA NR, DLSS SR/FG, RTX Video HDR and VFG, plus a button to open the local NVIDIA runtime directory. NVIDIA NR and DLSS SR/FG require a Klystral-specific `runtime_local/config/ngx-local.json`; DLSS SR and FG report a missing feature DLL separately.
 - **GTA 6 preset detail fix:** enables one NVIDIA NR layer in the first-run 1440p60 console preset. A captured Klystral session showed `nr=0`, explaining why moving characters looked softer; the NVIDIA RTX 5070 Ti and DLSS frame-generation path initialized successfully.
 
 ## Build workflow
 
 `.github/workflows/klystral-windows-build.yml` pins the upstream tag and commit, stages pinned public SDK headers, builds FFmpeg and libdovi from source, configures Qt/MSVC, builds the player/launcher/update worker/virtual-camera/shaders, runs the existing UI preference contract and deinterlacing cadence checks, verifies the portable stage and ZIP, scans the outputs with Microsoft Defender, and uploads the portable ZIP, corresponding GPL source archive and checksums. GitHub build provenance attestations are omitted because GitHub does not support them for user-owned private repositories.
 
-Previous Windows Actions run #14 compiled and packaged the portable, passed its UI/deinterlacing checks and launcher smoke test, created the GPL source archive, passed Microsoft Defender scanning and uploaded the artifacts. GitHub marked that run failed only at provenance attestation, which is unsupported for this user-owned private repository. The next run omits that unsupported step and rebuilds the updated runtime-readiness UI.
+Windows Actions run #18 (`331c36bc510893149cd43fc0c520b97ab9d7299f`) compiled the native NVIDIA VFG/RTX Video SR and DirectML RIFE backends. The UI and playback checks, portable stage, launcher smoke check, GPL source archive, Microsoft Defender scan and artifact upload all completed successfully. The build SDK headers were pinned and used only for compilation; they are not copied into the app.
+
+The private run18 NVIDIA bundle was assembled locally from the successful baseline artifact. It includes 157 Veyra 2.2.2 NVIDIA files verified against the release manifest (954,255,799 bytes), a fresh Klystral-specific NGX identity, and optional RIFE DirectML/ONNX runtime DLLs plus two hash-pinned upstream models. The user’s existing run16 folder was left untouched. AMD-only FSR/AMF runtime assets are not included in this NVIDIA bundle.
 
 ## Checks performed in this workspace
 
@@ -28,7 +30,7 @@ Previous Windows Actions run #14 compiled and packaged the portable, passed its 
 - The package verifier passed against a synthetic portable folder and ZIP containing mock PE headers, expected Qt/QML file layout, shader file, licences and Klystral package identity.
 - The workflow YAML and its build/test/package/source-archive/security steps were checked for presence.
 
-The previous Actions run validates compilation, packaging and a Windows launcher smoke test for the prior revision. The updated runtime-readiness revision still requires its new Actions run. Neither cloud run is a physical GPU validation or real video-quality benchmark.
+The Windows runner does not validate image quality or performance on the user's RTX 5070 Ti. Earlier run16 telemetry showed 60 fps input and approximately 7.1 ms GPU-ready P95 for that session; this is useful headroom evidence, not a benchmark of the new run18 build or a guarantee of displayed FPS.
 
 ## Known limitations of the first baseline
 

@@ -228,7 +228,13 @@ jobs:
           $stage = 'C:\out\Klystral-0.3.0-win64'
           $versionRoot = Join-Path $stage 'versions\0.3.0'
           $manualNvidiaRuntime = Join-Path $stage 'runtime_local\nvidia'
-          New-Item -ItemType Directory -Force $stage, $versionRoot, "$versionRoot\qml", "$versionRoot\licenses", $manualNvidiaRuntime | Out-Null
+          $ngxConfigDirectory = Join-Path $stage 'runtime_local\config'
+          New-Item -ItemType Directory -Force $stage, $versionRoot, "$versionRoot\qml", "$versionRoot\licenses", $manualNvidiaRuntime, $ngxConfigDirectory | Out-Null
+          $ngxIdentityPath = Join-Path $ngxConfigDirectory 'ngx-local.json'
+          if (-not (Test-Path -LiteralPath $ngxIdentityPath -PathType Leaf)) {
+            $ngxIdentity = [ordered]@{ ngxProjectId = [guid]::NewGuid().ToString(); engineType = 'custom'; engineVersion = 'Klystral-0.3.0' }
+            [IO.File]::WriteAllText($ngxIdentityPath, ($ngxIdentity | ConvertTo-Json) + "`n", [Text.UTF8Encoding]::new($false))
+          }
           Copy-Item C:\b\veyra_portable_launcher.exe "$stage\Klystral.exe"
           Copy-Item C:\b\veyra_qml_ui.exe $versionRoot
           Copy-Item C:\b\veyra_update_worker.exe $versionRoot
@@ -292,7 +298,7 @@ jobs:
           This baseline build does not include proprietary vendor runtime DLLs. For the Veyra 2.2.2 NVIDIA
           runtime set, install and verify the official Veyra release, then run Import-Veyra-Runtimes.ps1 from
           this package root. It checks the package manifest and every runtime payload hash before copying.
-          To add or replace NVIDIA runtime files manually, use runtime_local\nvidia and read the README.txt there. DLSS-G also requires runtime_local\config\ngx-local.json; the verified Veyra importer installs it and Klystral Doctor reports if it is missing.
+          To add or replace NVIDIA runtime files manually, use runtime_local\nvidia and read the README.txt there. DLSS-G also requires Klystral's persistent runtime_local\config\ngx-local.json identity, which this package creates. The importer never copies Veyra's app identity.
           Klystral's own signed update channel is not configured yet, so automatic updates are disabled.
 
           Use Start-Klystral-Doctor.cmd to produce a local hardware/package diagnostic report.

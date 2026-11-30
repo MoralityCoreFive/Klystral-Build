@@ -11,6 +11,8 @@ This is the first automated path to a **separate Klystral Windows application**.
 5. Keep the corresponding-source ZIP and `SHA256SUMS.txt` with the build. The source archive is included for GPL corresponding-source obligations; the checksum file verifies the downloaded packages.
 6. To add the Veyra 2.2.2 NVIDIA runtime set from a verified local Veyra installation, follow **Import the Veyra NVIDIA runtime set** below. For optional RIFE interpolation, run `Install-Rife-Runtime.ps1 -PackageRoot <portable-folder>`; it fetches hash-pinned dependencies and model files. Proprietary runtime payloads remain local and outside public releases.
 
+To verify a downloaded portable ZIP on Windows, run `python .\scripts\verify_klystral_package.py --zip <path-to-zip>` and `python .\scripts\verify_klystral_sbom.py --zip <path-to-zip>` from the build-kit folder. The package check validates the versioned NVIDIA/AMD/GENERIC layout, native x64 PE executables, QML modules, DXIL shaders, safe ZIP paths, updater trust metadata, and exclusion of proprietary runtime payloads. An explicitly incomplete license audit is reported as `REVIEW`; it is not treated as a passing license review.
+
 The workflow also builds the generic baseline when build-kit files are pushed to `main` or `master`. Signed update packages are enabled only when a release version is supplied. The 0.3.0 baseline has no update key; install the first signed 0.3.1 standalone package manually. Later signed stable releases can be installed from **Settings → About → Check for updates**.
 
 ### Quality and hardware setup

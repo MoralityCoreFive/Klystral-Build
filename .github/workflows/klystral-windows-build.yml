@@ -477,6 +477,8 @@ jobs:
             Compress-Archive -Path "$fullStage\*" -DestinationPath $standaloneZip -CompressionLevel Optimal
             python "$env:GITHUB_WORKSPACE\scripts\verify_klystral_sbom.py" --stage $fullStage --zip $standaloneZip
             if ($LASTEXITCODE -ne 0) { throw "$flavor SPDX verification failed" }
+            python "$env:GITHUB_WORKSPACE\scripts\verify_klystral_package.py" --stage $fullStage --zip $standaloneZip
+            if ($LASTEXITCODE -ne 0) { throw "$flavor portable package structure verification failed" }
             Copy-Item "$fullStage\KLYSTRAL-SBOM.spdx.json" "C:\out\Klystral-$version-$flavor-SBOM.spdx.json"
             Copy-Item "$fullStage\KLYSTRAL-LICENSE-AUDIT.txt" "C:\out\Klystral-$version-$flavor-LICENSE-AUDIT.txt"
 

@@ -1,4 +1,4 @@
-# Klystral 0.3.0 — Windows Build Kit
+# Klystral 0.3.0 — Windows Build Kit wanted to make my own changes still follows Open source.
 
 This is the reproducible Windows build kit for Klystral, an independent GPL-3.0 fork of `Likely7/Veyra-NRVideo` at `v2.2.2` (`52481824847b6ad20c9872af1fa3575ff8b74141`).
 

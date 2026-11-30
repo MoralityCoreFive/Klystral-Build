@@ -283,7 +283,7 @@ void QmlPlayerBridge::copyRuntimeReadinessReport() {
     }
     auto* clipboard=QGuiApplication::clipboard();
     if(!clipboard){emit notice(tr("剪贴板不可用"),true);return;}
-    clipboard->setText(lines.join(QLatin1Char('\n')));
+    clipboard->setText(lines.join(QLatin1Char('\\n')));
     emit notice(tr("运行组件报告已复制到剪贴板"),false);
 }
 

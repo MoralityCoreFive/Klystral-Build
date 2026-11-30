@@ -136,6 +136,11 @@ def rebrand_cpp_catalog_source_keys(tree: Path) -> None:
                 continue
             inherited = source.replace("Klystral", "Veyra")
             value = value.replace(inherited, source)
+        if path.name == "Export.cpp":
+            old = 'QStringLiteral("-veyra.png")'
+            if value.count(old) != 2:
+                raise RuntimeError(f"Expected both image-export filenames in {path}, found {value.count(old)}")
+            value = value.replace(old, 'QStringLiteral("-klystral.png")')
         if value != original:
             write(path, value)
 
@@ -300,6 +305,8 @@ def main() -> int:
             ) and 'qsTr("Tide")' in read(ROOT_TREE / "qml/Veyra/SettingsPage.qml")
               and 'qsTr("Sea glass")' in read(ROOT_TREE / "qml/Veyra/SettingsPage.qml"),
             "Klystral English UI catalog translations": english_ui_catalog_complete(ROOT_TREE / "i18n/catalog.json"),
+            "Klystral screenshot and image-batch filenames": read(ROOT_TREE / "src/ui/bridge/Export.cpp").count('QStringLiteral("-klystral.png")') == 2
+                and 'QStringLiteral("-veyra.png")' not in read(ROOT_TREE / "src/ui/bridge/Export.cpp"),
             "GTA 6 console first-run default profile": 'entry.name = L"GTA 6 Console (NVIDIA)"' in read(ROOT_TREE / "src/ui/PlayerUiFacade.cpp"),
             "GTA 6 profile enables NVIDIA NR detail restoration": 'settings.nr = true;' in read(ROOT_TREE / "src/ui/PlayerUiFacade.cpp"),
             "Upstream licence retained": (ROOT_TREE / "LICENSE").is_file(),

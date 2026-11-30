@@ -19,7 +19,7 @@ The package layout keeps the player, update worker and frame analyser together u
 
 ## Build workflow
 
-`.github/workflows/klystral-windows-build.yml` pins the upstream tag and commit, stages pinned public SDK headers, builds FFmpeg and libdovi from source, configures Qt/MSVC, builds the player/launcher/update worker/virtual-camera/shaders, runs the existing UI preference contract and deinterlacing cadence checks, verifies the portable stage and ZIP, scans the outputs with Microsoft Defender, and uploads the portable ZIP, corresponding GPL source archive and checksums. GitHub build provenance attestations are omitted because GitHub does not support them for user-owned private repositories.
+`.github/workflows/klystral-windows-build.yml` pins the upstream tag and commit, stages pinned public SDK headers, builds FFmpeg and libdovi from source, configures Qt/MSVC, builds the player/launcher/update worker/virtual-camera/shaders, runs the existing UI preference contract and deinterlacing cadence checks, verifies the portable stage and ZIP, scans the outputs with Microsoft Defender, and uploads the portable ZIP, corresponding GPL source archive, checksums, SPDX inventory and license-audit report. Release builds also use GitHub artifact attestations. Current milestone progress and remaining stable-release gates are in [KLYSTRAL_1.0_STATUS.md](KLYSTRAL_1.0_STATUS.md).
 
 Windows Actions run #18 (`331c36bc510893149cd43fc0c520b97ab9d7299f`) compiled the native NVIDIA VFG/RTX Video SR and DirectML RIFE backends. The UI and playback checks, portable stage, launcher smoke check, GPL source archive, Microsoft Defender scan and artifact upload all completed successfully. The build SDK headers were pinned and used only for compilation; they are not copied into the app.
 
@@ -39,7 +39,7 @@ The Windows runner does not validate image quality or performance on the user's 
 - Proprietary NVIDIA/AMD runtime DLLs and inference model weights are not included in the clean baseline. Import the verified NVIDIA Veyra overlay for DLSS, RTX Video SR/HDR, NR, and native VFG/high-bitrate/streaming SR. The optional RIFE installer supplies its separate DirectML runtime and MIT model files. AMD FRC/VideoSR and FSR 4 still require compatible AMD hardware and driver components.
 - The generic baseline is not the finished hardware-specific performance release.
 - Physical tests are still required on supported NVIDIA, AMD and Intel systems, including HDR, audio sync, frame pacing, capture cards, and export.
-- The 0.3.0 baseline remains update-disabled. The release workflow now accepts a signed release version and embeds Klystral's public verification key; the first updater-enabled package is 0.3.1. Existing baseline/run18 users must switch to that package once by hand.
+- The 0.3.0 baseline remains update-disabled. Stable release builds embed Klystral's public verification key; candidate builds have update checks disabled. The first updater-enabled package is a stable 0.3.1 build. Existing baseline/run18 users must switch to that package once by hand.
 
 Do not publish a claim that Klystral is faster or higher-quality than Veyra until repeatable benchmarks and matched-source image comparisons demonstrate it.
 

@@ -29,6 +29,8 @@ REQUIRED = (
     f"versions/{VERSION}/THIRD_PARTY_NOTICES.md",
     "KLYSTRAL-START-HERE.txt",
     "KLYSTRAL-BUILD-INFO.json",
+    "KLYSTRAL-SBOM.spdx.json",
+    "KLYSTRAL-LICENSE-AUDIT.txt",
 )
 
 
@@ -70,6 +72,15 @@ def check_stage(root: Path) -> list[str]:
             errors.append(f"unexpected compiler runtime staged: {forbidden}")
     if (root / "versions" / VERSION / "runtime").exists():
         errors.append("proprietary runtime folder must not be bundled in the generic build")
+    try:
+        sbom = json.loads((root / "KLYSTRAL-SBOM.spdx.json").read_text(encoding="utf-8-sig"))
+        if sbom.get("spdxVersion") != "SPDX-2.3" or not sbom.get("files"):
+            errors.append("KLYSTRAL-SBOM.spdx.json must be a populated SPDX-2.3 inventory")
+        audit = (root / "KLYSTRAL-LICENSE-AUDIT.txt").read_text(encoding="utf-8-sig")
+        if "Status: INCOMPLETE" not in audit:
+            errors.append("package license audit must state its completion status")
+    except (OSError, json.JSONDecodeError) as exc:
+        errors.append(f"invalid package SBOM or license audit: {exc}")
     return errors
 
 
@@ -92,7 +103,8 @@ def check_zip(path: Path) -> list[str]:
                 if rel not in files:
                     errors.append(f"ZIP missing required entry: {rel}")
             try:
-                if not archive.read(f"versions/{VERSION}/qml/Veyra/qmldir").decode("utf-8-sig").startswith("module Veyra\n"):
+                module_lines = archive.read(f"versions/{VERSION}/qml/Veyra/qmldir").decode("utf-8-sig").splitlines()
+                if not module_lines or module_lines[0] != "module Veyra":
                     errors.append("ZIP QML import directory does not declare module Veyra")
             except KeyError:
                 pass
@@ -120,6 +132,14 @@ def check_zip(path: Path) -> list[str]:
                     errors.append("ZIP version state is invalid")
             except KeyError:
                 pass
+            try:
+                sbom = json.loads(archive.read("KLYSTRAL-SBOM.spdx.json"))
+                if sbom.get("spdxVersion") != "SPDX-2.3" or not sbom.get("files"):
+                    errors.append("ZIP SBOM must be a populated SPDX-2.3 inventory")
+                if "Status: INCOMPLETE" not in archive.read("KLYSTRAL-LICENSE-AUDIT.txt").decode("utf-8-sig"):
+                    errors.append("ZIP license audit must state its completion status")
+            except (KeyError, json.JSONDecodeError, UnicodeDecodeError) as exc:
+                errors.append(f"ZIP SPDX inventory or license audit is invalid: {exc}")
             bad = archive.testzip()
             if bad:
                 errors.append(f"ZIP CRC failure: {bad}")
@@ -143,6 +163,7 @@ def main() -> int:
     print("PASS  Klystral portable package structure")
     print("PASS  generic package marker and version state")
     print("PASS  PE executables, Qt/QML modules, shaders and licences")
+    print("PASS  SPDX SBOM included; license audit status disclosed")
     if args.zip_path:
         print("PASS  ZIP paths, CRC and required entries")
     return 0

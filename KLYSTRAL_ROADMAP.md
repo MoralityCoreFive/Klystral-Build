@@ -2,6 +2,8 @@
 
 "100x better" should mean measurably easier to use, more reliable, and better at preserving image quality under real workloads—not 100 toggles or unverified performance claims. The 0.3.0 build kit establishes a reproducible portable baseline. The next product work should be prioritised in this order.
 
+Implementation progress and release gates are tracked in [KLYSTRAL_1.0_STATUS.md](KLYSTRAL_1.0_STATUS.md). A roadmap item stays open until its acceptance evidence exists; a UI option or generated artifact alone does not count as backend or hardware validation.
+
 ## 0.4 — Smart Setup and Hardware Profiles
 
 - Detect GPU vendor/model, driver, available video engines, output refresh rate, source resolution/FPS, HDR state and interlacing.

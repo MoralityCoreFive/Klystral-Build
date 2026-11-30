@@ -5,13 +5,19 @@ This is the first automated path to a **separate Klystral Windows application**.
 ## Build it without Visual Studio on your PC
 
 1. The public build repository is `MoralityCoreFive/Klystral-Build`. The `.github/workflows/klystral-windows-build.yml` file drives the Windows build.
-2. Open **Actions → Klystral Windows build → Run workflow**. Leave `release_version` blank for the generic 0.3.0 baseline, or set a new version such as `0.3.1` to build packages with the Klystral signed-update trust key.
-3. For a signed release build, the workflow prepares NVIDIA and AMD standalone packages, update packages, a corresponding-source archive and checksums. A maintainer signs the update index with the local offline private key before publishing the release. The private key must never be uploaded to GitHub.
+2. Open **Actions → Klystral Windows build → Run workflow**. Leave `release_version` blank for the generic 0.3.0 baseline. For a QA build, set a version such as `1.0.0` and keep `release_channel` set to `candidate`.
+3. Candidate builds produce NVIDIA and AMD standalone packages, a corresponding-source archive, checksums, an SPDX SBOM and an explicit license-audit report. Release archives and SBOMs receive GitHub artifact attestations. A stable update release additionally prepares signed update packages; a maintainer signs the update index with the local offline private key. The private key must never be uploaded to GitHub.
 4. Install `Klystral-<version>-Windows-Standalone-NVIDIA.zip` for an NVIDIA system, or the AMD package for an AMD system. Extract the full ZIP to a normal local folder and launch **Klystral.exe**. Do not run it from inside the ZIP, a cloud-placeholder folder, or a network share.
 5. Keep the corresponding-source ZIP and `SHA256SUMS.txt` with the build. The source archive is included for GPL corresponding-source obligations; the checksum file verifies the downloaded packages.
 6. To add the Veyra 2.2.2 NVIDIA runtime set from a verified local Veyra installation, follow **Import the Veyra NVIDIA runtime set** below. For optional RIFE interpolation, run `Install-Rife-Runtime.ps1 -PackageRoot <portable-folder>`; it fetches hash-pinned dependencies and model files. Proprietary runtime payloads remain local and outside public releases.
 
 The workflow also builds the generic baseline when build-kit files are pushed to `main` or `master`. Signed update packages are enabled only when a release version is supplied. The 0.3.0 baseline has no update key; install the first signed 0.3.1 standalone package manually. Later signed stable releases can be installed from **Settings → About → Check for updates**.
+
+### Quality and hardware setup
+
+Settings → Performance now offers runtime-gated Conservative, Balanced and Quality Smart Setup profiles. It shows exact stages and keeps a saved choice per device/source; nothing is applied until you click a profile. Settings → Quality Lab compares matching paused SDR screenshots, verifies the capture sidecars and hashes, and reports PSNR plus luma SSIM. HDR metrics are disabled until a verified common HDR conversion path is available.
+
+The 1.0.0 `candidate` channel is for QA and is built with update checks disabled. `stable` 1.0.0 is blocked until the complete license audit and physical-device regression matrix are attached. See [KLYSTRAL_1.0_STATUS.md](KLYSTRAL_1.0_STATUS.md) for current evidence and open acceptance items.
 
 ## Signed update channel
 

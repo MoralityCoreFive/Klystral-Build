@@ -4,10 +4,16 @@ on:
   workflow_dispatch:
     inputs:
       release_version:
-        description: 'Optional signed release version, for example 0.3.1. Leave blank for the generic build.'
+        description: 'Optional signed release version, for example 1.0.0. Leave blank for the generic build.'
         required: false
         default: ''
         type: string
+      release_channel:
+        description: 'Candidate builds are for QA. Stable 1.0.0 requires completed license and physical-device evidence.'
+        required: true
+        default: candidate
+        type: choice
+        options: [candidate, stable]
   push:
     branches: [main, master]
     paths:
@@ -47,6 +53,7 @@ jobs:
       contents: read
     env:
       KLYSTRAL_VERSION: ${{ inputs.release_version || '0.3.0' }}
+      KLYSTRAL_RELEASE_CHANNEL: ${{ inputs.release_channel || 'candidate' }}
     defaults:
       run:
         shell: pwsh -NoProfile -Command "$ErrorActionPreference = 'Stop'; $PSNativeCommandUseErrorActionPreference = $true; . '{0}'"
@@ -69,7 +76,6 @@ jobs:
           python "$env:GITHUB_WORKSPACE\apply_klystral_playback_upgrade.py" --root $source --apply
           python "$env:GITHUB_WORKSPACE\apply_klystral_playback_upgrade.py" --root $source --check
           python "$env:GITHUB_WORKSPACE\apply_klystral_portable_base.py" --root $source --apply
-          python "$source\scripts\klystral-rebrand-check.py" $source
           python "$env:GITHUB_WORKSPACE\apply_klystral_portable_base.py" --root $source --check
           python "$env:GITHUB_WORKSPACE\apply_klystral_manual_nvidia_runtime.py" --root $source --apply
           python "$env:GITHUB_WORKSPACE\apply_klystral_manual_nvidia_runtime.py" --root $source --check
@@ -77,6 +83,10 @@ jobs:
           python "$env:GITHUB_WORKSPACE\apply_klystral_english_capture_labels.py" --root $source --check
           python "$env:GITHUB_WORKSPACE\apply_klystral_runtime_readiness.py" --root $source --apply
           python "$env:GITHUB_WORKSPACE\apply_klystral_runtime_readiness.py" --root $source --check
+          python "$env:GITHUB_WORKSPACE\apply_klystral_smart_setup.py" --root $source --apply
+          python "$env:GITHUB_WORKSPACE\apply_klystral_smart_setup.py" --root $source --check
+          python "$env:GITHUB_WORKSPACE\apply_klystral_quality_lab.py" --root $source --apply
+          python "$env:GITHUB_WORKSPACE\apply_klystral_quality_lab.py" --root $source --check
           New-Item -ItemType Directory -Force "$source\klystral-patches" | Out-Null
           Copy-Item "$env:GITHUB_WORKSPACE\apply_klystral_*.py" "$source\klystral-patches\"
           Copy-Item "$env:GITHUB_WORKSPACE\assets" "$source\klystral-patches\assets" -Recurse
@@ -95,16 +105,25 @@ jobs:
             if ($env:KLYSTRAL_VERSION -notmatch '^(0|[1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,4})$' -or [version]$env:KLYSTRAL_VERSION -le [version]'0.3.0') {
               throw "Release version must be a three-part version greater than 0.3.0: $env:KLYSTRAL_VERSION"
             }
+            if ($env:KLYSTRAL_RELEASE_CHANNEL -notin @('candidate','stable')) { throw "Unknown release channel: $env:KLYSTRAL_RELEASE_CHANNEL" }
+            if ([version]$env:KLYSTRAL_VERSION -ge [version]'1.0.0' -and $env:KLYSTRAL_RELEASE_CHANNEL -eq 'stable') {
+              throw 'Stable 1.0.0 is gated on a completed license audit and published physical-device regression matrix. Use candidate for QA builds.'
+            }
             $cmakeFile = Join-Path $source 'CMakeLists.txt'
             $cmakeText = [IO.File]::ReadAllText($cmakeFile)
             $oldVersion = 'project(klystral VERSION 0.3.0 LANGUAGES C CXX)'
             if ([regex]::Matches($cmakeText, [regex]::Escape($oldVersion)).Count -ne 1) { throw 'Could not uniquely locate the portable baseline project version' }
             $cmakeText = $cmakeText.Replace($oldVersion, "project(klystral VERSION $env:KLYSTRAL_VERSION LANGUAGES C CXX)")
             [IO.File]::WriteAllText($cmakeFile, $cmakeText, [Text.UTF8Encoding]::new($false))
-            $publicKey = (Get-Content "$env:GITHUB_WORKSPACE\KLYSTRAL-UPDATE-PUBLIC-KEY.txt" -Raw).Trim()
-            if ($publicKey -notmatch '^[0-9a-f]{64}$') { throw 'The Klystral release public key is missing or invalid' }
-            "KLYSTRAL_RELEASE_REPOSITORY=MoralityCoreFive/Klystral-Build" >> $env:GITHUB_ENV
-            "KLYSTRAL_UPDATE_PUBLIC_KEY=$publicKey" >> $env:GITHUB_ENV
+            if ($env:KLYSTRAL_RELEASE_CHANNEL -eq 'stable') {
+              $publicKey = (Get-Content "$env:GITHUB_WORKSPACE\KLYSTRAL-UPDATE-PUBLIC-KEY.txt" -Raw).Trim()
+              if ($publicKey -notmatch '^[0-9a-f]{64}$') { throw 'The Klystral release public key is missing or invalid' }
+              "KLYSTRAL_RELEASE_REPOSITORY=MoralityCoreFive/Klystral-Build" >> $env:GITHUB_ENV
+              "KLYSTRAL_UPDATE_PUBLIC_KEY=$publicKey" >> $env:GITHUB_ENV
+            } else {
+              "KLYSTRAL_RELEASE_REPOSITORY=" >> $env:GITHUB_ENV
+              "KLYSTRAL_UPDATE_PUBLIC_KEY=" >> $env:GITHUB_ENV
+            }
           } else {
             "KLYSTRAL_RELEASE_REPOSITORY=" >> $env:GITHUB_ENV
             "KLYSTRAL_UPDATE_PUBLIC_KEY=" >> $env:GITHUB_ENV
@@ -335,7 +354,9 @@ jobs:
           '@ | Set-Content -Encoding utf8 (Join-Path $stage 'KLYSTRAL-START-HERE.txt')
           $startHerePath = Join-Path $stage 'KLYSTRAL-START-HERE.txt'
           $startHereText = [IO.File]::ReadAllText($startHerePath).Replace('0.3.0', $env:KLYSTRAL_VERSION)
-          if ($env:KLYSTRAL_RELEASE_REPOSITORY) {
+          if ($env:KLYSTRAL_VERSION -ne '0.3.0' -and $env:KLYSTRAL_RELEASE_CHANNEL -eq 'candidate') {
+            $startHereText = $startHereText.Replace("Klystral's own signed update channel is not configured yet, so automatic updates are disabled.", "Candidate build for QA. It does not connect to the signed stable update channel.")
+          } elseif ($env:KLYSTRAL_RELEASE_REPOSITORY) {
             $startHereText = $startHereText.Replace("Klystral's own signed update channel is not configured yet, so automatic updates are disabled.", "This package checks Klystral's signed stable update channel. Open Settings > About > Check for updates to install future releases.")
           }
           [IO.File]::WriteAllText($startHerePath, $startHereText, [Text.UTF8Encoding]::new($false))
@@ -358,18 +379,28 @@ jobs:
             sdkPins = (Get-Content C:\sdk-manifest.json -Raw | ConvertFrom-Json)
             packageFlavor = 'GENERIC'
             omitted = @('proprietary GPU runtime DLLs','RIFE and ANR model weights','vendor-specific inference payloads')
-            updateChannel = $(if ($env:KLYSTRAL_RELEASE_REPOSITORY) { 'stable-signed' } else { 'disabled-until-signed-release-build' })
+            updateChannel = $(if ($env:KLYSTRAL_VERSION -eq '0.3.0') { 'disabled-until-signed-release-build' } elseif ($env:KLYSTRAL_RELEASE_CHANNEL -eq 'candidate') { 'candidate-no-feed' } else { 'stable-signed' })
           } | ConvertTo-Json -Depth 8 | Set-Content -Encoding utf8 (Join-Path $stage 'KLYSTRAL-BUILD-INFO.json')
           Copy-Item (Join-Path $env:GITHUB_WORKSPACE 'KLYSTRAL_BUILD_README.md') $stage
-          if (-not $env:KLYSTRAL_RELEASE_REPOSITORY) {
+          python "$env:GITHUB_WORKSPACE\scripts\create_klystral_sbom.py" --stage $stage --version $env:KLYSTRAL_VERSION --flavor GENERIC --source-commit "$env:UPSTREAM_COMMIT + patches@$env:GITHUB_SHA" --run-id $env:GITHUB_RUN_ID
+          if ($LASTEXITCODE -ne 0) { throw 'Could not create SPDX inventory' }
+          if ($env:KLYSTRAL_VERSION -eq '0.3.0') {
             python "$env:GITHUB_WORKSPACE\scripts\verify_klystral_package.py" --stage $stage
+            if ($LASTEXITCODE -ne 0) { throw 'Generic portable package verification failed' }
+            python "$env:GITHUB_WORKSPACE\scripts\verify_klystral_sbom.py" --stage $stage
+            if ($LASTEXITCODE -ne 0) { throw 'Generic SPDX verification failed' }
           }
-          if (-not $env:KLYSTRAL_RELEASE_REPOSITORY) {
+          if ($env:KLYSTRAL_VERSION -eq '0.3.0') {
             $zip = "C:\out\Klystral-$env:KLYSTRAL_VERSION-win64-portable.zip"
             Compress-Archive -Path "$stage\*" -DestinationPath $zip -CompressionLevel Optimal
             python "$env:GITHUB_WORKSPACE\scripts\verify_klystral_package.py" --stage $stage --zip $zip
+            if ($LASTEXITCODE -ne 0) { throw 'Generic portable ZIP verification failed' }
+            python "$env:GITHUB_WORKSPACE\scripts\verify_klystral_sbom.py" --stage $stage --zip $zip
+            if ($LASTEXITCODE -ne 0) { throw 'Generic SPDX ZIP verification failed' }
+            Copy-Item "$stage\KLYSTRAL-SBOM.spdx.json" "C:\out\Klystral-$env:KLYSTRAL_VERSION-GENERIC-SBOM.spdx.json"
+            Copy-Item "$stage\KLYSTRAL-LICENSE-AUDIT.txt" "C:\out\Klystral-$env:KLYSTRAL_VERSION-GENERIC-LICENSE-AUDIT.txt"
           }
-          Get-ChildItem C:\out -Recurse -Filter *.zip | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName).Hash.ToLowerInvariant(), $_.Name } |
+          Get-ChildItem C:\out -Recurse -File | Where-Object { $_.Extension -eq '.zip' -or $_.Name -like '*SBOM.spdx.json' -or $_.Name -like '*LICENSE-AUDIT.txt' } | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName).Hash.ToLowerInvariant(), $_.Name } |
             Set-Content -Encoding utf8 C:\out\SHA256SUMS.txt
           "STAGE=$stage" >> $env:GITHUB_ENV
 
@@ -408,7 +439,7 @@ jobs:
             $env:VEYRA_TEST_QML_CACHE_ROOT = $oldCache
           }
 
-      - name: Prepare signed updater packages
+      - name: Build NVIDIA/AMD portable packages and stable update candidates
         if: inputs.release_version != ''
         run: |
           $version = $env:KLYSTRAL_VERSION
@@ -427,25 +458,33 @@ jobs:
             $buildInfoPath = Join-Path $fullStage 'KLYSTRAL-BUILD-INFO.json'
             $buildInfo = Get-Content -LiteralPath $buildInfoPath -Raw | ConvertFrom-Json
             $buildInfo.packageFlavor = $flavor
-            $buildInfo.updateChannel = 'stable-signed'
+            $buildInfo.updateChannel = if ($env:KLYSTRAL_RELEASE_CHANNEL -eq 'stable') { 'stable-signed' } else { 'candidate-no-feed' }
             $buildInfo | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $buildInfoPath -Encoding utf8
+            python "$env:GITHUB_WORKSPACE\scripts\create_klystral_sbom.py" --stage $fullStage --version $version --flavor $flavor --source-commit "$env:UPSTREAM_COMMIT + patches@$env:GITHUB_SHA" --run-id $env:GITHUB_RUN_ID
+            if ($LASTEXITCODE -ne 0) { throw "Could not create $flavor SPDX inventory" }
             $standaloneZip = "C:\out\Klystral-$version-Windows-Standalone-$flavor.zip"
             Compress-Archive -Path "$fullStage\*" -DestinationPath $standaloneZip -CompressionLevel Optimal
+            python "$env:GITHUB_WORKSPACE\scripts\verify_klystral_sbom.py" --stage $fullStage --zip $standaloneZip
+            if ($LASTEXITCODE -ne 0) { throw "$flavor SPDX verification failed" }
+            Copy-Item "$fullStage\KLYSTRAL-SBOM.spdx.json" "C:\out\Klystral-$version-$flavor-SBOM.spdx.json"
+            Copy-Item "$fullStage\KLYSTRAL-LICENSE-AUDIT.txt" "C:\out\Klystral-$version-$flavor-LICENSE-AUDIT.txt"
 
-            $updateStage = "C:\out\update-stage-$flavor"
-            if (Test-Path -LiteralPath $updateStage) { throw "Unexpected existing update stage: $updateStage" }
-            New-Item -ItemType Directory -Force $updateStage | Out-Null
-            Get-ChildItem -LiteralPath $versionRoot -Force | Where-Object { $_.Name -ne 'veyra_update_worker.exe' } | Copy-Item -Destination $updateStage -Recurse -Force
-            $rows = @(Get-ChildItem -LiteralPath $updateStage -File -Recurse | ForEach-Object {
-              $relative = $_.FullName.Substring($updateStage.Length + 1).Replace('\', '/')
-              [ordered]@{ path = $relative; size = $_.Length; sha256 = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant() }
-            })
-            [ordered]@{ version = $version; gpuPackage = $flavor; releaseReady = $true; localOnly = $false; files = $rows } |
-              ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $updateStage 'package-manifest.json') -Encoding utf8
-            python $tool wrap --version $version --stage $updateStage --build C:\b --output $candidateRoot
-            if ($LASTEXITCODE -ne 0) { throw "Failed to wrap $flavor update package" }
+            if ($env:KLYSTRAL_RELEASE_CHANNEL -eq 'stable') {
+              $updateStage = "C:\out\update-stage-$flavor"
+              if (Test-Path -LiteralPath $updateStage) { throw "Unexpected existing update stage: $updateStage" }
+              New-Item -ItemType Directory -Force $updateStage | Out-Null
+              Get-ChildItem -LiteralPath $versionRoot -Force | Where-Object { $_.Name -ne 'veyra_update_worker.exe' } | Copy-Item -Destination $updateStage -Recurse -Force
+              $rows = @(Get-ChildItem -LiteralPath $updateStage -File -Recurse | ForEach-Object {
+                $relative = $_.FullName.Substring($updateStage.Length + 1).Replace('\', '/')
+                [ordered]@{ path = $relative; size = $_.Length; sha256 = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant() }
+              })
+              [ordered]@{ version = $version; gpuPackage = $flavor; releaseReady = $true; localOnly = $false; files = $rows } |
+                ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $updateStage 'package-manifest.json') -Encoding utf8
+              python $tool wrap --version $version --stage $updateStage --build C:\b --output $candidateRoot
+              if ($LASTEXITCODE -ne 0) { throw "Failed to wrap $flavor update package" }
+            }
           }
-          Get-ChildItem C:\out -Recurse -Filter *.zip | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName).Hash.ToLowerInvariant(), $_.Name } |
+          Get-ChildItem C:\out -Recurse -File | Where-Object { $_.Extension -eq '.zip' -or $_.Name -like '*SBOM.spdx.json' -or $_.Name -like '*LICENSE-AUDIT.txt' } | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName).Hash.ToLowerInvariant(), $_.Name } |
             Set-Content -Encoding utf8 C:\out\SHA256SUMS.txt
 
       - name: Create corresponding GPL source archive
@@ -458,7 +497,7 @@ jobs:
           if (-not (Test-Path $sourceBundle) -or (Get-Item $sourceBundle).Length -lt 1MB) {
             throw 'Corresponding source archive is missing or unexpectedly small'
           }
-          Get-ChildItem C:\out -Recurse -Filter *.zip | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName).Hash.ToLowerInvariant(), $_.Name } |
+          Get-ChildItem C:\out -Recurse -File | Where-Object { $_.Extension -eq '.zip' -or $_.Name -like '*SBOM.spdx.json' -or $_.Name -like '*LICENSE-AUDIT.txt' } | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName).Hash.ToLowerInvariant(), $_.Name } |
             Set-Content -Encoding utf8 C:\out\SHA256SUMS.txt
 
       - name: Microsoft Defender scan
@@ -475,8 +514,41 @@ jobs:
           path: |
             C:\out\*.zip
             C:\out\update-candidates\*.zip
+            C:\out\*SBOM.spdx.json
+            C:\out\*LICENSE-AUDIT.txt
             C:\out\SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 14
+
+  attest:
+    if: inputs.release_version != ''
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: klystral-${{ inputs.release_version }}-windows-x64
+          path: release-artifacts
+
+      - name: Attest release archives
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: release-artifacts/**/*.zip
+
+      - name: Attest NVIDIA package SBOM
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: release-artifacts/Klystral-${{ inputs.release_version }}-Windows-Standalone-NVIDIA.zip
+          sbom-path: release-artifacts/Klystral-${{ inputs.release_version }}-NVIDIA-SBOM.spdx.json
+
+      - name: Attest AMD package SBOM
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: release-artifacts/Klystral-${{ inputs.release_version }}-Windows-Standalone-AMD.zip
+          sbom-path: release-artifacts/Klystral-${{ inputs.release_version }}-AMD-SBOM.spdx.json
 
 

@@ -6,7 +6,7 @@ Status date: 2026-12-01. This document tracks the acceptance evidence for [KLYST
 
 The candidate adds Conservative, Balanced and Quality recommendations. Balanced and Quality remain disabled unless the active adapter and required DLSS/NR runtime checks pass. Each option shows its pipeline stages and reason for being unavailable. Applying a profile requires a user action and saves a versioned choice under hashes of the device hint and current source identity; no media path is stored and no profile is silently applied.
 
-The existing app already reports adapter/runtime readiness, source dimensions and FPS, HDR status, display refresh, stage timings and GPU memory use. The new profiles reuse its built-in processing chains. Configurable VRAM and GPU-time budget controls and automatic fallback under measured load remain open work.
+The existing app already reports adapter/runtime readiness, source dimensions and FPS, HDR status, display refresh, stage timings and GPU memory use. The new profiles reuse its built-in processing chains. The resource-budget patch adds a persisted 60/70/80/90% frame-interval target for Auto NR and an Auto or fixed 512/1024/1536/2048 MiB threshold for the optional full-screen VRAM-growth safeguard. Auto NR changes its NR level from measured enhancement P95 with the existing hysteresis; the conservative profile remains available as a manual fallback. The VRAM threshold acts only when the existing protection switch is enabled and triggers its windowed-playback fallback. A general per-effect VRAM cap with automatic stage shutdown remains open. The patcher and complete clean-source patch sequence pass locally; the Windows build and QML/runtime check are pending.
 
 ## 0.5 — Visual Quality Lab
 

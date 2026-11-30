@@ -8,10 +8,11 @@ Implementation progress and release gates are tracked in [KLYSTRAL_1.0_STATUS.md
 
 - Detect GPU vendor/model, driver, available video engines, output refresh rate, source resolution/FPS, HDR state and interlacing.
 - Offer conservative, Balanced and Quality profiles based only on tested backends. Show exactly which pipeline stages each recommendation enables.
-- Set configurable VRAM and GPU-time budgets, keep a safe fallback, and never silently switch to an unsupported backend.
+- Let users tune Auto NR's GPU-time target against the measured source-frame interval; let them set a full-screen VRAM-growth threshold while retaining an adapter-relative Auto option.
+- Reduce Auto NR's resolution from measured P95 with hysteresis, keep the Conservative profile available as a manual fallback, and never silently switch to an unsupported backend.
 - Save profiles per device and per source, with an explanation of why a setting was selected.
 
-Acceptance: a profile can be reproduced from a saved diagnostic report; a fallback is selected when an adapter or runtime is missing; the UI never labels an unavailable backend as active.
+Acceptance: a profile can be reproduced from a saved diagnostic report; Auto NR follows measured GPU-time pressure; the full-screen VRAM safeguard uses its configured growth threshold and leaves full-screen after sustained excess; a fallback is selected when an adapter or runtime is missing; the UI never labels an unavailable backend as active. A separate general per-effect VRAM cap remains future work.
 
 ## 0.5 — Visual Quality Lab
 

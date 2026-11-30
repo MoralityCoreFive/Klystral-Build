@@ -368,7 +368,7 @@ jobs:
             Compress-Archive -Path "$stage\*" -DestinationPath $zip -CompressionLevel Optimal
             python "$env:GITHUB_WORKSPACE\scripts\verify_klystral_package.py" --stage $stage --zip $zip
           }
-          Get-ChildItem C:\out\*.zip | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName).Hash.ToLowerInvariant(), $_.Name } |
+          Get-ChildItem C:\out -Recurse -Filter *.zip | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName).Hash.ToLowerInvariant(), $_.Name } |
             Set-Content -Encoding utf8 C:\out\SHA256SUMS.txt
           "STAGE=$stage" >> $env:GITHUB_ENV
 
@@ -444,7 +444,7 @@ jobs:
             python $tool wrap --version $version --stage $updateStage --build C:\b --output $candidateRoot
             if ($LASTEXITCODE -ne 0) { throw "Failed to wrap $flavor update package" }
           }
-          Get-ChildItem C:\out\*.zip | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName).Hash.ToLowerInvariant(), $_.Name } |
+          Get-ChildItem C:\out -Recurse -Filter *.zip | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName).Hash.ToLowerInvariant(), $_.Name } |
             Set-Content -Encoding utf8 C:\out\SHA256SUMS.txt
 
       - name: Create corresponding GPL source archive
@@ -457,7 +457,7 @@ jobs:
           if (-not (Test-Path $sourceBundle) -or (Get-Item $sourceBundle).Length -lt 1MB) {
             throw 'Corresponding source archive is missing or unexpectedly small'
           }
-          Get-ChildItem C:\out\*.zip | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName).Hash.ToLowerInvariant(), $_.Name } |
+          Get-ChildItem C:\out -Recurse -Filter *.zip | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName).Hash.ToLowerInvariant(), $_.Name } |
             Set-Content -Encoding utf8 C:\out\SHA256SUMS.txt
 
       - name: Microsoft Defender scan
@@ -473,6 +473,7 @@ jobs:
           name: klystral-${{ inputs.release_version || '0.3.0' }}-windows-x64
           path: |
             C:\out\*.zip
+            C:\out\update-candidates\*.zip
             C:\out\SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 14

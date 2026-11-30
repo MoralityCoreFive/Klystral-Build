@@ -11,21 +11,23 @@ The package layout keeps the player, update worker and frame analyser together u
 - **0.1.0 — product fork:** Klystral branding, launcher identity, user-data/profile namespace, package identity and updater isolation. The Klystral update endpoint and signing key remain blank; no Veyra update endpoint or signing key is reused.
 - **0.2.0 — playback:** explicit Automatic / D3D12 GPU / CPU BWDIF / Off deinterlacing choices, Film / Video cadence and Auto / TFF / BFF field order for the CPU BWDIF path. The patch does not claim CUDA, Vulkan or NVDEC support.
 - **0.3.0 — portable baseline:** adds a `GENERIC` portable marker for a clean build that omits vendor-specific proprietary runtime payloads. Adds a local-only Klystral Doctor hardware/package report and a package verifier.
+- **English UI localization fix:** normalizes four separator-prefixed capture and controller label entries so the runtime translator can find them after splitting joined labels. The complete catalog contains English entries; the screenshot’s Chinese range-candidate label was caused by this lookup mismatch.
+- **Runtime readiness inspector:** adds refreshable in-app checks for NVIDIA NR, DLSS SR/FG, RTX Video HDR and VFG, plus a button to open the local NVIDIA runtime directory. NVIDIA NR and DLSS SR/FG require a valid `runtime_local/config/ngx-local.json`; DLSS SR and FG report a missing feature DLL separately.
 
 ## Build workflow
 
-`.github/workflows/klystral-windows-build.yml` pins the upstream tag and commit, stages pinned public SDK headers, builds FFmpeg and libdovi from source, configures Qt/MSVC, builds the player/launcher/update worker/virtual-camera/shaders, runs a UI preference contract test and a deinterlacing cadence regression, verifies the portable stage and ZIP, scans the outputs with Microsoft Defender, and uploads the portable ZIP, corresponding GPL source archive, checksums and build provenance attestation.
+`.github/workflows/klystral-windows-build.yml` pins the upstream tag and commit, stages pinned public SDK headers, builds FFmpeg and libdovi from source, configures Qt/MSVC, builds the player/launcher/update worker/virtual-camera/shaders, runs the existing UI preference contract and deinterlacing cadence checks, verifies the portable stage and ZIP, scans the outputs with Microsoft Defender, and uploads the portable ZIP, corresponding GPL source archive and checksums. GitHub build provenance attestations are omitted because GitHub does not support them for user-owned private repositories.
 
-The workflow has **not yet been run** in a Windows Actions environment. Therefore no `.exe` has been compiled or smoke-tested on an actual Windows machine as part of this delivery.
+Previous Windows Actions run #14 compiled and packaged the portable, passed its UI/deinterlacing checks and launcher smoke test, created the GPL source archive, passed Microsoft Defender scanning and uploaded the artifacts. GitHub marked that run failed only at provenance attestation, which is unsupported for this user-owned private repository. The next run omits that unsupported step and rebuilds the updated runtime-readiness UI.
 
 ## Checks performed in this workspace
 
 - Python syntax compilation passed for the three patchers and package scripts.
 - The 0.3.0 patcher applied to a synthetic 0.2.0-shaped source fixture; its post-apply checks passed.
 - The package verifier passed against a synthetic portable folder and ZIP containing mock PE headers, expected Qt/QML file layout, shader file, licences and Klystral package identity.
-- The workflow YAML parsed successfully and its build/test/package/source-archive/security/provenance steps were checked for presence.
+- The workflow YAML and its build/test/package/source-archive/security steps were checked for presence.
 
-These checks validate the packaging logic and patcher fixture only. They are **not** a C++ compilation, Windows launcher run, GPU validation, or real video-quality benchmark.
+The previous Actions run validates compilation, packaging and a Windows launcher smoke test for the prior revision. The updated runtime-readiness revision still requires its new Actions run. Neither cloud run is a physical GPU validation or real video-quality benchmark.
 
 ## Known limitations of the first baseline
 
@@ -35,3 +37,4 @@ These checks validate the packaging logic and patcher fixture only. They are **n
 - The online update channel is disabled until Klystral has its own repository and Ed25519 signing key.
 
 Do not publish a claim that Klystral is faster or higher-quality than Veyra until repeatable benchmarks and matched-source image comparisons demonstrate it.
+

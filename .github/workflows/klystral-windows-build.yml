@@ -37,8 +37,6 @@ jobs:
     timeout-minutes: 300
     permissions:
       contents: read
-      id-token: write
-      attestations: write
     defaults:
       run:
         shell: pwsh -NoProfile -Command "$ErrorActionPreference = 'Stop'; $PSNativeCommandUseErrorActionPreference = $true; . '{0}'"
@@ -64,6 +62,10 @@ jobs:
           python "$env:GITHUB_WORKSPACE\apply_klystral_portable_base.py" --root $source --check
           python "$env:GITHUB_WORKSPACE\apply_klystral_manual_nvidia_runtime.py" --root $source --apply
           python "$env:GITHUB_WORKSPACE\apply_klystral_manual_nvidia_runtime.py" --root $source --check
+          python "$env:GITHUB_WORKSPACE\apply_klystral_english_capture_labels.py" --root $source --apply
+          python "$env:GITHUB_WORKSPACE\apply_klystral_english_capture_labels.py" --root $source --check
+          python "$env:GITHUB_WORKSPACE\apply_klystral_runtime_readiness.py" --root $source --apply
+          python "$env:GITHUB_WORKSPACE\apply_klystral_runtime_readiness.py" --root $source --check
           New-Item -ItemType Directory -Force "$source\klystral-patches" | Out-Null
           Copy-Item "$env:GITHUB_WORKSPACE\apply_klystral_*.py" "$source\klystral-patches\"
           Copy-Item "$env:GITHUB_WORKSPACE\assets" "$source\klystral-patches\assets" -Recurse
@@ -264,7 +266,7 @@ jobs:
           This baseline build does not include proprietary vendor runtime DLLs. For the Veyra 2.2.2 NVIDIA
           runtime set, install and verify the official Veyra release, then run Import-Veyra-Runtimes.ps1 from
           this package root. It checks the package manifest and every runtime payload hash before copying.
-          To add or replace NVIDIA runtime files manually, use runtime_local\nvidia and read the README.txt there.
+          To add or replace NVIDIA runtime files manually, use runtime_local\nvidia and read the README.txt there. DLSS-G also requires runtime_local\config\ngx-local.json; the verified Veyra importer installs it and Klystral Doctor reports if it is missing.
           Klystral's own signed update channel is not configured yet, so automatic updates are disabled.
 
           Use Start-Klystral-Doctor.cmd to produce a local hardware/package diagnostic report.
@@ -364,9 +366,4 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Attest build provenance
-        if: github.event_name != 'pull_request'
-        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
-        with:
-          subject-path: |
-            C:\out\*.zip
+

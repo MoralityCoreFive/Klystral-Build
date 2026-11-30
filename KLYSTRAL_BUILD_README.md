@@ -21,8 +21,10 @@ The Direct3D 12 playback path supports NVIDIA RTX GPUs. The engine follows a sel
 - Klystral product identity, isolated settings/profile identity and its own portable launcher.
 - The Klystral 0.2.0 deinterlacing improvements: Automatic, D3D12 GPU, CPU BWDIF and Off, plus Film/Video cadence and field-order selection for the CPU path.
 - A generic portable marker so the launcher can start a baseline build without pretending it is an NVIDIA-only or AMD-only runtime package.
+- English translations for joined capture-format and controller status fragments, including “Range candidate (verified on connection)”.
+- A refreshable NVIDIA runtime readiness panel for NR, DLSS SR/FG, RTX Video HDR and VFG, including the DLSS NGX identity file and a shortcut to `runtime_local\nvidia`.
 - A local Klystral Doctor script that reports Windows, CPU, memory, detected display adapters/drivers and required package-file presence. The report is saved locally and is not uploaded by the script.
-- A pinned source commit, pinned dependency revisions, source archive, package-structure verification, checksums and GitHub build-provenance attestation.
+- A pinned source commit, pinned dependency revisions, source archive, package-structure verification and checksums. GitHub provenance attestation is omitted because the repository is user-owned and private.
 
 ## Baseline package and optional Veyra runtime import
 
@@ -38,13 +40,15 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Import-Veyra-Runtimes.ps1 
   -KlystralPackageRoot "$PWD"
 ```
 
-The importer verifies the pinned Veyra package-manifest SHA-256 and all 54 runtime payload entries before copying. It places NGX, NR, RTX Video, VFG and DLSSG files under `runtime_local\nvidia`, supporting VFG libraries under `runtime_local\nvidia-vfg`, and the matching AMD FSR/Intel XeSS and capture/model files in their versioned runtime folders. It leaves Veyra's NGX application-identity file out so Klystral keeps its own settings identity. A `KLYSTRAL-VEYRA-RUNTIME-IMPORT.json` records each copied file and hash.
+The importer verifies the pinned Veyra package-manifest SHA-256 and all 54 runtime records before copying. It places NGX, NR, RTX Video, VFG and DLSSG files under `runtime_local\nvidia`, the required NGX project identity under `runtime_local\config`, supporting VFG libraries under `runtime_local\nvidia-vfg`, and matching AMD FSR/Intel XeSS and capture/model files in their versioned runtime folders. NGX needs the identity from the verified Veyra package; Klystral user preferences remain in their separate folder. `KLYSTRAL-VEYRA-RUNTIME-IMPORT.json` records each copied file and hash.
 
 The importer adds the NVIDIA package's experimental and community runtime variants exactly as published by Veyra. The helper and runtime manifest stay in the Klystral package, while the vendor payloads remain out of source Git and the GitHub build artifact. Keep the imported package local unless you have redistribution rights for every included vendor and community asset.
 
 ### Add your own NVIDIA runtime files
 
-The portable package includes an empty `runtime_local\nvidia` folder with a `README.txt`. You can put authorized runtime files there yourself; Klystral detects DLSS SR (`nvngx_dlss.dll`), RTX Video HDR (`nvngx_truehdr.dll`), RTX Video SR (`nvngx_vsr.dll`), and the NVIDIA-original NR runtime (`nvngx_dlssnr.dll`) from that folder. The root NR DLL is used for the NVIDIA-original RTX 50 path. If you keep multiple NR variants, place them in `nr-original` and `nr-ampere`; the matching subfolder takes precedence. Keep companion DLLs and model files from the same runtime package together, and restart Klystral after adding files. The app does not fetch or redistribute these proprietary runtimes.
+The portable package includes an empty `runtime_local\nvidia` folder with a `README.txt`. You can put authorized runtime files there yourself; Klystral detects DLSS Frame Generation (`nvngx_dlssg.dll`), DLSS SR (`nvngx_dlss.dll`), RTX Video HDR (`nvngx_truehdr.dll`), RTX Video SR (`nvngx_vsr.dll`), and the NVIDIA-original NR runtime (`nvngx_dlssnr.dll`) from that folder. The root NR DLL is used for the NVIDIA-original RTX 50 path. If you keep multiple NR variants, place them in `nr-original` and `nr-ampere`; the matching subfolder takes precedence. Keep companion DLLs and model files from the same runtime package together, and restart Klystral after adding files. DLSS Frame Generation also needs the matching `runtime_local\config\ngx-local.json` included by the verified Veyra importer. The app does not fetch or redistribute these proprietary runtimes.
+
+Settings → Components & Licenses now has a Runtime readiness section for NVIDIA NR, DLSS SR/FG, RTX Video HDR and VFG. It checks detected hardware and package files, separates missing DLSS DLLs from a missing NGX identity file, and can open `runtime_local\nvidia` for manual runtime installation. A detected file does not guarantee successful GPU initialization; the runtime verifies compatibility when the effect starts.
 
 The application still requires Windows 11 x64 and a compatible DirectX 12 GPU. The cloud runner can compile the DirectX code, but it cannot validate image quality, frame pacing or actual output on your physical GPU. Those checks must be run on the target PC.
 
@@ -61,3 +65,4 @@ The original upstream `LICENSE`, `THIRD_PARTY_NOTICES.md` and dependency notices
 ## If the build fails
 
 Open the failed GitHub Actions run and inspect the first red step. Do not work around source-pin, SDK hash, FFmpeg patch hash, compiler or package verification failures by removing the checks. Save the full log and the `Klystral-Doctor` report from your machine; those are the two useful inputs for diagnosing the failure or a launch problem.
+

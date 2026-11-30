@@ -35,6 +35,10 @@ The Direct3D 12 playback path supports NVIDIA RTX GPUs. The engine follows a sel
 - A local Klystral Doctor script that reports Windows, CPU, memory, detected display adapters/drivers and required package-file presence. The report is saved locally and is not uploaded by the script.
 - A pinned source commit, pinned dependency revisions, source archive, package-structure verification and checksums. GitHub provenance attestations are not currently generated.
 
+## Klystral Tide visual identity
+
+Klystral defaults to Tide: blue-green surfaces, sea-glass highlights, a restrained indigo gradient, tighter corners and Segoe UI for English Windows UI. The original neutral Classic palette remains selectable.
+
 ## Baseline package and optional Veyra runtime import
 
 The GitHub workflow intentionally omits proprietary NVIDIA/AMD runtime DLLs and model weights. Consequently some vendor AI effects are unavailable in the baseline ZIP even though the Veyra 2.2.2 source adapters are present. The optional local importer below copies runtime assets from the installed Veyra 2.2.2 NVIDIA package after checking its pinned package manifest and every runtime file hash. It never copies or renames the Veyra application executable. A separate local installer provides RIFE's DirectML runtime and MIT models for users who want that experimental option.

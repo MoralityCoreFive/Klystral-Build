@@ -238,6 +238,28 @@ def patch_theme(path: Path) -> None:
     ]
     for old, new in pairs:
         value = value.replace(old, new)
+    # Klystral Tide: deep blue-green surfaces, sea-glass controls, and a quieter
+    # indigo endpoint. Keep Classic neutral and preserve the saved accent IDs.
+    tide_pairs = [
+        ('"#101827"', '"#0E1B27"'), ('"#162236"', '"#132C35"'),
+        ('"#203149"', '"#1C3C44"'), ('"#142239"', '"#132A35"'),
+        ('"#101A2B"', '"#0F232D"'), ('"#070D19"', '"#07131A"'),
+        ('"#0D1B2C"', '"#0B2028"'), ('"#14243A"', '"#122D35"'),
+        ('Qt.rgba(0.88, 0.84, 1, 0.09)', 'Qt.rgba(0.52, 0.86, 0.79, 0.10)'),
+        ('Qt.rgba(0.88, 0.84, 1, 0.16)', 'Qt.rgba(0.52, 0.86, 0.79, 0.18)'),
+        ('Qt.rgba(Math.min(255, r + 2) / 255, Math.max(0, g - 1) / 255, Math.min(255, b + 14) / 255, alpha)',
+         'Qt.rgba(Math.min(255, r + 1) / 255, Math.min(255, g + 3) / 255, Math.min(255, b + 6) / 255, alpha)'),
+        ('"#27DDF4"', '"#4FD8BB"'), ('"#041A27"', '"#06221E"'),
+        ('Qt.rgba(0.153, 0.867, 0.957, 0.15)', 'Qt.rgba(0.31, 0.847, 0.733, 0.16)'),
+        ('Qt.rgba(0.153, 0.867, 0.957, 0.38)', 'Qt.rgba(0.31, 0.847, 0.733, 0.34)'),
+        ('"#647BFF"', '"#458EAD"'), ('"#B06BFF"', '"#777DCD"'),
+        ('"#61E7D0"', '"#8BD89A"'),
+        ('readonly property int rCard: 14', 'readonly property int rCard: 12'),
+        ('readonly property int rCtl: 10', 'readonly property int rCtl: 8'),
+        (': "Noto Sans SC"', ': Qt.uiLanguage.startsWith("zh") ? "Noto Sans SC" : "Segoe UI"'),
+    ]
+    for old, new in tide_pairs:
+        value = value.replace(old, new)
     value = value.replace('"#F7F4FC"', '"#F1F7FF"')
     value = value.replace('"#F3F3F5"', '"#F1F5FC"', 1)
     value = value.replace('Qt.rgba(0.969, 0.957, 0.988, 0.64)', 'Qt.rgba(0.91, 0.95, 1.0, 0.68)')
@@ -270,6 +292,13 @@ def main() -> int:
             "Internal QML import directory remains Veyra": 'QStringLiteral("/qml/Veyra")' in read(ROOT_TREE / "apps/veyra-qml/main.cpp"),
             "Internal QML module entry point remains Veyra": 'engine.loadFromModule("Veyra", "Main");' in read(ROOT_TREE / "apps/veyra-qml/main.cpp"),
             "Internal QML module identifier remains Veyra": read(ROOT_TREE / "qml/Veyra/qmldir").startswith("module Veyra\n"),
+            "Klystral Tide visual identity": all(
+                token in read(ROOT_TREE / "qml/Veyra/Theme.qml")
+                for token in ('"#0E1B27"', '"#4FD8BB"', 'readonly property int rCard: 12',
+                              'readonly property int rCtl: 8', '"#458EAD"', '"#777DCD"',
+                              '"Segoe UI"', 'Qt.uiLanguage.startsWith("zh")', '"#0D111B"')
+            ) and 'qsTr("Tide")' in read(ROOT_TREE / "qml/Veyra/SettingsPage.qml")
+              and 'qsTr("Sea glass")' in read(ROOT_TREE / "qml/Veyra/SettingsPage.qml"),
             "Klystral English UI catalog translations": english_ui_catalog_complete(ROOT_TREE / "i18n/catalog.json"),
             "GTA 6 console first-run default profile": 'entry.name = L"GTA 6 Console (NVIDIA)"' in read(ROOT_TREE / "src/ui/PlayerUiFacade.cpp"),
             "GTA 6 profile enables NVIDIA NR detail restoration": 'settings.nr = true;' in read(ROOT_TREE / "src/ui/PlayerUiFacade.cpp"),
@@ -626,16 +655,16 @@ QObject* QmlPlayerBridge::updates() const'''
     settings = ROOT_TREE / "qml/Veyra/SettingsPage.qml"
     st = read(settings)
     st = st.replace('hint: qsTr("日落：深靛紫底、日落渐变强调色；经典：原来的黑灰配色")',
-                    'hint: qsTr("Midnight: deep navy surfaces with cyan-to-violet highlights; Classic: neutral dark surfaces")')
-    st = st.replace('{ id: "dusk", label: qsTr("日落") }', '{ id: "dusk", label: qsTr("Midnight") }')
+                    'hint: qsTr("Tide: deep slate surfaces with sea-glass highlights; Classic: neutral dark surfaces")')
+    st = st.replace('{ id: "dusk", label: qsTr("日落") }', '{ id: "dusk", label: qsTr("Tide") }')
     st = st.replace('qsTr("日落配色下打开软件时播放，单击或按任意键可跳过")',
-                    'qsTr("Plays on launch with the Midnight palette; click or press any key to skip")')
+                    'qsTr("Plays on launch with the Tide palette; click or press any key to skip")')
     st = st.replace('{ id: "orange", c: "#FF8A3D", tip: qsTr("橙色"), duskTip: qsTr("日落渐变") }',
-                    '{ id: "cyan", c: "#27DDF4", tip: qsTr("Cyan"), duskTip: qsTr("Cyan to violet") }')
+                    '{ id: "cyan", c: "#4FD8BB", tip: qsTr("Sea glass"), duskTip: qsTr("Sea glass to indigo") }')
     st = st.replace('(veyra.preferences.accent || "orange") === modelData.id',
                     '(veyra.preferences.accent === "white" ? "white" : "cyan") === modelData.id')
     st = st.replace('modelData.id === "orange"', 'modelData.id === "cyan"')
-    st = st.replace('qsTr("橙色")', 'qsTr("Cyan")').replace('qsTr("日落渐变")', 'qsTr("Cyan to violet")')
+    st = st.replace('qsTr("橙色")', 'qsTr("Sea glass")').replace('qsTr("日落渐变")', 'qsTr("Sea glass to indigo")')
     write(settings, st)
     intro = ROOT_TREE / "qml/Veyra/DuskIntro.qml"
     patch_intro(intro)
@@ -647,6 +676,15 @@ QObject* QmlPlayerBridge::updates() const'''
         ('"#C9677E"', '"#755FE0"'), ('"#0F0B1A"', '"#071529"'), ('"#060509"', '"#040914"'),
         ('"#3A2148"', '"#13395C"'), ('"#0D0B19"', '"#070E1E"'),
         ('"#F8C79A"', '"#49E4F1"'), ('"#F29AC0"', '"#5E9BFF"'), ('"#CDB6F8"', '"#B08AFF"'),
+    ]:
+        intro_text = intro_text.replace(old, new)
+    for old, new in [
+        ('"#050B17"', '"#041018"'), ('"#071326"', '"#07191F"'), ('"#0B1D33"', '"#0B222A"'),
+        ('"#122948"', '"#123039"'), ('"#1B3655"', '"#1B4147"'), ('"#0B1830"', '"#0B2229"'),
+        ('"#12325A"', '"#17434D"'), ('"#1C4C78"', '"#23616E"'), ('"#316C9E"', '"#378F92"'),
+        ('"#755FE0"', '"#6677C7"'), ('"#071529"', '"#071B21"'), ('"#040914"', '"#030D12"'),
+        ('"#13395C"', '"#1B4B54"'), ('"#070E1E"', '"#07151A"'),
+        ('"#49E4F1"', '"#4FD8BB"'), ('"#5E9BFF"', '"#458EAD"'), ('"#B08AFF"', '"#777DCD"'),
     ]:
         intro_text = intro_text.replace(old, new)
     intro_text = intro_text.replace('1164 / 969', '1697 / 856')
@@ -788,7 +826,7 @@ Do not package a release until both GPU-specific stages and every runtime/redist
 
 ## Branding files
 
-`assets/klystral-logo.png`, `assets/klystral-app-icon.png` and `assets/klystral.ico` are the generated master identity assets. The original Qt resource filenames remain in place to minimise project-file churn; their contents now carry Klystral artwork. The interface uses a midnight/navy palette with cyan, electric blue and violet accents.
+`assets/klystral-logo.png`, `assets/klystral-app-icon.png` and `assets/klystral.ico` are the generated master identity assets. The original Qt resource filenames remain in place to minimise project-file churn; their contents now carry Klystral artwork. The default Tide palette uses blue-green surfaces, sea-glass accents, an indigo gradient and compact control corners; Classic remains available as a neutral dark palette.
 
 ## Build and validation
 

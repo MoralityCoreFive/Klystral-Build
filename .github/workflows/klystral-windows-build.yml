@@ -64,6 +64,7 @@ jobs:
           $actual = (git -C $source rev-parse HEAD).Trim()
           if ($actual -ne $env:UPSTREAM_COMMIT) { throw "Upstream source mismatch: got $actual expected $env:UPSTREAM_COMMIT" }
           python "$env:GITHUB_WORKSPACE\apply_klystral_rebrand.py" --root $source --apply
+          python "$env:GITHUB_WORKSPACE\apply_klystral_rebrand.py" --root $source --check
           python "$source\scripts\klystral-rebrand-check.py" $source
           python "$env:GITHUB_WORKSPACE\apply_klystral_playback_upgrade.py" --root $source --apply
           python "$env:GITHUB_WORKSPACE\apply_klystral_playback_upgrade.py" --root $source --check

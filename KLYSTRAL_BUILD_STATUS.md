@@ -14,6 +14,7 @@ The package layout keeps the player, update worker and frame analyser together u
 - **English UI localization fix:** normalizes four separator-prefixed capture and controller label entries so the runtime translator can find them after splitting joined labels. The complete catalog contains English entries; the screenshot’s Chinese range-candidate label was caused by this lookup mismatch.
 - **Runtime readiness inspector:** adds refreshable in-app checks for NVIDIA NR, DLSS SR/FG, RTX Video HDR and VFG, plus a button to open the local NVIDIA runtime directory. NVIDIA NR and DLSS SR/FG require a Klystral-specific `runtime_local/config/ngx-local.json`; DLSS SR and FG report a missing feature DLL separately.
 - **Runtime setup tools:** the Components & Licenses page can open the bundled NVIDIA runtime setup guide and copy a local readiness report with detected support, missing-file reasons and the expected relative runtime path. The report stays on the PC unless the user chooses to share it.
+- **0.3.4 visual refresh:** replaces the inherited neon-purple look with blue-green surfaces, sea-glass controls and a quieter indigo gradient; tightens card/control corners and uses Segoe UI for English Windows UI. The neutral Classic palette remains available.
 - **GTA 6 preset detail fix:** enables one NVIDIA NR layer in the first-run 1440p60 console preset. A captured Klystral session showed `nr=0`, explaining why moving characters looked softer; the NVIDIA RTX 5070 Ti and DLSS frame-generation path initialized successfully.
 
 ## Build workflow

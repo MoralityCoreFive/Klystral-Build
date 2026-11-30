@@ -506,6 +506,19 @@ jobs:
           Get-ChildItem C:\out -File | Where-Object { $_.Extension -eq '.zip' -or $_.Name -like '*SBOM.spdx.json' -or $_.Name -like '*LICENSE-AUDIT.txt' } | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName).Hash.ToLowerInvariant(), $_.Name } |
             Set-Content -Encoding utf8 C:\out\SHA256SUMS.txt
 
+      - name: Verify portable launcher rollback
+        if: inputs.release_version != ''
+        run: |
+          $evidenceRoot = 'C:\out\rollback-test-evidence'
+          & "$env:GITHUB_WORKSPACE\scripts\verify_klystral_rollback.ps1" `
+            -PackageRoot "C:\out\Klystral-$env:KLYSTRAL_VERSION-NVIDIA" `
+            -OutputRoot $evidenceRoot
+          $evidencePath = Join-Path $evidenceRoot 'rollback-evidence.json'
+          if (-not (Test-Path -LiteralPath $evidencePath -PathType Leaf)) { throw 'Rollback evidence was not generated' }
+          $evidenceHash = (Get-FileHash -LiteralPath $evidencePath -Algorithm SHA256).Hash.ToLowerInvariant()
+          Add-Content -LiteralPath C:\out\SHA256SUMS.txt -Value "$evidenceHash  rollback-test-evidence/rollback-evidence.json" -Encoding utf8
+          Get-Content -LiteralPath $evidencePath
+
       - name: Microsoft Defender scan
         run: |
           $mp = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe"
@@ -522,6 +535,7 @@ jobs:
             C:\out\update-candidates\*.zip
             C:\out\*SBOM.spdx.json
             C:\out\*LICENSE-AUDIT.txt
+            C:\out\rollback-test-evidence\rollback-evidence.json
             C:\out\SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 14

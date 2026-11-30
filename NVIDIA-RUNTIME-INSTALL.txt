@@ -15,6 +15,7 @@ For manual runtime replacement or additions, place the NVIDIA files here:
 
 Directly recognized NVIDIA runtime DLLs include:
 
+  nvngx_dlssg.dll      DLSS Frame Generation
   nvngx_dlss.dll       DLSS Super Resolution
   nvngx_truehdr.dll    RTX Video HDR
   nvngx_vsr.dll        RTX Video Super Resolution

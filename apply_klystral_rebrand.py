@@ -293,6 +293,10 @@ def main() -> int:
             "Klystral portable launcher": 'launcherName = L"Klystral.exe"' in read(ROOT_TREE / "include/veyra/base/PortableLayout.h"),
             "Updater has no implicit repository": 'QUrl endpoint = veyra::portable::releaseApiUrl()' in read(ROOT_TREE / "include/veyra/ui/UpdateChecker.h"),
             "Updater checks for missing endpoint": 'if (endpoint_.isEmpty())' in read(ROOT_TREE / "src/ui/UpdateChecker.cpp"),
+            "Updater smoke fixture targets Klystral repository": (
+                "MoralityCoreFive/Klystral-Build" in read(ROOT_TREE / "scripts/acceptance/smoke-portable-update.py")
+                and "Likely7/Veyra-NRVideo" not in read(ROOT_TREE / "scripts/acceptance/smoke-portable-update.py")
+            ),
             "Klystral icon present": (ROOT_TREE / "assets/veyra.ico").is_file(),
             "Internal QML import directory remains Veyra": 'QStringLiteral("/qml/Veyra")' in read(ROOT_TREE / "apps/veyra-qml/main.cpp"),
             "Internal QML module entry point remains Veyra": 'engine.loadFromModule("Veyra", "Main");' in read(ROOT_TREE / "apps/veyra-qml/main.cpp"),
@@ -579,7 +583,8 @@ QObject* QmlPlayerBridge::updates() const'''
                       "scripts/acceptance/ampere-fg-check.ps1"):
         candidate = ROOT_TREE / test_path
         if candidate.is_file():
-            replace_text(candidate, [("Veyra.exe", "Klystral.exe"),
+            replace_text(candidate, [("Likely7/Veyra-NRVideo", "MoralityCoreFive/Klystral-Build"),
+                                     ("Veyra.exe", "Klystral.exe"),
                                      ("Veyra-portable-update-v1.json", "Klystral-portable-update-v1.json"),
                                      ("Veyra-portable", "Klystral-portable"),
                                      (".veyra-update", ".klystral-update")])

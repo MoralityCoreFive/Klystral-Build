@@ -27,7 +27,9 @@ def main() -> int:
     kit_root = Path(__file__).resolve().parent
     asset = kit_root / "assets" / "licenses" / "AMD_FIDELITYFX_LICENSE.txt"
     destination = args.root.resolve() / RELATIVE_PATH
-    source_bytes = asset.read_bytes()
+    # Git's Windows checkout may rewrite this text file to CRLF. Normalize to
+    # the pinned upstream LF bytes so the package payload and SHA stay stable.
+    source_bytes = asset.read_bytes().replace(b"\r\n", b"\n").replace(b"\r", b"\n")
     if sha256(source_bytes) != EXPECTED_SHA256:
         parser.error("bundled AMD FidelityFX notice hash does not match its reviewed copy")
 

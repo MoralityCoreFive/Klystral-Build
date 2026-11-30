@@ -104,6 +104,11 @@ jobs:
           if (-not (Test-Path (Join-Path $include 'cuda.h'))) { throw 'Pinned CUDA Driver API header cuda.h is missing' }
           "VEYRA_CUDA_DRIVER_INCLUDE_DIR=$include" >> $env:GITHUB_ENV
 
+      - name: Fetch pinned ONNX Runtime and DirectML headers (build only)
+        run: |
+          & "$env:GITHUB_WORKSPACE\scripts\ci\fetch-rife-sdk.ps1" -OutputRoot C:\rife-sdk
+          "VEYRA_ORT_DML_ROOT=C:\rife-sdk" >> $env:GITHUB_ENV
+
       - name: Install Qt ${{ env.QT_VERSION }}
         uses: jurplel/install-qt-action@d325aaf2a8baeeda41ad0b5d39f84a6af9bcf005 # v4.3.0
         with:
@@ -187,6 +192,7 @@ jobs:
             -DVEYRA_BUILD_QML_UI=ON `
             -DVEYRA_ENABLE_EXPERIMENTAL_DLSSNR=ON `
             "-DVEYRA_CUDA_DRIVER_INCLUDE_DIR=$env:VEYRA_CUDA_DRIVER_INCLUDE_DIR" `
+            "-DVEYRA_ORT_DML_ROOT=$env:VEYRA_ORT_DML_ROOT" `
             "-DVEYRA_DLSS_SDK_ROOT=$((Resolve-Path third_party_local/nvidia/DLSS_SDK_310.9.16).Path)" `
             -DVEYRA_FFMPEG_ROOT=C:/v/installed/x64-windows `
             -DVEYRA_LIBASS_ROOT=C:/v/installed/x64-windows-static `

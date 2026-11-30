@@ -39,7 +39,9 @@ The Windows build compiles native NVIDIA VFG and RTX Video SR high-bitrate / str
 support using CUDA Driver API headers extracted from a hash-pinned NVIDIA PyPI wheel.
 Those headers are build-only: no CUDA Toolkit is installed on your PC, and the wheel
 is not copied into the portable app. The Veyra NVIDIA runtime overlay supplies the
-matching Video Effects DLLs. Restart Klystral after importing the overlay.
+matching Video Effects DLLs. The build also stages hash-verified ONNX Runtime and
+DirectML headers for the optional RIFE backend; those SDK archives are not copied into
+the portable app. Restart Klystral after importing or installing runtime files.
 
 RIFE is a separate optional DirectML runtime and model set; it is not part of the
 Veyra NVIDIA payload. After extracting the portable package, run

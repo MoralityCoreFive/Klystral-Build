@@ -19,6 +19,9 @@ on:
       - 'README.md'
       - 'Klystral-Doctor.ps1'
       - 'Import-Veyra-Runtimes.ps1'
+      - 'Install-Rife-Runtime.ps1'
+      - 'NVIDIA-RUNTIME-INSTALL.txt'
+      - 'KLYSTRAL-UPDATE-PUBLIC-KEY.txt'
       - 'Start-Klystral-Doctor.cmd'
 
 permissions:

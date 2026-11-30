@@ -91,6 +91,8 @@ jobs:
           python "$env:GITHUB_WORKSPACE\apply_klystral_resource_budgets.py" --root $source --check
           python "$env:GITHUB_WORKSPACE\apply_klystral_memory_recovery.py" --root $source --apply
           python "$env:GITHUB_WORKSPACE\apply_klystral_memory_recovery.py" --root $source --check
+          python "$env:GITHUB_WORKSPACE\apply_klystral_effect_memory_cap.py" --root $source --apply
+          python "$env:GITHUB_WORKSPACE\apply_klystral_effect_memory_cap.py" --root $source --check
           python "$env:GITHUB_WORKSPACE\apply_klystral_distribution_notices.py" --root $source --apply
           python "$env:GITHUB_WORKSPACE\apply_klystral_distribution_notices.py" --root $source --check
           python "$env:GITHUB_WORKSPACE\apply_klystral_quality_lab.py" --root $source --apply

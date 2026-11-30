@@ -21,6 +21,8 @@ Settings → Performance now offers runtime-gated Conservative, Balanced and Qua
 
 If the active preview's conservative GPU-memory estimate exceeds current adapter headroom, Klystral retries with optional stages disabled one at a time (frame generation, NR, DLAA, super resolution, then HDR conversion) and names the stage in its notice. The source dimensions are retained while effects are trimmed; export does not change requested effects automatically.
 
+Settings → Performance also provides an optional per-effect VRAM ceiling (Auto, 256, 512, 1024 or 2048 MiB). It checks each preview stage's conservative texture and SDK estimate before graph allocation, including enhancement prewarm. An over-cap stage is disabled through the same visible recovery flow; Auto uses adapter-budget admission. This is an estimate, so verify unusually large workloads on the target GPU.
+
 The 1.0.0 `candidate` channel is for QA and is built with update checks disabled. `stable` 1.0.0 is blocked until the complete license audit and physical-device regression matrix are attached. See [KLYSTRAL_1.0_STATUS.md](KLYSTRAL_1.0_STATUS.md) for current evidence and open acceptance items.
 
 ## Signed update channel

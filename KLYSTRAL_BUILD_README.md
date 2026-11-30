@@ -10,7 +10,7 @@ This is the first automated path to a **separate Klystral Windows application**.
 4. When the run completes, open its Artifacts section and download `klystral-0.3.0-windows-x64`.
 5. Extract `Klystral-0.3.0-win64-portable.zip` to a normal local folder, then launch **Klystral.exe**. Do not run it from inside the ZIP, a cloud-placeholder folder, or a network share.
 6. Keep the `Klystral-0.3.0-corresponding-source.zip` and `SHA256SUMS.txt` with the build. The source archive is included for GPL corresponding-source obligations; the checksum file lets you verify the downloaded ZIPs.
-7. To add the full Veyra 2.2.2 NVIDIA runtime set from a verified local Veyra installation, follow **Import the Veyra NVIDIA runtime set** below. The GitHub workflow itself continues to produce a clean baseline without vendor binaries.
+7. To add the full Veyra 2.2.2 NVIDIA runtime set from a verified local Veyra installation, follow **Import the Veyra NVIDIA runtime set** below. To enable optional RIFE interpolation, run `Install-Rife-Runtime.ps1 -PackageRoot <portable-folder>`; its Microsoft runtime and MIT model files are fetched from hash-pinned sources. The GitHub workflow itself continues to produce a clean baseline without runtime payloads.
 
 The workflow is manual by default and may also run when build-kit files are pushed to `main` or `master`. It produces build artifacts; it does not publish an official public release or configure an online update channel.
 
@@ -22,14 +22,14 @@ The Direct3D 12 playback path supports NVIDIA RTX GPUs. The engine follows a sel
 - The Klystral 0.2.0 deinterlacing improvements: Automatic, D3D12 GPU, CPU BWDIF and Off, plus Film/Video cadence and field-order selection for the CPU path.
 - A generic portable marker so the launcher can start a baseline build without pretending it is an NVIDIA-only or AMD-only runtime package.
 - English translations for joined capture-format and controller status fragments, including “Range candidate (verified on connection)”.
-- The first-run **GTA 6 Console (NVIDIA)** preset enables one NVIDIA NR detail-restoration layer, RTX Video SR to UHD 4K, Auto cadence, and 2X NVIDIA VFG for 1440p60 console capture. It remains editable.
+- The first-run **GTA 6 Console (NVIDIA)** preset enables one NVIDIA NR detail-restoration layer, RTX Video SR to UHD 4K, Auto cadence, and 2X NVIDIA VFG for 1440p60 console capture. It remains editable. The Windows build includes the CUDA Driver API headers needed to compile the VFG and RTX Video high-bitrate/streaming backends; the proprietary runtime DLLs still come from the separately verified local Veyra overlay.
 - A refreshable NVIDIA runtime readiness panel for NR, DLSS SR/FG, RTX Video HDR and VFG, including the DLSS NGX identity file and a shortcut to `runtime_local\nvidia`.
 - A local Klystral Doctor script that reports Windows, CPU, memory, detected display adapters/drivers and required package-file presence. The report is saved locally and is not uploaded by the script.
 - A pinned source commit, pinned dependency revisions, source archive, package-structure verification and checksums. GitHub provenance attestation is omitted because the repository is user-owned and private.
 
 ## Baseline package and optional Veyra runtime import
 
-The GitHub workflow intentionally omits proprietary NVIDIA/AMD runtime DLLs and model weights. Consequently some vendor AI effects are unavailable in the baseline ZIP even though the Veyra 2.2.2 source adapters are present. The optional local importer below copies runtime assets from the installed Veyra 2.2.2 NVIDIA package after checking its pinned package manifest and every runtime file hash. It never copies or renames the Veyra application executable.
+The GitHub workflow intentionally omits proprietary NVIDIA/AMD runtime DLLs and model weights. Consequently some vendor AI effects are unavailable in the baseline ZIP even though the Veyra 2.2.2 source adapters are present. The optional local importer below copies runtime assets from the installed Veyra 2.2.2 NVIDIA package after checking its pinned package manifest and every runtime file hash. It never copies or renames the Veyra application executable. A separate local installer provides RIFE's DirectML runtime and MIT models for users who want that experimental option.
 
 ### Import the Veyra NVIDIA runtime set
 

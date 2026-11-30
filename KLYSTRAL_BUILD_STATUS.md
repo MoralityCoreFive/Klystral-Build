@@ -32,7 +32,7 @@ The previous Actions run validates compilation, packaging and a Windows launcher
 
 ## Known limitations of the first baseline
 
-- Proprietary NVIDIA/AMD runtime DLLs and inference model weights are not included. Some DLSS/FSR/XeSS/ANR/RIFE and frame-generation paths may therefore be unavailable until separately sourced, licensed and tested.
+- Proprietary NVIDIA/AMD runtime DLLs and inference model weights are not included in the clean baseline. Import the verified NVIDIA Veyra overlay for DLSS, RTX Video SR/HDR, NR, and native VFG/high-bitrate/streaming SR. The optional RIFE installer supplies its separate DirectML runtime and MIT model files. AMD FRC/VideoSR and FSR 4 still require compatible AMD hardware and driver components.
 - The generic baseline is not the finished hardware-specific performance release.
 - Physical tests are still required on supported NVIDIA, AMD and Intel systems, including HDR, audio sync, frame pacing, capture cards, and export.
 - The online update channel is disabled until Klystral has its own repository and Ed25519 signing key.

@@ -35,6 +35,22 @@ AMD FSR and Intel XeSS in versions\0.3.0\runtime_local, and capture/model files
 under versions\0.3.0\runtime. The importer excludes Veyra's app-specific NGX
 identity file; Klystral retains its own settings identity.
 
+The Windows build compiles native NVIDIA VFG and RTX Video SR high-bitrate / streaming
+support using CUDA Driver API headers extracted from a hash-pinned NVIDIA PyPI wheel.
+Those headers are build-only: no CUDA Toolkit is installed on your PC, and the wheel
+is not copied into the portable app. The Veyra NVIDIA runtime overlay supplies the
+matching Video Effects DLLs. Restart Klystral after importing the overlay.
+
+RIFE is a separate optional DirectML runtime and model set; it is not part of the
+Veyra NVIDIA payload. After extracting the portable package, run
+`Install-Rife-Runtime.ps1 -PackageRoot <portable-folder>` from this build kit. It
+downloads hash-verified ONNX Runtime, DirectML and MIT model sources, converts both
+FP16 models, and places the files in versions\0.3.0\runtime\rife. RIFE can be much
+slower than NVIDIA VFG for 4K live game capture, so the app leaves it as an opt-in
+choice. AMD FRC and
+AMD VideoSR require an AMD adapter with the AMF driver runtime; FSR 4 requires an
+RX 9000-series adapter. Copying DLLs cannot remove those hardware/driver gates.
+
 Veyra's package includes experimental/community runtime files. The importer
 copies those files byte-for-byte from the locally installed release and records
 their hashes. Runtime files stay out of Klystral source GitHub artifacts; do not

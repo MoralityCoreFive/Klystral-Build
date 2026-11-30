@@ -73,6 +73,7 @@ jobs:
           Copy-Item "$env:GITHUB_WORKSPACE\KLYSTRAL_*.md" "$source\klystral-patches\" -ErrorAction SilentlyContinue
           Copy-Item "$env:GITHUB_WORKSPACE\NVIDIA-RUNTIME-INSTALL.txt" "$source\klystral-patches\NVIDIA-RUNTIME-INSTALL.txt"
           Copy-Item "$env:GITHUB_WORKSPACE\Import-Veyra-Runtimes.ps1" "$source\klystral-patches\Import-Veyra-Runtimes.ps1"
+          Copy-Item "$env:GITHUB_WORKSPACE\Install-Rife-Runtime.ps1" "$source\klystral-patches\Install-Rife-Runtime.ps1"
           Copy-Item "$env:GITHUB_WORKSPACE\README.md" "$source\klystral-patches\README.md"
           Copy-Item "$env:GITHUB_WORKSPACE\Klystral-Doctor.ps1" "$source\klystral-patches\Klystral-Doctor.ps1"
           Copy-Item "$env:GITHUB_WORKSPACE\Start-Klystral-Doctor.cmd" "$source\klystral-patches\Start-Klystral-Doctor.cmd"
@@ -84,6 +85,24 @@ jobs:
         run: |
           if (Test-Path "$env:KLYSTRAL_SOURCE\third_party_local") { throw 'third_party_local must not be tracked in Git' }
           & "$env:KLYSTRAL_SOURCE\scripts\ci\fetch-sdks.ps1" -VeyraRoot $env:KLYSTRAL_SOURCE -WorkRoot C:\sdk-src -ManifestOut C:\sdk-manifest.json
+
+      - name: Fetch pinned NVIDIA CUDA Driver API headers (build only)
+        run: |
+          $wheelDirectory = 'C:\cuda-header-wheel'
+          $unpackDirectory = 'C:\cuda-header-wheel-unpacked'
+          New-Item -ItemType Directory -Force $wheelDirectory | Out-Null
+          python -m pip download --no-deps --only-binary=:all: --dest $wheelDirectory nvidia-cuda-runtime-cu12==12.9.79
+          $wheel = Join-Path $wheelDirectory 'nvidia_cuda_runtime_cu12-12.9.79-py3-none-win_amd64.whl'
+          if (-not (Test-Path $wheel)) { throw 'Pinned NVIDIA CUDA headers wheel was not downloaded' }
+          $actualHash = (Get-FileHash -LiteralPath $wheel -Algorithm SHA256).Hash.ToLowerInvariant()
+          $expectedHash = '8e018af8fa02363876860388bd10ccb89eb9ab8fb0aa749aaf58430a9f7c4891'
+          if ($actualHash -ne $expectedHash) { throw "NVIDIA CUDA headers wheel hash mismatch: $actualHash" }
+          $zip = Join-Path $wheelDirectory 'cuda-runtime-headers.zip'
+          Copy-Item -LiteralPath $wheel -Destination $zip
+          Expand-Archive -LiteralPath $zip -DestinationPath $unpackDirectory -Force
+          $include = Join-Path $unpackDirectory 'nvidia\cuda_runtime\include'
+          if (-not (Test-Path (Join-Path $include 'cuda.h'))) { throw 'Pinned CUDA Driver API header cuda.h is missing' }
+          "VEYRA_CUDA_DRIVER_INCLUDE_DIR=$include" >> $env:GITHUB_ENV
 
       - name: Install Qt ${{ env.QT_VERSION }}
         uses: jurplel/install-qt-action@d325aaf2a8baeeda41ad0b5d39f84a6af9bcf005 # v4.3.0
@@ -167,6 +186,7 @@ jobs:
           cmake --preset x64-release -B C:\b `
             -DVEYRA_BUILD_QML_UI=ON `
             -DVEYRA_ENABLE_EXPERIMENTAL_DLSSNR=ON `
+            "-DVEYRA_CUDA_DRIVER_INCLUDE_DIR=$env:VEYRA_CUDA_DRIVER_INCLUDE_DIR" `
             "-DVEYRA_DLSS_SDK_ROOT=$((Resolve-Path third_party_local/nvidia/DLSS_SDK_310.9.16).Path)" `
             -DVEYRA_FFMPEG_ROOT=C:/v/installed/x64-windows `
             -DVEYRA_LIBASS_ROOT=C:/v/installed/x64-windows-static `

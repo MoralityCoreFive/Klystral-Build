@@ -8,9 +8,13 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $package = (Resolve-Path -LiteralPath $PackageRoot).Path
-$versionRoot = Join-Path $package 'versions\0.3.0'
+$versionFile = Join-Path $package 'current-version.txt'
+if (-not (Test-Path -LiteralPath $versionFile -PathType Leaf)) { throw 'Portable version state is missing.' }
+$version = (Get-Content -LiteralPath $versionFile -TotalCount 1).Trim()
+if ($version -notmatch '^(0|[1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,4})$') { throw 'Portable version state is invalid.' }
+$versionRoot = Join-Path $package "versions\$version"
 if (-not (Test-Path -LiteralPath (Join-Path $versionRoot 'veyra_qml_ui.exe') -PathType Leaf)) {
-    throw 'PackageRoot must be an extracted Klystral portable package with versions\0.3.0\veyra_qml_ui.exe.'
+    throw "PackageRoot must be an extracted Klystral portable package with versions\$version\veyra_qml_ui.exe."
 }
 
 $python = Get-Command python.exe -ErrorAction Stop

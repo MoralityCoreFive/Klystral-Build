@@ -1,18 +1,23 @@
-# Klystral 0.3.0 — Windows build kit
+# Klystral — Windows build kit
 
 This is the first automated path to a **separate Klystral Windows application**. It does not install Veyra, use a Veyra install, or rename a Veyra release binary. The workflow fetches the open-source upstream source at a pinned commit, applies the Klystral patches, compiles the program on a Windows 2022 runner, and assembles a portable folder with its own `Klystral.exe` launcher and user-data identity.
 
 ## Build it without Visual Studio on your PC
 
-1. Create a new repository in your GitHub account, for example `Klystral-Build`. Do not upload this into the original Veyra repository.
-2. Extract the entire build-kit ZIP and upload the contents to the root of that new repository. The `.github/workflows/klystral-windows-build.yml` file must remain in that exact path.
-3. In the repository, open **Actions → Klystral Windows build → Run workflow**. GitHub's Windows runner does the MSVC, Qt, FFmpeg and SDK build; Visual Studio does not need to be installed on your own PC.
-4. When the run completes, open its Artifacts section and download `klystral-0.3.0-windows-x64`.
-5. Extract `Klystral-0.3.0-win64-portable.zip` to a normal local folder, then launch **Klystral.exe**. Do not run it from inside the ZIP, a cloud-placeholder folder, or a network share.
-6. Keep the `Klystral-0.3.0-corresponding-source.zip` and `SHA256SUMS.txt` with the build. The source archive is included for GPL corresponding-source obligations; the checksum file lets you verify the downloaded ZIPs.
-7. To add the full Veyra 2.2.2 NVIDIA runtime set from a verified local Veyra installation, follow **Import the Veyra NVIDIA runtime set** below. To enable optional RIFE interpolation, run `Install-Rife-Runtime.ps1 -PackageRoot <portable-folder>`; its Microsoft runtime and MIT model files are fetched from hash-pinned sources. The GitHub workflow itself continues to produce a clean baseline without runtime payloads.
+1. The public build repository is `MoralityCoreFive/Klystral-Build`. The `.github/workflows/klystral-windows-build.yml` file drives the Windows build.
+2. Open **Actions → Klystral Windows build → Run workflow**. Leave `release_version` blank for the generic 0.3.0 baseline, or set a new version such as `0.3.1` to build packages with the Klystral signed-update trust key.
+3. For a signed release build, the workflow prepares NVIDIA and AMD standalone packages, update packages, a corresponding-source archive and checksums. A maintainer signs the update index with the local offline private key before publishing the release. The private key must never be uploaded to GitHub.
+4. Install `Klystral-<version>-Windows-Standalone-NVIDIA.zip` for an NVIDIA system, or the AMD package for an AMD system. Extract the full ZIP to a normal local folder and launch **Klystral.exe**. Do not run it from inside the ZIP, a cloud-placeholder folder, or a network share.
+5. Keep the corresponding-source ZIP and `SHA256SUMS.txt` with the build. The source archive is included for GPL corresponding-source obligations; the checksum file verifies the downloaded packages.
+6. To add the Veyra 2.2.2 NVIDIA runtime set from a verified local Veyra installation, follow **Import the Veyra NVIDIA runtime set** below. For optional RIFE interpolation, run `Install-Rife-Runtime.ps1 -PackageRoot <portable-folder>`; it fetches hash-pinned dependencies and model files. Proprietary runtime payloads remain local and outside public releases.
 
-The workflow is manual by default and may also run when build-kit files are pushed to `main` or `master`. It produces build artifacts; it does not publish an official public release or configure an online update channel.
+The workflow also builds the generic baseline when build-kit files are pushed to `main` or `master`. Signed update packages are enabled only when a release version is supplied. The 0.3.0 baseline has no update key; install the first signed 0.3.1 standalone package manually. Later signed stable releases can be installed from **Settings → About → Check for updates**.
+
+## Signed update channel
+
+The public repository name and Ed25519 public key are compiled into updater-enabled release builds. The private key is kept offline in the maintainer's Windows profile, protected by Windows EFS, and is used only to sign the release manifest. Never place it in the source repository, build artifact or release. The signed manifest binds each NVIDIA/AMD update ZIP to its SHA-256, size, version and GPU flavor. Klystral verifies the signature and archive hash before staging an update, checks that the new player starts, and switches versions only after that check succeeds.
+
+The updater only replaces versioned application files. It leaves `runtime_local\nvidia`, the Klystral NGX identity and user data in the portable root, so locally installed NVIDIA runtime files remain in place across updates. The 0.3.0 baseline and previously built run18 package do not contain the new trust key; they cannot update themselves and need a one-time manual move to the 0.3.1 standalone package.
 
 ## What the 0.3.0 baseline contains
 
@@ -25,7 +30,7 @@ The Direct3D 12 playback path supports NVIDIA RTX GPUs. The engine follows a sel
 - The first-run **GTA 6 Console (NVIDIA)** preset enables one NVIDIA NR detail-restoration layer, RTX Video SR to UHD 4K, Auto cadence, and 2X NVIDIA VFG for 1440p60 console capture. It remains editable. The Windows build includes hash-pinned CUDA Driver API, ONNX Runtime and DirectML headers for the VFG, high-bitrate/streaming SR and RIFE backends; proprietary NVIDIA DLLs and optional RIFE runtime/model files are installed separately.
 - A refreshable NVIDIA runtime readiness panel for NR, DLSS SR/FG, RTX Video HDR and VFG, including the DLSS NGX identity file and a shortcut to `runtime_local\nvidia`.
 - A local Klystral Doctor script that reports Windows, CPU, memory, detected display adapters/drivers and required package-file presence. The report is saved locally and is not uploaded by the script.
-- A pinned source commit, pinned dependency revisions, source archive, package-structure verification and checksums. GitHub provenance attestation is omitted because the repository is user-owned and private.
+- A pinned source commit, pinned dependency revisions, source archive, package-structure verification and checksums. GitHub provenance attestations are not currently generated.
 
 ## Baseline package and optional Veyra runtime import
 
@@ -49,7 +54,7 @@ The importer adds the NVIDIA package's experimental and community runtime varian
 
 The portable package includes a `runtime_local\nvidia` folder with a `README.txt` and Klystral-specific NGX identity. You can put authorized runtime files there yourself; Klystral detects DLSS Frame Generation (`nvngx_dlssg.dll`), DLSS SR (`nvngx_dlss.dll`), RTX Video HDR (`nvngx_truehdr.dll`), RTX Video SR (`nvngx_vsr.dll`), and the NVIDIA-original NR runtime (`nvngx_dlssnr.dll`) from that folder. The root NR DLL is used for the NVIDIA-original RTX 50 path. If you keep multiple NR variants, place them in `nr-original` and `nr-ampere`; the matching subfolder takes precedence. Keep companion DLLs and model files from the same runtime package together, and restart Klystral after adding files. The app does not fetch or redistribute these proprietary runtimes.
 
-For optional RIFE frame interpolation, run `Install-Rife-Runtime.ps1` from the Build Kit and pass the extracted portable folder with `-PackageRoot`. It downloads pinned ONNX Runtime/DirectML packages and the upstream RIFE models, verifies their SHA-256 hashes and places them under `versions\0.3.0\runtime\rife`. RIFE can be GPU-intensive at 4K, so NVIDIA VFG is the recommended first choice for live gaming.
+For optional RIFE frame interpolation, run `Install-Rife-Runtime.ps1` from the Build Kit and pass the extracted portable folder with `-PackageRoot`. It downloads pinned ONNX Runtime/DirectML packages and the upstream RIFE models, verifies their SHA-256 hashes and places them under the active `versions\<version>\runtime\rife` folder. RIFE can be GPU-intensive at 4K, so NVIDIA VFG is the recommended first choice for live gaming.
 
 Settings → Components & Licenses now has a Runtime readiness section for NVIDIA NR, DLSS SR/FG, RTX Video HDR and VFG. It checks detected hardware and package files, separates missing DLSS DLLs from a missing NGX identity file, and can open `runtime_local\nvidia` for manual runtime installation. A detected file does not guarantee successful GPU initialization; the runtime verifies compatibility when the effect starts.
 

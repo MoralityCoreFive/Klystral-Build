@@ -501,7 +501,7 @@ QObject* QmlPlayerBridge::updates() const'''
     new_check = '''    if (checking()) { manual_ = manual_ || manual; return; }
     manual_ = manual;
     if (endpoint_.isEmpty()) {
-        if (manual_) emit notice(tr("Klystral updates are disabled until this fork has its own release repository and signing key."), true);
+        if (manual_) emit notice(tr("Automatic updates are available only in a signed Klystral portable release."), true);
         emit completed(QStringLiteral("release-channel-not-configured"));
         return;
     }
@@ -587,7 +587,7 @@ QObject* QmlPlayerBridge::updates() const'''
     start_replacement = (
         '        bundle.writestr(f"{prefix}/START-HERE.txt",\n'
         '                        "Run Klystral.exe. This is a separate fork with a fresh settings profile.\\n"\n'
-        '                        "Automatic updates remain disabled until the Klystral release repository and signing key are configured.\\n")\n'
+        '                        "Signed stable updates are available from Settings > About > Check for updates.\\n")\n'
         '    print(destination)'
     )
     portable_text, start_count = start_pattern.subn(lambda _: start_replacement, portable_text, count=1)
@@ -781,7 +781,7 @@ Do not package a release until both GPU-specific stages and every runtime/redist
 
 1. The upstream C++ namespace, internal QML module, CMake target names and many source filenames are intentionally retained. Renaming those globally would touch generated Qt resources, plugin imports, shaders, tests and dozens of build scripts without improving the user's experience.
 2. The product profile, single-instance identity, screenshot folder, portable launcher, portable marker, installer identity and visible artwork are Klystral-specific. Install Klystral in a separate folder from Veyra.
-3. Automatic release checks and signed portable updates are inactive by default. Configure both `KLYSTRAL_RELEASE_REPOSITORY=owner/name` and a new `KLYSTRAL_UPDATE_PUBLIC_KEY` generated from a Klystral-owned Ed25519 private key before enabling updates. Never reuse the upstream Veyra key.
+3. Automatic release checks and signed portable updates are inactive in generic builds. Signed Klystral release builds must configure `KLYSTRAL_RELEASE_REPOSITORY=owner/name` and the matching Klystral Ed25519 public key; keep the private key offline and never reuse the upstream Veyra key.
 4. Creator sponsorship destinations and upstream issue/release routing are removed from the product UI. Configure Klystral's own support pages only after the fork has its own maintainer and repository.
 5. Third-party source, proprietary SDKs, models, driver runtimes and redistribution permissions must be audited separately. A successful compile is not evidence that a distributable package is legally or technically complete.
 

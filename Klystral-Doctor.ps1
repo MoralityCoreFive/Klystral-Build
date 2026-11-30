@@ -11,7 +11,10 @@ function Format-Bytes([object]$Value) {
 }
 
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
-$version = '0.3.0'
+$versionFile = Join-Path $root 'current-version.txt'
+if (-not (Test-Path -LiteralPath $versionFile -PathType Leaf)) { throw 'Portable version state is missing.' }
+$version = (Get-Content -LiteralPath $versionFile -TotalCount 1).Trim()
+if ($version -notmatch '^(0|[1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,4})$') { throw 'Portable version state is invalid.' }
 $versionRoot = Join-Path $root "versions\$version"
 $report = [System.Collections.Generic.List[string]]::new()
 $report.Add('KLYSTRAL DOCTOR — LOCAL SYSTEM REPORT')

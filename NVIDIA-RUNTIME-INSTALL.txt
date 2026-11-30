@@ -5,8 +5,9 @@ portable package, use Import-Veyra-Runtimes.ps1 from the package root. It checks
 the official Veyra package-manifest identity and hashes each runtime file before
 copying. See KLYSTRAL_BUILD_README.md for the command line.
 
-The normal GitHub build artifact remains a clean baseline. Runtime files are
-imported locally from the user's separately verified Veyra installation.
+Public GitHub packages omit proprietary NVIDIA/AMD runtime DLLs and model
+weights. Runtime files are imported locally from a separately verified Veyra
+installation or copied in by the user.
 
 For manual runtime replacement or additions, place the NVIDIA files here:
 
@@ -31,8 +32,8 @@ do not mix files from different runtime releases. Restart Klystral after adding 
 replacing files so its capability scan is refreshed.
 
 The imported runtime set also places VFG dependencies in runtime_local\nvidia-vfg,
-AMD FSR and Intel XeSS in versions\0.3.0\runtime_local, and capture/model files
-under versions\0.3.0\runtime. The importer excludes Veyra's app-specific NGX
+AMD FSR and Intel XeSS in versions\<current-version>\runtime_local, and capture/model files
+under versions\<current-version>\runtime. The importer excludes Veyra's app-specific NGX
 identity file; Klystral retains its own settings identity.
 
 The Windows build compiles native NVIDIA VFG and RTX Video SR high-bitrate / streaming
@@ -47,7 +48,7 @@ RIFE is a separate optional DirectML runtime and model set; it is not part of th
 Veyra NVIDIA payload. After extracting the portable package, run
 `Install-Rife-Runtime.ps1 -PackageRoot <portable-folder>` from this build kit. It
 downloads hash-verified ONNX Runtime, DirectML and MIT model sources, converts both
-FP16 models, and places the files in versions\0.3.0\runtime\rife. RIFE can be much
+FP16 models, and places the files in versions\<current-version>\runtime\rife. RIFE can be much
 slower than NVIDIA VFG for 4K live game capture, so the app leaves it as an opt-in
 choice. AMD FRC and
 AMD VideoSR require an AMD adapter with the AMF driver runtime; FSR 4 requires an

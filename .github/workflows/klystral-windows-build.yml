@@ -2,6 +2,12 @@ name: Klystral Windows build
 
 on:
   workflow_dispatch:
+    inputs:
+      release_version:
+        description: 'Optional signed release version, for example 0.3.1. Leave blank for the generic build.'
+        required: false
+        default: ''
+        type: string
   push:
     branches: [main, master]
     paths:
@@ -29,7 +35,6 @@ env:
   VCPKG_COMMIT: 30ef65cad98f08e7197c9a1656fbd871bcb72f2d
   QT_VERSION: '6.8.3'
   CARGO_C_VERSION: '0.10.26'
-  KLYSTRAL_VERSION: '0.3.0'
 
 jobs:
   build:
@@ -37,6 +42,8 @@ jobs:
     timeout-minutes: 300
     permissions:
       contents: read
+    env:
+      KLYSTRAL_VERSION: ${{ inputs.release_version || '0.3.0' }}
     defaults:
       run:
         shell: pwsh -NoProfile -Command "$ErrorActionPreference = 'Stop'; $PSNativeCommandUseErrorActionPreference = $true; . '{0}'"
@@ -76,9 +83,28 @@ jobs:
           Copy-Item "$env:GITHUB_WORKSPACE\Install-Rife-Runtime.ps1" "$source\klystral-patches\Install-Rife-Runtime.ps1"
           Copy-Item "$env:GITHUB_WORKSPACE\README.md" "$source\klystral-patches\README.md"
           Copy-Item "$env:GITHUB_WORKSPACE\Klystral-Doctor.ps1" "$source\klystral-patches\Klystral-Doctor.ps1"
+          Copy-Item "$env:GITHUB_WORKSPACE\KLYSTRAL-UPDATE-PUBLIC-KEY.txt" "$source\klystral-patches\KLYSTRAL-UPDATE-PUBLIC-KEY.txt"
           Copy-Item "$env:GITHUB_WORKSPACE\Start-Klystral-Doctor.cmd" "$source\klystral-patches\Start-Klystral-Doctor.cmd"
           New-Item -ItemType Directory -Force "$source\klystral-patches\.github\workflows" | Out-Null
           Copy-Item "$env:GITHUB_WORKSPACE\.github\workflows\klystral-windows-build.yml" "$source\klystral-patches\.github\workflows\"
+          if ($env:KLYSTRAL_VERSION -ne '0.3.0') {
+            if ($env:KLYSTRAL_VERSION -notmatch '^(0|[1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,4})$' -or [version]$env:KLYSTRAL_VERSION -le [version]'0.3.0') {
+              throw "Release version must be a three-part version greater than 0.3.0: $env:KLYSTRAL_VERSION"
+            }
+            $cmakeFile = Join-Path $source 'CMakeLists.txt'
+            $cmakeText = [IO.File]::ReadAllText($cmakeFile)
+            $oldVersion = 'project(klystral VERSION 0.3.0 LANGUAGES C CXX)'
+            if ([regex]::Matches($cmakeText, [regex]::Escape($oldVersion)).Count -ne 1) { throw 'Could not uniquely locate the portable baseline project version' }
+            $cmakeText = $cmakeText.Replace($oldVersion, "project(klystral VERSION $env:KLYSTRAL_VERSION LANGUAGES C CXX)")
+            [IO.File]::WriteAllText($cmakeFile, $cmakeText, [Text.UTF8Encoding]::new($false))
+            $publicKey = (Get-Content "$env:GITHUB_WORKSPACE\KLYSTRAL-UPDATE-PUBLIC-KEY.txt" -Raw).Trim()
+            if ($publicKey -notmatch '^[0-9a-f]{64}$') { throw 'The Klystral release public key is missing or invalid' }
+            "KLYSTRAL_RELEASE_REPOSITORY=MoralityCoreFive/Klystral-Build" >> $env:GITHUB_ENV
+            "KLYSTRAL_UPDATE_PUBLIC_KEY=$publicKey" >> $env:GITHUB_ENV
+          } else {
+            "KLYSTRAL_RELEASE_REPOSITORY=" >> $env:GITHUB_ENV
+            "KLYSTRAL_UPDATE_PUBLIC_KEY=" >> $env:GITHUB_ENV
+          }
           "KLYSTRAL_SOURCE=$source" >> $env:GITHUB_ENV
 
       - name: Stage pinned SDK headers and import libraries
@@ -197,8 +223,8 @@ jobs:
             -DVEYRA_FFMPEG_ROOT=C:/v/installed/x64-windows `
             -DVEYRA_LIBASS_ROOT=C:/v/installed/x64-windows-static `
             -DVEYRA_LIBDOVI_ROOT=C:/dovi `
-            -DKLYSTRAL_RELEASE_REPOSITORY= `
-            -DKLYSTRAL_UPDATE_PUBLIC_KEY= `
+            "-DKLYSTRAL_RELEASE_REPOSITORY=$env:KLYSTRAL_RELEASE_REPOSITORY" `
+            "-DKLYSTRAL_UPDATE_PUBLIC_KEY=$env:KLYSTRAL_UPDATE_PUBLIC_KEY" `
             "-DCMAKE_PREFIX_PATH=$env:QT_ROOT_DIR"
           Pop-Location
 
@@ -225,14 +251,14 @@ jobs:
 
       - name: Stage Klystral portable package
         run: |
-          $stage = 'C:\out\Klystral-0.3.0-win64'
-          $versionRoot = Join-Path $stage 'versions\0.3.0'
+          $stage = "C:\out\Klystral-$env:KLYSTRAL_VERSION-win64"
+          $versionRoot = Join-Path $stage "versions\$env:KLYSTRAL_VERSION"
           $manualNvidiaRuntime = Join-Path $stage 'runtime_local\nvidia'
           $ngxConfigDirectory = Join-Path $stage 'runtime_local\config'
           New-Item -ItemType Directory -Force $stage, $versionRoot, "$versionRoot\qml", "$versionRoot\licenses", $manualNvidiaRuntime, $ngxConfigDirectory | Out-Null
           $ngxIdentityPath = Join-Path $ngxConfigDirectory 'ngx-local.json'
           if (-not (Test-Path -LiteralPath $ngxIdentityPath -PathType Leaf)) {
-            $ngxIdentity = [ordered]@{ ngxProjectId = [guid]::NewGuid().ToString(); engineType = 'custom'; engineVersion = 'Klystral-0.3.0' }
+            $ngxIdentity = [ordered]@{ ngxProjectId = [guid]::NewGuid().ToString(); engineType = 'custom'; engineVersion = "Klystral-$env:KLYSTRAL_VERSION" }
             [IO.File]::WriteAllText($ngxIdentityPath, ($ngxIdentity | ConvertTo-Json) + "`n", [Text.UTF8Encoding]::new($false))
           }
           Copy-Item C:\b\veyra_portable_launcher.exe "$stage\Klystral.exe"
@@ -285,7 +311,7 @@ jobs:
           Copy-Item C:\v\installed\x64-windows-static\share\libass\copyright "$versionRoot\licenses\LIBASS-COPYRIGHT.txt"
           Copy-Item (Join-Path $env:DOVI_SOURCE 'LICENSE') "$versionRoot\licenses\LIBDOVI-LICENSE.txt"
           [IO.File]::WriteAllText((Join-Path $stage 'portable-package.txt'), "KLYSTRAL_PORTABLE_V1`nGENERIC`n", [Text.Encoding]::ASCII)
-          [IO.File]::WriteAllText((Join-Path $stage 'current-version.txt'), "0.3.0`n`n", [Text.Encoding]::ASCII)
+          [IO.File]::WriteAllText((Join-Path $stage 'current-version.txt'), "$env:KLYSTRAL_VERSION`n`n", [Text.Encoding]::ASCII)
           @'
           KLYSTRAL 0.3.0 — WINDOWS X64 PORTABLE BASELINE
 
@@ -303,12 +329,18 @@ jobs:
 
           Use Start-Klystral-Doctor.cmd to produce a local hardware/package diagnostic report.
           '@ | Set-Content -Encoding utf8 (Join-Path $stage 'KLYSTRAL-START-HERE.txt')
+          $startHerePath = Join-Path $stage 'KLYSTRAL-START-HERE.txt'
+          $startHereText = [IO.File]::ReadAllText($startHerePath).Replace('0.3.0', $env:KLYSTRAL_VERSION)
+          if ($env:KLYSTRAL_RELEASE_REPOSITORY) {
+            $startHereText = $startHereText.Replace("Klystral's own signed update channel is not configured yet, so automatic updates are disabled.", "This package checks Klystral's signed stable update channel. Open Settings > About > Check for updates to install future releases.")
+          }
+          [IO.File]::WriteAllText($startHerePath, $startHereText, [Text.UTF8Encoding]::new($false))
           Copy-Item "$env:GITHUB_WORKSPACE\Klystral-Doctor.ps1" $stage
           Copy-Item "$env:GITHUB_WORKSPACE\Import-Veyra-Runtimes.ps1" $stage
           Copy-Item "$env:GITHUB_WORKSPACE\Start-Klystral-Doctor.cmd" $stage
           Copy-Item "$env:GITHUB_WORKSPACE\NVIDIA-RUNTIME-INSTALL.txt" (Join-Path $manualNvidiaRuntime 'README.txt')
           [ordered]@{
-            product = 'Klystral'; version = '0.3.0'; architecture = 'windows-x64'
+            product = 'Klystral'; version = $env:KLYSTRAL_VERSION; architecture = 'windows-x64'
             upstreamRepository = $env:UPSTREAM_REPOSITORY; upstreamTag = $env:UPSTREAM_TAG
             upstreamCommit = $env:UPSTREAM_COMMIT; workflowCommit = $env:GITHUB_SHA
             workflowRun = $env:GITHUB_RUN_ID; runner = "$env:ImageOS $env:ImageVersion"
@@ -322,20 +354,24 @@ jobs:
             sdkPins = (Get-Content C:\sdk-manifest.json -Raw | ConvertFrom-Json)
             packageFlavor = 'GENERIC'
             omitted = @('proprietary GPU runtime DLLs','RIFE and ANR model weights','vendor-specific inference payloads')
-            updateChannel = 'disabled-until-Klystral-release-repository-and-signing-key-exist'
+            updateChannel = $(if ($env:KLYSTRAL_RELEASE_REPOSITORY) { 'stable-signed' } else { 'disabled-until-signed-release-build' })
           } | ConvertTo-Json -Depth 8 | Set-Content -Encoding utf8 (Join-Path $stage 'KLYSTRAL-BUILD-INFO.json')
           Copy-Item (Join-Path $env:GITHUB_WORKSPACE 'KLYSTRAL_BUILD_README.md') $stage
-          python "$env:GITHUB_WORKSPACE\scripts\verify_klystral_package.py" --stage $stage
-          $zip = 'C:\out\Klystral-0.3.0-win64-portable.zip'
-          Compress-Archive -Path "$stage\*" -DestinationPath $zip -CompressionLevel Optimal
-          python "$env:GITHUB_WORKSPACE\scripts\verify_klystral_package.py" --stage $stage --zip $zip
+          if (-not $env:KLYSTRAL_RELEASE_REPOSITORY) {
+            python "$env:GITHUB_WORKSPACE\scripts\verify_klystral_package.py" --stage $stage
+          }
+          if (-not $env:KLYSTRAL_RELEASE_REPOSITORY) {
+            $zip = "C:\out\Klystral-$env:KLYSTRAL_VERSION-win64-portable.zip"
+            Compress-Archive -Path "$stage\*" -DestinationPath $zip -CompressionLevel Optimal
+            python "$env:GITHUB_WORKSPACE\scripts\verify_klystral_package.py" --stage $stage --zip $zip
+          }
           Get-ChildItem C:\out\*.zip | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName).Hash.ToLowerInvariant(), $_.Name } |
             Set-Content -Encoding utf8 C:\out\SHA256SUMS.txt
           "STAGE=$stage" >> $env:GITHUB_ENV
 
       - name: Smoke-test staged Windows launcher
         run: |
-          $stage = 'C:\out\Klystral-0.3.0-win64'
+          $stage = "C:\out\Klystral-$env:KLYSTRAL_VERSION-win64"
           $log = 'C:\out\klystral-launch-smoke.log'
           $testRoot = 'C:\klystral-launch-smoke'
           if (Test-Path -LiteralPath $log) { throw "Smoke log already exists: $log" }
@@ -368,9 +404,49 @@ jobs:
             $env:VEYRA_TEST_QML_CACHE_ROOT = $oldCache
           }
 
+      - name: Prepare signed updater packages
+        if: inputs.release_version != ''
+        run: |
+          $version = $env:KLYSTRAL_VERSION
+          $baseStage = "C:\out\Klystral-$version-win64"
+          $versionRoot = Join-Path $baseStage "versions\$version"
+          $tool = Join-Path $env:KLYSTRAL_SOURCE 'scripts\package-portable-update.py'
+          if (-not (Test-Path -LiteralPath $tool)) { throw 'Klystral portable update packager is missing' }
+          $candidateRoot = 'C:\out\update-candidates'
+          New-Item -ItemType Directory -Force $candidateRoot | Out-Null
+          foreach ($flavor in 'NVIDIA', 'AMD') {
+            $fullStage = "C:\out\Klystral-$version-$flavor"
+            if (Test-Path -LiteralPath $fullStage) { throw "Unexpected existing package stage: $fullStage" }
+            New-Item -ItemType Directory -Force $fullStage | Out-Null
+            Copy-Item -Path "$baseStage\*" -Destination $fullStage -Recurse -Force
+            [IO.File]::WriteAllText((Join-Path $fullStage 'portable-package.txt'), "KLYSTRAL_PORTABLE_V1`n$flavor`n", [Text.Encoding]::ASCII)
+            $buildInfoPath = Join-Path $fullStage 'KLYSTRAL-BUILD-INFO.json'
+            $buildInfo = Get-Content -LiteralPath $buildInfoPath -Raw | ConvertFrom-Json
+            $buildInfo.packageFlavor = $flavor
+            $buildInfo.updateChannel = 'stable-signed'
+            $buildInfo | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $buildInfoPath -Encoding utf8
+            $standaloneZip = "C:\out\Klystral-$version-Windows-Standalone-$flavor.zip"
+            Compress-Archive -Path "$fullStage\*" -DestinationPath $standaloneZip -CompressionLevel Optimal
+
+            $updateStage = "C:\out\update-stage-$flavor"
+            if (Test-Path -LiteralPath $updateStage) { throw "Unexpected existing update stage: $updateStage" }
+            New-Item -ItemType Directory -Force $updateStage | Out-Null
+            Get-ChildItem -LiteralPath $versionRoot -Force | Where-Object { $_.Name -ne 'veyra_update_worker.exe' } | Copy-Item -Destination $updateStage -Recurse -Force
+            $rows = @(Get-ChildItem -LiteralPath $updateStage -File -Recurse | ForEach-Object {
+              $relative = $_.FullName.Substring($updateStage.Length + 1).Replace('\', '/')
+              [ordered]@{ path = $relative; size = $_.Length; sha256 = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant() }
+            })
+            [ordered]@{ version = $version; gpuPackage = $flavor; releaseReady = $true; localOnly = $false; files = $rows } |
+              ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $updateStage 'package-manifest.json') -Encoding utf8
+            python $tool wrap --version $version --stage $updateStage --build C:\b --output $candidateRoot
+            if ($LASTEXITCODE -ne 0) { throw "Failed to wrap $flavor update package" }
+          }
+          Get-ChildItem C:\out\*.zip | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName).Hash.ToLowerInvariant(), $_.Name } |
+            Set-Content -Encoding utf8 C:\out\SHA256SUMS.txt
+
       - name: Create corresponding GPL source archive
         run: |
-          $sourceBundle = 'C:\out\Klystral-0.3.0-corresponding-source.zip'
+          $sourceBundle = "C:\out\Klystral-$env:KLYSTRAL_VERSION-corresponding-source.zip"
           $sourceItems = Get-ChildItem $env:KLYSTRAL_SOURCE -Force | Where-Object {
             $_.Name -notin @('.git','third_party_local','out','build','runtime','runtime_local')
           }
@@ -391,7 +467,7 @@ jobs:
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: klystral-0.3.0-windows-x64
+          name: klystral-${{ inputs.release_version || '0.3.0' }}-windows-x64
           path: |
             C:\out\*.zip
             C:\out\SHA256SUMS.txt

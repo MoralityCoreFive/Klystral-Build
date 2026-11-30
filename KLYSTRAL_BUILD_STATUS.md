@@ -37,7 +37,7 @@ The Windows runner does not validate image quality or performance on the user's 
 - Proprietary NVIDIA/AMD runtime DLLs and inference model weights are not included in the clean baseline. Import the verified NVIDIA Veyra overlay for DLSS, RTX Video SR/HDR, NR, and native VFG/high-bitrate/streaming SR. The optional RIFE installer supplies its separate DirectML runtime and MIT model files. AMD FRC/VideoSR and FSR 4 still require compatible AMD hardware and driver components.
 - The generic baseline is not the finished hardware-specific performance release.
 - Physical tests are still required on supported NVIDIA, AMD and Intel systems, including HDR, audio sync, frame pacing, capture cards, and export.
-- The online update channel is disabled until Klystral has its own repository and Ed25519 signing key.
+- The 0.3.0 baseline remains update-disabled. The release workflow now accepts a signed release version and embeds Klystral's public verification key; the first updater-enabled package is 0.3.1. Existing baseline/run18 users must switch to that package once by hand.
 
 Do not publish a claim that Klystral is faster or higher-quality than Veyra until repeatable benchmarks and matched-source image comparisons demonstrate it.
 

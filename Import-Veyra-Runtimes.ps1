@@ -12,7 +12,11 @@ $ErrorActionPreference = 'Stop'
 
 $sourceRoot = (Resolve-Path -LiteralPath $VeyraVersionDirectory).Path
 $packageRoot = (Resolve-Path -LiteralPath $KlystralPackageRoot).Path
-$versionRoot = Join-Path $packageRoot 'versions\0.3.0'
+$versionFile = Join-Path $packageRoot 'current-version.txt'
+if (-not (Test-Path -LiteralPath $versionFile -PathType Leaf)) { throw 'Klystral portable version state is missing.' }
+$version = (Get-Content -LiteralPath $versionFile -TotalCount 1).Trim()
+if ($version -notmatch '^(0|[1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,4})$') { throw 'Klystral portable version state is invalid.' }
+$versionRoot = Join-Path $packageRoot "versions\$version"
 $packageManifestPath = Join-Path $sourceRoot 'package-manifest.json'
 
 foreach ($required in @(
@@ -80,11 +84,11 @@ foreach ($record in @($runtimeRecords) + @($licenseRecords) + @($vfgManifestReco
 $mappings = @(
     [pscustomobject]@{ Source = 'runtime/experimental'; Destination = 'runtime_local/nvidia' },
     [pscustomobject]@{ Source = 'runtime/nvidia-vfg'; Destination = 'runtime_local/nvidia-vfg' },
-    [pscustomobject]@{ Source = 'runtime/magewell'; Destination = 'versions/0.3.0/runtime/magewell' },
-    [pscustomobject]@{ Source = 'runtime/models'; Destination = 'versions/0.3.0/runtime/models' },
-    [pscustomobject]@{ Source = 'runtime_local/amd'; Destination = 'versions/0.3.0/runtime_local/amd' },
-    [pscustomobject]@{ Source = 'runtime_local/intel'; Destination = 'versions/0.3.0/runtime_local/intel' },
-    [pscustomobject]@{ Source = 'licenses'; Destination = 'versions/0.3.0/licenses' }
+    [pscustomobject]@{ Source = 'runtime/magewell'; Destination = "versions/$version/runtime/magewell" },
+    [pscustomobject]@{ Source = 'runtime/models'; Destination = "versions/$version/runtime/models" },
+    [pscustomobject]@{ Source = 'runtime_local/amd'; Destination = "versions/$version/runtime_local/amd" },
+    [pscustomobject]@{ Source = 'runtime_local/intel'; Destination = "versions/$version/runtime_local/intel" },
+    [pscustomobject]@{ Source = 'licenses'; Destination = "versions/$version/licenses" }
 )
 
 $imported = [Collections.Generic.List[object]]::new()
@@ -159,7 +163,7 @@ if (-not (Test-Path -LiteralPath $ngxIdentityPath -PathType Leaf) -or $isVeyraId
     $ngxIdentity = [ordered]@{
         ngxProjectId = [guid]::NewGuid().ToString()
         engineType = 'custom'
-        engineVersion = 'Klystral-0.3.0'
+        engineVersion = "Klystral-$version"
     }
     [IO.File]::WriteAllText($ngxIdentityPath, ($ngxIdentity | ConvertTo-Json) + "`n", [Text.UTF8Encoding]::new($false))
 }
@@ -178,7 +182,7 @@ $importedRuntimeCount = $imported.Count - $licenseRecords.Count
 $importedBytes += [long]$vfgManifestRecord.size
 $imported.Add([ordered]@{
     source = 'vfg-runtime-manifest.json'
-    destination = 'versions/0.3.0/vfg-runtime-manifest.json'
+    destination = "versions/$version/vfg-runtime-manifest.json"
     size = [long]$vfgManifestRecord.size
     sha256 = ([string]$vfgManifestRecord.sha256).ToLowerInvariant()
 })
@@ -217,7 +221,7 @@ if (Test-Path -LiteralPath $buildInfoPath -PathType Leaf) {
 
 $startHerePath = Join-Path $packageRoot 'KLYSTRAL-START-HERE.txt'
 $startHere = @"
-KLYSTRAL 0.3.0 — WINDOWS X64 PORTABLE WITH VEYRA 2.2.2 NVIDIA RUNTIMES
+KLYSTRAL $version — WINDOWS X64 PORTABLE WITH VEYRA 2.2.2 NVIDIA RUNTIMES
 
 Launch Klystral.exe. Extract this complete ZIP into a normal writable folder
 before launching. Klystral does not need Veyra installed after runtime import.
@@ -229,7 +233,7 @@ in KLYSTRAL-VEYRA-RUNTIME-IMPORT.json. Some NR and frame-generation variants
 are experimental. Klystral keeps its own user settings identity.
 
 Use Start-Klystral-Doctor.cmd for a local hardware/package diagnostic report.
-Automatic updates are disabled until Klystral has its own signing key.
+Signed stable updates are available from Settings > About > Check for updates.
 "@
 if (Test-Path -LiteralPath $startHerePath -PathType Leaf) {
     [IO.File]::WriteAllText($startHerePath, $startHere + [Environment]::NewLine, [Text.UTF8Encoding]::new($false))
@@ -238,7 +242,7 @@ if (Test-Path -LiteralPath $startHerePath -PathType Leaf) {
 $importManifest = [ordered]@{
     schema = 1
     product = 'Klystral'
-    productVersion = '0.3.0'
+    productVersion = $version
     sourceRepository = 'https://github.com/Likely7/Veyra-NRVideo'
     sourceRelease = 'v2.2.2'
     sourceCommit = '52481824847b6ad20c9872af1fa3575ff8b74141'
@@ -253,4 +257,4 @@ $importManifestPath = Join-Path $packageRoot 'KLYSTRAL-VEYRA-RUNTIME-IMPORT.json
 [IO.File]::WriteAllText($importManifestPath, ($importManifest | ConvertTo-Json -Depth 8) + "`n", [Text.UTF8Encoding]::new($false))
 
 Write-Host ("Imported {0} verified Veyra package files ({1:N0} bytes) into Klystral." -f $imported.Count, $importedBytes)
-Write-Host "Runtime roots: runtime_local\nvidia, runtime_local\nvidia-vfg, versions\0.3.0\runtime, versions\0.3.0\runtime_local"
+Write-Host "Runtime roots: runtime_local\nvidia, runtime_local\nvidia-vfg, versions\$version\runtime, versions\$version\runtime_local"

@@ -99,6 +99,8 @@ jobs:
           python "$env:GITHUB_WORKSPACE\apply_klystral_quality_lab.py" --root $source --check
           python "$env:GITHUB_WORKSPACE\apply_klystral_quality_diagnostics.py" --root $source --apply
           python "$env:GITHUB_WORKSPACE\apply_klystral_quality_diagnostics.py" --root $source --check
+          python "$env:GITHUB_WORKSPACE\apply_klystral_english_runtime_strings.py" --root $source --apply
+          python "$env:GITHUB_WORKSPACE\apply_klystral_english_runtime_strings.py" --root $source --check
           New-Item -ItemType Directory -Force "$source\klystral-patches" | Out-Null
           Copy-Item "$env:GITHUB_WORKSPACE\apply_klystral_*.py" "$source\klystral-patches\"
           Copy-Item "$env:GITHUB_WORKSPACE\assets" "$source\klystral-patches\assets" -Recurse

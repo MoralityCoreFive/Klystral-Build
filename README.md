@@ -9,7 +9,7 @@
   </p>
 </div>
 
-![Klystral playback workspace with its source picker open, video preview and signal/performance panels](assets/screenshots/player-workspace.jpg)
+![Klystral playback workspace with video preview, enhancement controls and live signal/performance panels](assets/screenshots/player-workspace.png)
 
 Klystral is an independent, open-source Windows video processing project based on `Likely7/Veyra-NRVideo` v2.2.2. It brings capture, playback, enhancement controls and performance diagnostics together in a dedicated desktop app with its own Tide visual style.
 

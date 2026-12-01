@@ -5,7 +5,7 @@ This is the first automated path to a **separate Klystral Windows application**.
 ## Build it without Visual Studio on your PC
 
 1. The public build repository is `MoralityCoreFive/Klystral-Build`. The `.github/workflows/klystral-windows-build.yml` file drives the Windows build.
-2. Open **Actions → Klystral Windows build → Run workflow**. Leave `release_version` blank for the generic 0.3.0 baseline. For a QA build, set a version such as `1.0.0` and keep `release_channel` set to `candidate`.
+2. Open **Actions → Klystral Windows build → Run workflow**. Leave `release_version` blank for the generic 0.3.0 baseline. For a QA build, set a version such as `1.0.0` and keep `release_channel` set to `candidate`. The reserved `qa-candidate-1.0.0` branch is an alternate trigger for the versioned QA candidate; it always keeps the update feed disabled.
 3. Candidate builds produce NVIDIA and AMD standalone packages, a corresponding-source archive, checksums, an SPDX SBOM and an explicit license-audit report. Release archives and SBOMs receive GitHub artifact attestations. A stable update release additionally prepares signed update packages; a maintainer signs the update index with the local offline private key. The private key must never be uploaded to GitHub.
 4. Install `Klystral-<version>-Windows-Standalone-NVIDIA.zip` for an NVIDIA system, or the AMD package for an AMD system. Extract the full ZIP to a normal local folder and launch **Klystral.exe**. Do not run it from inside the ZIP, a cloud-placeholder folder, or a network share.
 5. Keep the corresponding-source ZIP and `SHA256SUMS.txt` with the build. The source archive is included for GPL corresponding-source obligations; the checksum file verifies the downloaded packages.
@@ -13,7 +13,7 @@ This is the first automated path to a **separate Klystral Windows application**.
 
 To verify a downloaded portable ZIP on Windows, run `python .\scripts\verify_klystral_package.py --zip <path-to-zip>` and `python .\scripts\verify_klystral_sbom.py --zip <path-to-zip>` from the build-kit folder. The package check validates the versioned NVIDIA/AMD/GENERIC layout, native x64 PE executables, QML modules, DXIL shaders, safe ZIP paths, updater trust metadata, and exclusion of proprietary runtime payloads. An explicitly incomplete license audit is reported as `REVIEW`; it is not treated as a passing license review.
 
-The workflow also builds the generic baseline when build-kit files are pushed to `main` or `master`. Signed update packages are enabled only when a release version is supplied. The 0.3.0 baseline has no update key; install the first signed 0.3.1 standalone package manually. Later signed stable releases can be installed from **Settings → About → Check for updates**.
+The workflow also builds the generic baseline when build-kit files are pushed to `main` or `master`. A push to `qa-candidate-1.0.0` produces only the versioned 1.0.0 QA candidate and cannot publish signed update packages. Signed update packages are enabled only for a stable workflow dispatch after the release gates pass. The 0.3.0 baseline has no update key; install the first signed 0.3.1 standalone package manually. Later signed stable releases can be installed from **Settings → About → Check for updates**.
 
 ### Quality and hardware setup
 

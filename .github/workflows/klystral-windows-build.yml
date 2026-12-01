@@ -235,8 +235,19 @@ jobs:
         env:
           VCPKG_BINARY_SOURCES: clear;files,C:\vcache,readwrite
           VCPKG_DISABLE_METRICS: '1'
+          # The pinned vcpkg checkout otherwise fetches its own Ninja/CMake
+          # builds from GitHub release assets. Use the tools installed in the
+          # Windows runner image instead, avoiding the release-asset HTTP 618
+          # failure seen in candidate run #52.
+          VCPKG_FORCE_SYSTEM_BINARIES: '1'
         run: |
           New-Item -ItemType Directory -Force C:\vcache | Out-Null
+          $ninja = Get-Command ninja -ErrorAction Stop
+          $cmake = Get-Command cmake -ErrorAction Stop
+          Write-Host "Using system Ninja at $($ninja.Source)"
+          ninja --version
+          Write-Host "Using system CMake at $($cmake.Source)"
+          cmake --version | Select-Object -First 1
           C:\v\vcpkg.exe install --classic --overlay-ports=C:\vcpkg-overlay --clean-after-build `
             'ffmpeg[core,avcodec,avformat,avfilter,swresample,swscale,dav1d,zlib]:x64-windows' `
             'libass:x64-windows-static'

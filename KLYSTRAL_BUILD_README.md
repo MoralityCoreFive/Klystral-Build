@@ -17,7 +17,7 @@ The workflow also builds the generic baseline when build-kit files are pushed to
 
 ### Quality and hardware setup
 
-Settings → Performance now offers runtime-gated Conservative, Balanced and Quality Smart Setup profiles. It shows exact stages and keeps a saved choice per device/source; nothing is applied until you click a profile. Settings → Quality Lab compares matching paused SDR screenshots, verifies the capture sidecars and hashes, and reports PSNR plus luma SSIM. HDR metrics are disabled until a verified common HDR conversion path is available.
+Settings → Performance now offers runtime-gated Conservative, Balanced and Quality Smart Setup profiles. It shows exact stages and keeps a saved choice per device/source; nothing is applied until you click a profile. Settings → Quality Lab compares matching paused SDR screenshots, verifies the capture sidecars and hashes, and reports PSNR plus luma SSIM. It can save a preset-linked snapshot under `%LOCALAPPDATA%\Klystral\quality-snapshots` (or the active portable profile's data directory). Snapshots include metrics and screenshot names, never image pixels or full image paths. HDR metrics are disabled until a verified common HDR conversion path is available.
 
 If the active preview's conservative GPU-memory estimate exceeds current adapter headroom, Klystral retries with optional stages disabled one at a time (frame generation, NR, DLAA, super resolution, then HDR conversion) and names the stage in its notice. The source dimensions are retained while effects are trimmed; export does not change requested effects automatically.
 

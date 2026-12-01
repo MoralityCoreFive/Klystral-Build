@@ -21,6 +21,7 @@ Klystral is an independent, open-source Windows video processing project based o
 - **Tune quality with feedback.** Smart Setup offers Conservative, Balanced and Quality profiles per device/source. Quality Lab compares matching paused SDR captures with PSNR and luma SSIM, then saves local, preset-linked snapshots.
 - **Protect performance.** Set a per-effect VRAM ceiling and use the preview recovery flow to shed optional stages when estimated GPU memory headroom is low. The signal and frame-pacing panels help you watch input/output size, cadence, GPU stages and presentation timing.
 - **Know what is ready.** Runtime readiness checks show missing NVIDIA components for NR, DLSS SR/FG, RTX Video HDR and Video Frame Generation. Klystral Doctor creates a local Windows/hardware/package report to help diagnose setup problems.
+- **Review installed runtimes locally.** The portable kit includes an inventory tool that reports file hashes, versions, provenance and disk footprint without uploading runtime files or absolute paths.
 - **Make it yours.** Use the blue-green Tide appearance or switch to the Classic palette, save presets and tune playback behavior for your screen and source.
 
 ### In-app preview

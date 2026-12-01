@@ -29,6 +29,8 @@ on:
       - 'NVIDIA-RUNTIME-INSTALL.txt'
       - 'KLYSTRAL-UPDATE-PUBLIC-KEY.txt'
       - 'Start-Klystral-Doctor.cmd'
+      - 'Klystral-Runtime-Inventory.ps1'
+      - 'Start-Klystral-Runtime-Inventory.cmd'
 
 permissions:
   contents: read
@@ -117,6 +119,8 @@ jobs:
           Copy-Item "$env:GITHUB_WORKSPACE\Klystral-Doctor.ps1" "$source\klystral-patches\Klystral-Doctor.ps1"
           Copy-Item "$env:GITHUB_WORKSPACE\KLYSTRAL-UPDATE-PUBLIC-KEY.txt" "$source\klystral-patches\KLYSTRAL-UPDATE-PUBLIC-KEY.txt"
           Copy-Item "$env:GITHUB_WORKSPACE\Start-Klystral-Doctor.cmd" "$source\klystral-patches\Start-Klystral-Doctor.cmd"
+          Copy-Item "$env:GITHUB_WORKSPACE\Klystral-Runtime-Inventory.ps1" "$source\klystral-patches\Klystral-Runtime-Inventory.ps1"
+          Copy-Item "$env:GITHUB_WORKSPACE\Start-Klystral-Runtime-Inventory.cmd" "$source\klystral-patches\Start-Klystral-Runtime-Inventory.cmd"
           New-Item -ItemType Directory -Force "$source\klystral-patches\.github\workflows" | Out-Null
           Copy-Item "$env:GITHUB_WORKSPACE\.github\workflows\klystral-windows-build.yml" "$source\klystral-patches\.github\workflows\"
           if ($env:GITHUB_REF -eq 'refs/heads/qa-candidate-1.0.0' -and ($env:KLYSTRAL_VERSION -ne '1.0.0' -or $env:KLYSTRAL_RELEASE_CHANNEL -ne 'candidate')) {
@@ -403,6 +407,8 @@ jobs:
           Copy-Item "$env:GITHUB_WORKSPACE\Klystral-Doctor.ps1" $stage
           Copy-Item "$env:GITHUB_WORKSPACE\Import-Veyra-Runtimes.ps1" $stage
           Copy-Item "$env:GITHUB_WORKSPACE\Start-Klystral-Doctor.cmd" $stage
+          Copy-Item "$env:GITHUB_WORKSPACE\Klystral-Runtime-Inventory.ps1" $stage
+          Copy-Item "$env:GITHUB_WORKSPACE\Start-Klystral-Runtime-Inventory.cmd" $stage
           Copy-Item "$env:GITHUB_WORKSPACE\NVIDIA-RUNTIME-INSTALL.txt" (Join-Path $manualNvidiaRuntime 'README.txt')
           [ordered]@{
             product = 'Klystral'; version = $env:KLYSTRAL_VERSION; architecture = 'windows-x64'

@@ -94,3 +94,7 @@ The original upstream `LICENSE`, `THIRD_PARTY_NOTICES.md` and dependency notices
 
 Open the failed GitHub Actions run and inspect the first red step. Do not work around source-pin, SDK hash, FFmpeg patch hash, compiler or package verification failures by removing the checks. Save the full log and the `Klystral-Doctor` report from your machine; those are the two useful inputs for diagnosing the failure or a launch problem.
 
+
+## Runtime inventory
+
+Run `Start-Klystral-Runtime-Inventory.cmd` from the portable folder to create `%LOCALAPPDATA%\Klystral\diagnostics\runtime-inventory.json`. It lists runtime DLLs and model payloads with package-relative paths, SHA-256 hashes, DLL versions, and total storage size. It checks NVIDIA import and RIFE manifests when present. For a manually installed file, add a sibling `<filename>.klystral-runtime.json` with `sourceUrl`, `version`, `license`, and `sha256` fields. The report remains local and contains no absolute package paths. A hash match is integrity evidence, not a license or redistribution approval.

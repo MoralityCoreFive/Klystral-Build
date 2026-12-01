@@ -28,7 +28,7 @@ The pinned app source already contains per-stage timing and queue diagnostics, f
 
 ## 0.7 — Workflow and reliability
 
-Versioned presets, source-session state, hash-checked optional runtime/model tools, and user-reviewed local diagnostic bundles are present. Export resumes after a GPU reset while the app remains alive; recovery after an application/process crash is not implemented. Runtime provenance is visible for the NVIDIA manual setup flow; a unified cross-vendor storage/provenance manager remains open work.
+Versioned presets, source-session state, hash-checked optional runtime/model tools, and user-reviewed local diagnostic bundles are present. Export resumes after a GPU reset while the app remains alive; recovery after an application/process crash is not implemented. The portable package now includes a local runtime inventory that reports payload hashes, DLL versions, storage size and available NVIDIA/RIFE provenance; manual payloads can supply a per-file metadata sidecar. The full in-app cross-vendor runtime manager remains open work.
 
 ## 1.0 — Signed hardware-specific releases
 

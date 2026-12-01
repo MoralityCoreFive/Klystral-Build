@@ -101,6 +101,8 @@ jobs:
           python "$env:GITHUB_WORKSPACE\apply_klystral_quality_diagnostics.py" --root $source --check
           python "$env:GITHUB_WORKSPACE\apply_klystral_hdr_metadata.py" --root $source --apply
           python "$env:GITHUB_WORKSPACE\apply_klystral_hdr_metadata.py" --root $source --check
+          python "$env:GITHUB_WORKSPACE\apply_klystral_preset_quality_snapshots.py" --root $source --apply
+          python "$env:GITHUB_WORKSPACE\apply_klystral_preset_quality_snapshots.py" --root $source --check
           python "$env:GITHUB_WORKSPACE\apply_klystral_english_runtime_strings.py" --root $source --apply
           python "$env:GITHUB_WORKSPACE\apply_klystral_english_runtime_strings.py" --root $source --check
           New-Item -ItemType Directory -Force "$source\klystral-patches" | Out-Null
@@ -292,7 +294,7 @@ jobs:
 
       - name: Run playback and UI regression tests
         run: |
-          cmake --build C:\b --parallel --target veyra_ui_contract_tests veyra_network_interlace_tests veyra_repair_contract_tests veyra_quality_diagnostics_tests veyra_source_color_metadata_tests
+          cmake --build C:\b --parallel --target veyra_ui_contract_tests veyra_network_interlace_tests veyra_repair_contract_tests veyra_quality_diagnostics_tests veyra_source_color_metadata_tests veyra_quality_snapshot_store_tests
           New-Item -ItemType Directory -Force C:\klystral-test-profile | Out-Null
           Copy-Item C:\v\installed\x64-windows\bin\*.dll C:\b -Force
           Copy-Item C:\dovi\bin\*.dll C:\b -Force
@@ -307,6 +309,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Quality Lab diagnostics tests failed: $LASTEXITCODE" }
           & C:\b\veyra_source_color_metadata_tests.exe
           if ($LASTEXITCODE -ne 0) { throw "source color metadata tests failed: $LASTEXITCODE" }
+          & C:\b\veyra_quality_snapshot_store_tests.exe
+          if ($LASTEXITCODE -ne 0) { throw "Quality Lab snapshot store tests failed: $LASTEXITCODE" }
 
       - name: Stage Klystral portable package
         run: |

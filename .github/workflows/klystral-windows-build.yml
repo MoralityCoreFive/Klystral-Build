@@ -238,7 +238,7 @@ jobs:
           # The pinned vcpkg checkout otherwise fetches its own Ninja/CMake
           # builds from GitHub release assets. Use the tools installed in the
           # Windows runner image instead, avoiding the release-asset HTTP 618
-          # failure seen in candidate run #52.
+          # failure when fetching Ninja's GitHub release asset.
           VCPKG_FORCE_SYSTEM_BINARIES: '1'
         run: |
           New-Item -ItemType Directory -Force C:\vcache | Out-Null

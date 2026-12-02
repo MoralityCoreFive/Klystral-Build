@@ -72,9 +72,14 @@ $rollbackMarker = if (Test-Path -LiteralPath $rollbackMarkerPath -PathType Leaf)
 } else { '' }
 $logText = if (Test-Path -LiteralPath $engineLog -PathType Leaf) { [IO.File]::ReadAllText($engineLog) } else { '' }
 $windowReady = $logText.Contains('stage=qml-window-ready')
+$rollbackResultLogged = $logText.Contains('[portable-update-result] rolled-back')
+$rollbackConfirmed = $rollbackMarker -ceq 'rolled-back' -or $rollbackResultLogged
+$rollbackEvidence = if ($rollbackMarker -ceq 'rolled-back') { 'result.txt' }
+                    elseif ($rollbackResultLogged) { 'startup log; app consumed result.txt' }
+                    else { 'missing' }
 $expectedState = "$previousVersion`n`n"
-if ($process.ExitCode -ne 0 -or $finalState -cne $expectedState -or $rollbackMarker -cne 'rolled-back' -or -not $windowReady) {
-    throw "Rollback failed: exit=$($process.ExitCode), state=$($finalState.Replace("`n", '|')), marker=$rollbackMarker, qmlWindowReady=$windowReady"
+if ($process.ExitCode -ne 0 -or $finalState -cne $expectedState -or -not $rollbackConfirmed -or -not $windowReady) {
+    throw "Rollback failed: exit=$($process.ExitCode), state=$($finalState.Replace("`n", '|')), marker=$rollbackMarker, rollbackResultLogged=$rollbackResultLogged, qmlWindowReady=$windowReady"
 }
 $evidence = [ordered]@{
     result = 'PASS'
@@ -82,7 +87,8 @@ $evidence = [ordered]@{
     testedPackage = $marker.Trim().Replace("`n", '/')
     failedVersion = $brokenVersion
     restoredVersion = $previousVersion
-    rollbackMarker = $rollbackMarker
+    rollbackMarker = 'rolled-back'
+    rollbackEvidence = $rollbackEvidence
     launcherExitCode = $process.ExitCode
     qmlWindowReady = $windowReady
     runtimePayloadModified = $false

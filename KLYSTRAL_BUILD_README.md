@@ -5,7 +5,7 @@ This is the first automated path to a **separate Klystral Windows application**.
 ## Build it without Visual Studio on your PC
 
 1. The public build repository is `MoralityCoreFive/Klystral-Build`. The `.github/workflows/klystral-windows-build.yml` file drives the Windows build.
-2. Open **Actions → Klystral Windows build → Run workflow**. Leave `release_version` blank for the generic 0.3.0 baseline. For a QA build, set a version such as `1.0.0` and keep `release_channel` set to `candidate`. The reserved `qa-candidate-1.0.0` branch is an alternate trigger for the versioned QA candidate; it always keeps the update feed disabled.
+2. Open **Actions → Klystral Windows build → Run workflow**. Leave `release_version` blank for the generic 0.3.0 baseline. Set `release_version` to `1.0.0` and `release_channel` to `stable` for the NVIDIA stable package. Use `candidate` to build NVIDIA and AMD QA packages; AMD stays candidate-only until physical AMD playback validation is available.
 3. Candidate builds produce NVIDIA and AMD standalone packages, a corresponding-source archive, checksums, an SPDX SBOM and an explicit license-audit report. Release archives and SBOMs receive GitHub artifact attestations. A stable update release additionally prepares signed update packages; a maintainer signs the update index with the local offline private key. The private key must never be uploaded to GitHub.
 4. Install `Klystral-<version>-Windows-Standalone-NVIDIA.zip` for an NVIDIA system, or the AMD package for an AMD system. Extract the full ZIP to a normal local folder and launch **Klystral.exe**. Do not run it from inside the ZIP, a cloud-placeholder folder, or a network share.
 5. Keep the corresponding-source ZIP and `SHA256SUMS.txt` with the build. The source archive is included for GPL corresponding-source obligations; the checksum file verifies the downloaded packages.
@@ -13,7 +13,7 @@ This is the first automated path to a **separate Klystral Windows application**.
 
 To verify a downloaded portable ZIP on Windows, run `python .\scripts\verify_klystral_package.py --zip <path-to-zip>` and `python .\scripts\verify_klystral_sbom.py --zip <path-to-zip>` from the build-kit folder. The package check validates the versioned NVIDIA/AMD/GENERIC layout, native x64 PE executables, QML modules, DXIL shaders, safe ZIP paths, updater trust metadata, and exclusion of proprietary runtime payloads. An explicitly incomplete license audit is reported as `REVIEW`; it is not treated as a passing license review.
 
-The workflow also builds the generic baseline when build-kit files are pushed to `main` or `master`. A push to `qa-candidate-1.0.0` produces only the versioned 1.0.0 QA candidate and cannot publish signed update packages. Signed update packages are enabled only for a stable workflow dispatch after the release gates pass. The 0.3.0 baseline has no update key; install the first signed 0.3.1 standalone package manually. Later signed stable releases can be installed from **Settings → About → Check for updates**.
+The workflow also builds the generic baseline when build-kit files are pushed to `main` or `master`. A push to `qa-candidate-1.0.0` produces only the versioned 1.0.0 QA candidate. Stable 1.0.0 builds the NVIDIA package; the AMD package remains candidate-only. Stable update archives require the maintainer's offline signing step before they can be published. The 0.3.0 baseline has no update key; install the first signed 0.3.1 standalone package manually. Later signed stable releases can be installed from **Settings → About → Check for updates**.
 
 ### Quality and hardware setup
 
@@ -23,7 +23,7 @@ If the active preview's conservative GPU-memory estimate exceeds current adapter
 
 Settings → Performance also provides an optional per-effect VRAM ceiling (Auto, 256, 512, 1024 or 2048 MiB). It checks each preview stage's conservative texture and SDK estimate before graph allocation, including enhancement prewarm. An over-cap stage is disabled through the same visible recovery flow; Auto uses adapter-budget admission. This is an estimate, so verify unusually large workloads on the target GPU.
 
-The 1.0.0 `candidate` channel is for QA and is built with update checks disabled. `stable` 1.0.0 is blocked until the complete license audit and physical-device regression matrix are attached. See [KLYSTRAL_1.0_STATUS.md](KLYSTRAL_1.0_STATUS.md) for current evidence and open acceptance items.
+The 1.0.0 `candidate` channel is for QA and is built with update checks disabled. The stable 1.0.0 scope is NVIDIA x64; AMD packages are published as QA candidates until physical AMD validation is available. See [KLYSTRAL_1.0_STATUS.md](KLYSTRAL_1.0_STATUS.md) for current evidence and open acceptance items.
 
 ## Signed update channel
 

@@ -28,16 +28,16 @@ CATALOG_TRANSLATIONS = [
         "ru": "Проверяются локальные файлы и требования к оборудованию; совместимость проверяется при включении эффекта.",
     },
     {
-        "zh": "DLSS Frame Generation 还需要 runtime_local/config/ngx-local.json。",
-        "src": "qml/SettingsPage.qml", "zh-TW": "DLSS 畫格生成還需要 runtime_local/config/ngx-local.json。",
-        "en": "DLSS Frame Generation also requires runtime_local/config/ngx-local.json.",
-        "ja": "DLSS フレーム生成には runtime_local/config/ngx-local.json も必要です。",
-        "ko": "DLSS 프레임 생성에는 runtime_local/config/ngx-local.json도 필요합니다.",
-        "es": "DLSS Frame Generation también requiere runtime_local/config/ngx-local.json.",
-        "fr": "DLSS Frame Generation nécessite également runtime_local/config/ngx-local.json.",
-        "de": "DLSS Frame Generation benötigt außerdem runtime_local/config/ngx-local.json.",
-        "pt-BR": "DLSS Frame Generation também precisa de runtime_local/config/ngx-local.json.",
-        "ru": "Для DLSS Frame Generation также нужен runtime_local/config/ngx-local.json.",
+        "zh": "DLSS 超分辨率和帧生成都需要 runtime_local/config/ngx-local.json。",
+        "src": "qml/SettingsPage.qml", "zh-TW": "DLSS 超解析與畫格生成都需要 runtime_local/config/ngx-local.json。",
+        "en": "DLSS Super Resolution and Frame Generation both require runtime_local/config/ngx-local.json.",
+        "ja": "DLSS Super Resolution と Frame Generation の両方に runtime_local/config/ngx-local.json が必要です。",
+        "ko": "DLSS Super Resolution과 Frame Generation 모두 runtime_local/config/ngx-local.json이 필요합니다.",
+        "es": "DLSS Super Resolution y Frame Generation requieren runtime_local/config/ngx-local.json.",
+        "fr": "DLSS Super Resolution et Frame Generation nécessitent toutes deux runtime_local/config/ngx-local.json.",
+        "de": "DLSS Super Resolution und Frame Generation benötigen beide runtime_local/config/ngx-local.json.",
+        "pt-BR": "DLSS Super Resolution e Frame Generation precisam de runtime_local/config/ngx-local.json.",
+        "ru": "Для DLSS Super Resolution и Frame Generation требуется runtime_local/config/ngx-local.json.",
     },
     {
         "zh": "缺少 DLSS 帧生成运行组件：runtime_local/nvidia/nvngx_dlssg.dll",
@@ -126,6 +126,66 @@ CATALOG_TRANSLATIONS = [
         "fr": "Le presse-papiers est indisponible", "de": "Die Zwischenablage ist nicht verfügbar",
         "pt-BR": "A área de transferência está indisponível", "ru": "Буфер обмена недоступен",
     },
+    {
+        "zh": "DLSS 运行组件下载", "src": "qml/SettingsPage.qml", "zh-TW": "DLSS 執行元件下載",
+        "en": "DLSS runtime downloads", "ja": "DLSS ランタイムのダウンロード", "ko": "DLSS 런타임 다운로드",
+        "es": "Descargas de runtimes DLSS", "fr": "Téléchargements des runtimes DLSS", "de": "DLSS-Laufzeitdownloads",
+        "pt-BR": "Downloads de runtimes DLSS", "ru": "Загрузки среды выполнения DLSS",
+    },
+    {
+        "zh": "打开 TechPowerUp 下载页，下载并解压 ZIP，将指定 DLL 放入 runtime_local/nvidia，然后点击上方刷新。Klystral 不会打包这些文件。",
+        "src": "qml/SettingsPage.qml", "zh-TW": "開啟 TechPowerUp 下載頁面，下載並解壓 ZIP，將指定 DLL 放入 runtime_local/nvidia，然後點選上方重新整理。Klystral 不會封裝這些檔案。",
+        "en": "Open the TechPowerUp page, download and extract the ZIP, place the named DLL in runtime_local/nvidia, then select Refresh above. Klystral does not bundle these files.",
+        "ja": "TechPowerUp のページを開き、ZIP をダウンロードして展開し、指定の DLL を runtime_local/nvidia に配置してから上の Refresh を選択してください。Klystral はこれらのファイルを同梱しません。",
+        "ko": "TechPowerUp 페이지를 열어 ZIP을 다운로드하고 압축을 푼 뒤 지정된 DLL을 runtime_local/nvidia에 넣고 위의 Refresh를 선택하세요. Klystral은 이 파일을 포함하지 않습니다.",
+        "es": "Abre la página de TechPowerUp, descarga y extrae el ZIP, coloca la DLL indicada en runtime_local/nvidia y pulsa Refresh arriba. Klystral no incluye estos archivos.",
+        "fr": "Ouvrez la page TechPowerUp, téléchargez et extrayez le ZIP, placez la DLL indiquée dans runtime_local/nvidia, puis sélectionnez Refresh ci-dessus. Klystral ne fournit pas ces fichiers.",
+        "de": "Öffne die TechPowerUp-Seite, lade die ZIP-Datei herunter, entpacke sie, lege die angegebene DLL in runtime_local/nvidia und wähle oben Refresh. Klystral bündelt diese Dateien nicht.",
+        "pt-BR": "Abra a página da TechPowerUp, baixe e extraia o ZIP, coloque a DLL indicada em runtime_local/nvidia e selecione Refresh acima. O Klystral não inclui esses arquivos.",
+        "ru": "Откройте страницу TechPowerUp, скачайте и распакуйте ZIP, поместите указанную DLL в runtime_local/nvidia и нажмите Refresh выше. Klystral не включает эти файлы.",
+    },
+    {
+        "zh": "前往 TechPowerUp 下载", "src": "qml/SettingsPage.qml", "zh-TW": "前往 TechPowerUp 下載",
+        "en": "TechPowerUp download", "ja": "TechPowerUp のダウンロード", "ko": "TechPowerUp 다운로드",
+        "es": "Descarga de TechPowerUp", "fr": "Téléchargement TechPowerUp", "de": "TechPowerUp-Download",
+        "pt-BR": "Download da TechPowerUp", "ru": "Загрузка с TechPowerUp",
+    },
+    {
+        "zh": "NVIDIA 许可与条款", "src": "qml/SettingsPage.qml", "zh-TW": "NVIDIA 授權與條款",
+        "en": "NVIDIA license and terms", "ja": "NVIDIA のライセンスと規約", "ko": "NVIDIA 라이선스 및 약관",
+        "es": "Licencia y términos de NVIDIA", "fr": "Licence et conditions NVIDIA", "de": "NVIDIA-Lizenz und Bedingungen",
+        "pt-BR": "Licença e termos da NVIDIA", "ru": "Лицензия и условия NVIDIA",
+    },
+    {
+        "zh": "分享运行组件前，请先查看适用于该文件的 NVIDIA 条款。",
+        "src": "qml/SettingsPage.qml", "zh-TW": "分享執行元件前，請先檢視適用於該檔案的 NVIDIA 條款。",
+        "en": "Review the NVIDIA terms that apply to the exact runtime before sharing it.",
+        "ja": "ランタイムを共有する前に、そのファイルに適用される NVIDIA の規約を確認してください。",
+        "ko": "런타임을 공유하기 전에 해당 파일에 적용되는 NVIDIA 약관을 확인하세요.",
+        "es": "Revisa los términos de NVIDIA aplicables a ese runtime antes de compartirlo.",
+        "fr": "Consultez les conditions NVIDIA applicables au runtime concerné avant de le partager.",
+        "de": "Prüfe vor dem Teilen die für die konkrete Laufzeit geltenden NVIDIA-Bedingungen.",
+        "pt-BR": "Confira os termos da NVIDIA aplicáveis ao runtime específico antes de compartilhá-lo.",
+        "ru": "Перед распространением проверьте условия NVIDIA, применимые к конкретной среде выполнения.",
+    },
+    {
+        "zh": "打开 NVIDIA 许可", "src": "qml/SettingsPage.qml", "zh-TW": "開啟 NVIDIA 授權",
+        "en": "Open NVIDIA license", "ja": "NVIDIA ライセンスを開く", "ko": "NVIDIA 라이선스 열기",
+        "es": "Abrir licencia de NVIDIA", "fr": "Ouvrir la licence NVIDIA", "de": "NVIDIA-Lizenz öffnen",
+        "pt-BR": "Abrir licença da NVIDIA", "ru": "Открыть лицензию NVIDIA",
+    },
+    {
+        "zh": "光线重建不是 Klystral 的视频效果；它需要游戏渲染输入。",
+        "src": "qml/SettingsPage.qml", "zh-TW": "光線重建不是 Klystral 的影片效果；它需要遊戲算繪輸入。",
+        "en": "Ray Reconstruction is not a Klystral video effect; it needs game-render inputs.",
+        "ja": "Ray Reconstruction は Klystral の映像エフェクトではなく、ゲームのレンダリング入力が必要です。",
+        "ko": "Ray Reconstruction은 Klystral 비디오 효과가 아니며 게임 렌더링 입력이 필요합니다.",
+        "es": "Ray Reconstruction no es un efecto de vídeo de Klystral; necesita datos de renderizado del juego.",
+        "fr": "Ray Reconstruction n’est pas un effet vidéo de Klystral ; il nécessite les entrées de rendu du jeu.",
+        "de": "Ray Reconstruction ist kein Klystral-Videoeffekt und benötigt Renderdaten aus dem Spiel.",
+        "pt-BR": "Ray Reconstruction não é um efeito de vídeo do Klystral; requer dados de renderização do jogo.",
+        "ru": "Ray Reconstruction не является видеоэффектом Klystral; ему нужны входные данные рендеринга игры.",
+    },
 ]
 
 HARDWARE_HELPER = '''bool ngxLocalIdentityAvailable(const std::filesystem::path& runtime) {
@@ -203,7 +263,7 @@ UI_INSERT = '''                    VGroup {
                         }
                         VRow {
                             label: "runtime_local/nvidia"
-                            hint: qsTr("DLSS Frame Generation 还需要 runtime_local/config/ngx-local.json。")
+                            hint: qsTr("DLSS 超分辨率和帧生成都需要 runtime_local/config/ngx-local.json。")
                             Row {
                                 spacing: 6
                                 VButton { text: qsTr("刷新"); onClicked: veyra.refreshEffectCapabilities() }
@@ -242,6 +302,49 @@ UI_INSERT = '''                    VGroup {
                         }
                     }
                     VGroup {
+                        VH2 { text: qsTr("DLSS 运行组件下载") }
+                        Text {
+                            Layout.fillWidth: true
+                            text: qsTr("打开 TechPowerUp 下载页，下载并解压 ZIP，将指定 DLL 放入 runtime_local/nvidia，然后点击上方刷新。Klystral 不会打包这些文件。")
+                            color: Theme.t2
+                            font.family: Theme.fontUi
+                            font.pixelSize: Theme.fsBody
+                            wrapMode: Text.WordWrap
+                        }
+                        VRow {
+                            label: "DLSS Super Resolution"
+                            hint: "nvngx_dlss.dll → runtime_local/nvidia"
+                            VButton {
+                                text: qsTr("前往 TechPowerUp 下载")
+                                onClicked: Qt.openUrlExternally("https://www.techpowerup.com/download/nvidia-dlss-dll/")
+                            }
+                        }
+                        VRow {
+                            label: "DLSS Frame Generation"
+                            hint: "nvngx_dlssg.dll → runtime_local/nvidia"
+                            VButton {
+                                text: qsTr("前往 TechPowerUp 下载")
+                                onClicked: Qt.openUrlExternally("https://www.techpowerup.com/download/nvidia-dlss-3-frame-generation-dll/")
+                            }
+                        }
+                        VRow {
+                            label: qsTr("NVIDIA 许可与条款")
+                            hint: qsTr("分享运行组件前，请先查看适用于该文件的 NVIDIA 条款。")
+                            VButton {
+                                text: qsTr("打开 NVIDIA 许可")
+                                onClicked: Qt.openUrlExternally("https://github.com/NVIDIA/DLSS/blob/main/LICENSE.txt")
+                            }
+                        }
+                        Text {
+                            Layout.fillWidth: true
+                            text: qsTr("光线重建不是 Klystral 的视频效果；它需要游戏渲染输入。")
+                            color: Theme.t2
+                            font.family: Theme.fontUi
+                            font.pixelSize: Theme.fsSmall
+                            wrapMode: Text.WordWrap
+                        }
+                    }
+                    VGroup {
                         // Reported by the engine's component state rather than a
                         // hand-written list that could drift from the package.
                         Repeater {'''
@@ -271,7 +374,7 @@ void QmlPlayerBridge::copyRuntimeReadinessReport() {
     QStringList lines={QStringLiteral("Klystral NVIDIA runtime readiness report"),
         QStringLiteral("Generated: ")+QDateTime::currentDateTime().toString(Qt::ISODate),
         QStringLiteral("Runtime folder: runtime_local/nvidia"),
-        QStringLiteral("DLSS Frame Generation also requires runtime_local/config/ngx-local.json."),
+        QStringLiteral("DLSS Super Resolution and Frame Generation both require runtime_local/config/ngx-local.json."),
         QStringLiteral("Availability checks detect the adapter and local files; actual runtime initialization is verified when an effect starts."),
         QString{}};
     for(const auto& [id,label]:checks){
@@ -364,11 +467,16 @@ def verify(root: Path) -> bool:
             "QmlPlayerBridge::openNvidiaRuntimeGuide()" in hardware and
             "QmlPlayerBridge::copyRuntimeReadinessReport()" in hardware and
             "copyRuntimeReadinessReport" in qml and "openNvidiaRuntimeGuide" in qml,
-        "settings show NVIDIA runtime readiness": "runtimeReadinessRow" in qml and all(f'id: "{key}"' in qml for key in ("nr2", "nr3", "sr0", "dlss", "hdr", "vfg")),
+        "settings show NVIDIA runtime readiness and DLSS source/licensing links": "runtimeReadinessRow" in qml and all(f'id: "{key}"' in qml for key in ("nr2", "nr3", "sr0", "dlss", "hdr", "vfg")) and all(url in qml for url in ("techpowerup.com/download/nvidia-dlss-dll/", "techpowerup.com/download/nvidia-dlss-3-frame-generation-dll/", "github.com/NVIDIA/DLSS/blob/main/LICENSE.txt")),
         "all new user-facing strings have full translations": all(
             zh in entries and all(entries[zh].get(lang) for lang in ("zh-TW", "en", "ja", "ko", "es", "fr", "de", "pt-BR", "ru"))
             for zh in ("运行组件状态", "检查本地运行组件文件和硬件要求；实际兼容性会在启用效果时验证。",
-                       "DLSS Frame Generation 还需要 runtime_local/config/ngx-local.json。",
+                       "DLSS 超分辨率和帧生成都需要 runtime_local/config/ngx-local.json。",
+                       "DLSS 运行组件下载",
+                       "打开 TechPowerUp 下载页，下载并解压 ZIP，将指定 DLL 放入 runtime_local/nvidia，然后点击上方刷新。Klystral 不会打包这些文件。",
+                       "前往 TechPowerUp 下载", "NVIDIA 许可与条款",
+                       "分享运行组件前，请先查看适用于该文件的 NVIDIA 条款。", "打开 NVIDIA 许可",
+                       "光线重建不是 Klystral 的视频效果；它需要游戏渲染输入。",
                        "缺少 DLSS 帧生成运行组件：runtime_local/nvidia/nvngx_dlssg.dll",
                        "缺少 DLSS 超分运行组件：runtime_local/nvidia/nvngx_dlss.dll",
                        "缺少有效的 NGX 身份文件：runtime_local/config/ngx-local.json",

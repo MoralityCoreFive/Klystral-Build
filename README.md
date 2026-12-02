@@ -3,9 +3,9 @@
   <h1>Klystral</h1>
   <p><strong>Live video enhancement and capture tools for Windows.</strong></p>
   <p>
-    <a href="https://github.com/MoralityCoreFive/Klystral-Build/releases/tag/v1.0.0-qa.58">Get the 1.0.0 QA candidate</a>
+    <a href="https://github.com/MoralityCoreFive/Klystral-Build/releases/latest">Get Klystral 1.0.0 Stable (NVIDIA)</a>
     · <a href="KLYSTRAL_BUILD_README.md">Build from source</a>
-    · <a href="KLYSTRAL_1.0_STATUS.md">See QA status</a>
+    · <a href="KLYSTRAL_1.0_STATUS.md">See release scope</a>
   </p>
 </div>
 
@@ -30,13 +30,13 @@ The player workspace keeps the preview, processing controls and signal/performan
 
 ### Runtime and QA notes
 
-The linked **1.0.0 build is a QA candidate**, not a stable release. NVIDIA and AMD standalone packages are available, but proprietary NVIDIA/AMD runtime DLLs and model weights are not bundled. Install only runtime files you are authorized to use; a detected DLL does not guarantee that the effect will initialize on every driver/GPU combination. Stable 1.0.0 still requires completion of the per-file license audit and physical-device regression evidence. Candidate update checks are disabled.
+The **1.0.0 stable package targets NVIDIA Windows x64**. The AMD package remains in the candidate channel because no physical AMD playback test was available for this release. Proprietary NVIDIA/AMD runtime DLLs and model weights are not bundled; install only vendor runtime files you are authorized to use. A detected DLL does not guarantee that the effect will initialize on every driver/GPU combination.
 
 ## Windows build kit
 
 This public repository contains the reproducible build kit for an independent GPL-3.0 fork of `Likely7/Veyra-NRVideo` at `v2.2.2` (`52481824847b6ad20c9872af1fa3575ff8b74141`).
 
-**Build from source:** read [`KLYSTRAL_BUILD_README.md`](KLYSTRAL_BUILD_README.md), then run the `Klystral Windows build` workflow in Actions. Set `release_version: 1.0.0` with `release_channel: candidate` for a QA build. The workflow produces standalone NVIDIA/AMD portable packages, corresponding source, checksums, SPDX inventories and GitHub artifact attestations. Stable 1.0.0 is gated on the license audit and physical-device evidence in [`KLYSTRAL_1.0_STATUS.md`](KLYSTRAL_1.0_STATUS.md).
+**Build from source:** read [`KLYSTRAL_BUILD_README.md`](KLYSTRAL_BUILD_README.md), then run the `Klystral Windows build` workflow in Actions. Use `release_version: 1.0.0` and `release_channel: stable` for the NVIDIA stable package, or `candidate` for NVIDIA and AMD QA packages. The workflow produces corresponding source, checksums and GitHub artifact attestations. See [`KLYSTRAL_1.0_STATUS.md`](KLYSTRAL_1.0_STATUS.md) for tested scope and remaining limits.
 
 The 0.3.0 baseline uses a generic portable marker. NVIDIA RTX GPUs are supported by the Direct3D 12 playback path and preferred in high-performance adapter selection. Stable signed release builds include the public repository and Ed25519 verification key; the private signing key stays offline under the maintainer's Windows account. The update channel is active only in stable signed packages from 0.3.1 onward. Proprietary runtimes are installed locally and are not part of public releases. The roadmap implementation and remaining acceptance evidence are tracked in [`KLYSTRAL_1.0_STATUS.md`](KLYSTRAL_1.0_STATUS.md).
 

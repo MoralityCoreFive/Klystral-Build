@@ -2,6 +2,8 @@
 
 This is the first automated path to a **separate Klystral Windows application**. It does not install Veyra, use a Veyra install, or rename a Veyra release binary. The workflow fetches the open-source upstream source at a pinned commit, applies the Klystral patches, compiles the program on a Windows 2022 runner, and assembles a portable folder with its own `Klystral.exe` launcher and user-data identity.
 
+Klystral is distributed as portable Windows ZIPs only. Extract the package and run `Klystral.exe`; the workflow rejects Klystral MSI/MSIX/app installer packages and uploads only named portable app ZIPs, portable update ZIPs, the corresponding-source ZIP and build records. Optional device components may include their own setup utility, but there is no Klystral application installer.
+
 ## Build it without Visual Studio on your PC
 
 1. The public build repository is `MoralityCoreFive/Klystral-Build`. The `.github/workflows/klystral-windows-build.yml` file drives the Windows build.

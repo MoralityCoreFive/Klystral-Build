@@ -38,6 +38,8 @@ This public repository contains the reproducible build kit for an independent GP
 
 **Build from source:** read [`KLYSTRAL_BUILD_README.md`](KLYSTRAL_BUILD_README.md), then run the `Klystral Windows build` workflow in Actions. Use `release_version: 1.0.0` and `release_channel: stable` for the NVIDIA stable package, or `candidate` for NVIDIA and AMD QA packages. The workflow produces corresponding source, checksums and GitHub artifact attestations. See [`KLYSTRAL_1.0_STATUS.md`](KLYSTRAL_1.0_STATUS.md) for tested scope and remaining limits.
 
+**Portable-only distribution:** Klystral is delivered as extract-and-run Windows ZIP packages. The build workflow rejects Klystral MSI/MSIX/app installer outputs and only uploads the named portable packages, signed portable update ZIPs, source archive and build records.
+
 The 0.3.0 baseline uses a generic portable marker. NVIDIA RTX GPUs are supported by the Direct3D 12 playback path and preferred in high-performance adapter selection. Stable signed release builds include the public repository and Ed25519 verification key; the private signing key stays offline under the maintainer's Windows account. The update channel is active only in stable signed packages from 0.3.1 onward. Proprietary runtimes are installed locally and are not part of public releases. The roadmap implementation and remaining acceptance evidence are tracked in [`KLYSTRAL_1.0_STATUS.md`](KLYSTRAL_1.0_STATUS.md).
 
 The kit contains source patchers, a runtime importer, brand assets, a package verifier, a local diagnostics script and a Windows build workflow. See [`KLYSTRAL_BUILD_STATUS.md`](KLYSTRAL_BUILD_STATUS.md) for build history and [`KLYSTRAL_ROADMAP.md`](KLYSTRAL_ROADMAP.md) for product criteria.

@@ -4,12 +4,12 @@ on:
   workflow_dispatch:
     inputs:
       release_version:
-        description: 'Optional signed release version, for example 1.0.0. Leave blank for the generic build.'
+        description: 'Optional version for portable ZIP packages, for example 1.0.0. Leave blank for the generic build.'
         required: false
         default: ''
         type: string
       release_channel:
-        description: 'Candidate builds include NVIDIA and AMD packages. Stable 1.0+ publishes the NVIDIA package; AMD remains outside the validated stable scope.'
+        description: 'Candidate builds include NVIDIA and AMD portable ZIPs. Stable 1.0+ publishes the NVIDIA portable ZIP; AMD remains outside the validated stable scope.'
         required: true
         default: candidate
         type: choice
@@ -575,11 +575,51 @@ jobs:
           & $mp -Scan -ScanType 3 -File C:\out -DisableRemediation | Out-Host
           if ($LASTEXITCODE -ne 0) { throw "Defender exit code $LASTEXITCODE" }
 
+      - name: Enforce portable-only delivery
+        shell: pwsh
+        run: |
+          $outRoot = 'C:\out'
+          $forbiddenInstallerExtensions = @('.msi', '.msix', '.appx', '.appxbundle', '.msixbundle')
+          $installerPackages = @(Get-ChildItem -LiteralPath $outRoot -Recurse -File | Where-Object {
+            $forbiddenInstallerExtensions -contains $_.Extension.ToLowerInvariant()
+          })
+          if ($installerPackages.Count -gt 0) {
+            throw "Portable-only build contains installer package(s): $($installerPackages.FullName -join ', ')"
+          }
+          $installerExecutables = @(Get-ChildItem -LiteralPath $outRoot -Recurse -File | Where-Object {
+            $_.Name -match '(?i)^Klystral.*(?:setup|installer).*\.exe$'
+          })
+          if ($installerExecutables.Count -gt 0) {
+            throw "Portable-only build contains a Klystral app installer executable: $($installerExecutables.FullName -join ', ')"
+          }
+          $rootExecutables = @(Get-ChildItem -LiteralPath $outRoot -File -Filter '*.exe')
+          if ($rootExecutables.Count -gt 0) {
+            throw "Executable(s) must be delivered inside a verified portable ZIP, not as standalone downloads: $($rootExecutables.Name -join ', ')"
+          }
+          $productArchives = @()
+          foreach ($archive in Get-ChildItem -LiteralPath $outRoot -File -Filter '*.zip') {
+            if ($archive.Name -match '^Klystral-\d+\.\d+\.\d+-win64-portable\.zip$' -or
+                $archive.Name -match '^Klystral-\d+\.\d+\.\d+-Windows-Standalone-(NVIDIA|AMD)\.zip$') {
+              $productArchives += $archive
+            } elseif ($archive.Name -notmatch '^Klystral-\d+\.\d+\.\d+-corresponding-source\.zip$') {
+              throw "Unexpected root ZIP in portable-only build output: $($archive.Name)"
+            }
+          }
+          if ($productArchives.Count -eq 0) { throw 'No portable application ZIP was produced' }
+          foreach ($archive in $productArchives) {
+            python "$env:GITHUB_WORKSPACE\scripts\verify_klystral_package.py" --zip $archive.FullName
+            if ($LASTEXITCODE -ne 0) { throw "Portable ZIP verification failed: $($archive.Name)" }
+          }
+          Write-Host "Portable-only delivery verified: $($productArchives.Count) app ZIP(s), no Klystral installer packages."
+
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: klystral-${{ inputs.release_version || (github.ref == 'refs/heads/qa-candidate-1.0.0' && '1.0.0') || '0.3.0' }}-windows-x64
           path: |
-            C:\out\*.zip
+            C:\out\Klystral-*-win64-portable.zip
+            C:\out\Klystral-*-Windows-Standalone-NVIDIA.zip
+            C:\out\Klystral-*-Windows-Standalone-AMD.zip
+            C:\out\Klystral-*-corresponding-source.zip
             C:\out\update-candidates\*.zip
             C:\out\*SBOM.spdx.json
             C:\out\*LICENSE-AUDIT.txt

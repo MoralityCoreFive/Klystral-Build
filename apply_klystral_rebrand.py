@@ -300,6 +300,12 @@ def main() -> int:
                 "MoralityCoreFive/Klystral-Build" in read(ROOT_TREE / "scripts/acceptance/smoke-portable-update.py")
                 and "Likely7/Veyra-NRVideo" not in read(ROOT_TREE / "scripts/acceptance/smoke-portable-update.py")
             ),
+            "Klystral update packager normalizes executable paths": (
+                'PLAYER = "Klystral.Player.exe"' in read(ROOT_TREE / "scripts/package-portable-update.py")
+                and 'WORKER = "Klystral.UpdateWorker.exe"' in read(ROOT_TREE / "scripts/package-portable-update.py")
+                and 'needed = {PLAYER.casefold(), "qt6core.dll", "platforms/qwindows.dll", "qml/veyra/main.qml"}'
+                in read(ROOT_TREE / "scripts/package-portable-update.py")
+            ),
             "Klystral icon present": (ROOT_TREE / "assets/veyra.ico").is_file(),
             "Internal QML import directory remains Veyra": 'QStringLiteral("/qml/Veyra")' in read(ROOT_TREE / "apps/veyra-qml/main.cpp"),
             "Internal QML module entry point remains Veyra": 'engine.loadFromModule("Veyra", "Main");' in read(ROOT_TREE / "apps/veyra-qml/main.cpp"),
@@ -642,6 +648,8 @@ QObject* QmlPlayerBridge::updates() const'''
     replace_text(portable_script, [
         ('PLAYER = "veyra_qml_ui.exe"', 'PLAYER = "Klystral.Player.exe"'),
         ('WORKER = "veyra_update_worker.exe"', 'WORKER = "Klystral.UpdateWorker.exe"'),
+        ('needed = {PLAYER, "qt6core.dll", "platforms/qwindows.dll", "qml/veyra/main.qml"}',
+         'needed = {PLAYER.casefold(), "qt6core.dll", "platforms/qwindows.dll", "qml/veyra/main.qml"}'),
         ("Veyra-portable-update-v1.json", "Klystral-portable-update-v1.json"),
         ("Veyra-", "Klystral-"), ("Veyra.exe", "Klystral.exe"),
         ("VEYRA_PORTABLE_V1", "KLYSTRAL_PORTABLE_V1"),

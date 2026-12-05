@@ -704,15 +704,17 @@ jobs:
           gh release edit "$release_tag" --repo "$RELEASE_REPO" --title "$release_name" \
             --notes-file KLYSTRAL_1.0.0_STABLE_RELEASE.md --draft=false --prerelease=false --latest
           release=$(gh release view "$release_tag" --repo "$RELEASE_REPO" \
-            --json isDraft,isPrerelease,isLatest,assets)
+            --json isDraft,isPrerelease,assets)
+          latest_tag=$(gh api "repos/$RELEASE_REPO/releases/latest" --jq '.tag_name')
           jq -e --arg package "$(basename "$package")" \
             --arg source "$(basename "$source")" \
             --arg checksums "$(basename "$checksums")" \
             --arg rollback "$(basename "$rollback")" \
-            '(.isDraft == false) and (.isPrerelease == false) and (.isLatest == true) and
+            '(.isDraft == false) and (.isPrerelease == false) and
              ([.assets[].name] | index($package) != null) and
              ([.assets[].name] | index($source) != null) and
              ([.assets[].name] | index($checksums) != null) and
              ([.assets[].name] | index($rollback) != null)' <<< "$release" >/dev/null
+          test "$latest_tag" = "$release_tag"
 
 

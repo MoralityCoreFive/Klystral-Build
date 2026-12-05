@@ -1,7 +1,9 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [string]$PackageRoot = $PSScriptRoot,
-    [string]$OutputPath = ''
+    [string]$OutputPath = '',
+    [switch]$Overview,
+    [switch]$NoOpen
 )
 
 $ErrorActionPreference = 'Stop'
@@ -39,7 +41,7 @@ foreach ($manifestPath in Get-ChildItem -LiteralPath $root -Filter 'RIFE-RUNTIME
         })
         foreach ($item in @($manifest.files)) {
             $full = Join-Path $manifestPath.DirectoryName ([string]$item.name)
-            if (-not (Test-Path -LiteralPath $full -PathType Leaf)) { continue }
+
             $relative = $full.Substring($root.Length).TrimStart('\').Replace('\', '/')
             $provenance[$relative] = [ordered]@{
                 source = [string]$manifest.runtime
@@ -101,7 +103,9 @@ $files = @(
                     $sourceUrl = [string]$record.sourceUrl
                     if ($record.version) { $version = [string]$record.version }
                     if ($record.license) { $license = [string]$record.license }
-                    $status = if ($record.sha256 -and $hash -eq ([string]$record.sha256).ToLowerInvariant()) { 'Hash matches local sidecar' } else { 'Self-reported; source hash not verified' }
+                    $status = if (-not $record.sha256) { 'Self-reported; source hash not verified' }
+                              elseif ($hash -eq ([string]$record.sha256).ToLowerInvariant()) { 'Hash matches local sidecar' }
+                              else { 'Hash mismatch with local sidecar' }
                 } catch { $status = 'Invalid provenance sidecar' }
             }
         }
@@ -128,13 +132,14 @@ $packageVersion = ''
 if (Test-Path -LiteralPath $buildInfoPath -PathType Leaf) {
     try { $packageVersion = [string](Get-Content -LiteralPath $buildInfoPath -Raw | ConvertFrom-Json).version } catch { }
 }
-$totalBytes = [long](($files | Measure-Object -Property sizeBytes -Sum).Sum)
+$totalBytes = [long](($files | ForEach-Object { $_.sizeBytes } | Measure-Object -Sum).Sum)
 $report = [ordered]@{
     schema = 'org.klystral.runtime-inventory/1'
     generatedUtc = [DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ')
     packageVersion = $packageVersion
     fileCount = $files.Count
     totalBytes = $totalBytes
+    missingPayloads = @($provenance.Keys | Where-Object { -not $payloads.ContainsKey($_) -and $extensions -contains [IO.Path]::GetExtension($_) } | Sort-Object)
     note = 'Local report with package-relative paths. Nothing is uploaded. Hashes do not establish license or redistribution rights.'
     files = $files
 }
@@ -144,4 +149,27 @@ $json = ConvertTo-Json -InputObject $report -Depth 8
 [IO.File]::WriteAllText($OutputPath, $json + [Environment]::NewLine, [Text.UTF8Encoding]::new($false))
 Write-Host ("Inventoried {0} runtime files ({1:N1} GiB)." -f $files.Count, ($totalBytes / 1GB))
 Write-Host "Local report: $OutputPath"
-Start-Process notepad.exe -ArgumentList @($OutputPath)
+if ($Overview) {
+    function Encode([string]$value) { [Net.WebUtility]::HtmlEncode($value) }
+    $html = [Text.StringBuilder]::new()
+    [void]$html.AppendLine('<!doctype html><html lang="en"><meta charset="utf-8"><title>Klystral runtime inventory</title><style>body{font:16px Segoe UI,sans-serif;margin:2rem;color:#17283a}table{border-collapse:collapse;width:100%}td,th{padding:.5rem;text-align:left;border-bottom:1px solid #ccd5dd;overflow-wrap:anywhere}summary{cursor:pointer}code{font-size:.85em}</style><h1>Runtime inventory</h1>')
+    [void]$html.AppendLine("<p>$($files.Count) files &middot; $totalBytes bytes</p>")
+    if ($report.missingPayloads.Count) {
+        [void]$html.AppendLine('<h2>Missing files listed in import manifests</h2><ul>')
+        foreach ($path in $report.missingPayloads) { [void]$html.AppendLine("<li>$(Encode $path)</li>") }
+        [void]$html.AppendLine('</ul>')
+    }
+    foreach ($vendor in @($files | ForEach-Object { $_.vendor } | Sort-Object -Unique)) {
+        [void]$html.AppendLine("<h2>$(Encode $vendor)</h2><table><tr><th>File and provenance</th><th>Version</th><th>Bytes</th><th>Integrity</th></tr>")
+        foreach ($file in $files | Where-Object { $_.vendor -eq $vendor }) {
+            [void]$html.AppendLine("<tr><td><details><summary>$(Encode $file.path)</summary><p>SHA-256 <code>$(Encode $file.sha256)</code></p><p>$(Encode $file.sourceUrl)</p><p>$(Encode $file.license)</p></details></td><td>$(Encode $file.version)</td><td>$($file.sizeBytes)</td><td>$(Encode $file.provenance)</td></tr>")
+        }
+        [void]$html.AppendLine('</table>')
+    }
+    $overviewPath = $OutputPath + '.html'
+    [IO.File]::WriteAllText($overviewPath, $html.ToString(), [Text.UTF8Encoding]::new($false))
+    Write-Host "Local overview: $overviewPath"
+    if (-not $NoOpen) { Start-Process -FilePath $overviewPath }
+} elseif (-not $NoOpen) {
+    Start-Process notepad.exe -ArgumentList ('"' + $OutputPath + '"')
+}

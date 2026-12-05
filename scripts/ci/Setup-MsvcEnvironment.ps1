@@ -6,15 +6,37 @@ if (-not (Test-Path -LiteralPath $vswhere -PathType Leaf)) {
     throw "Visual Studio locator not found: $vswhere"
 }
 
-$installPath = (& $vswhere -products '*' -latest -prerelease -property installationPath | Select-Object -First 1).Trim()
-if ($LASTEXITCODE -ne 0 -or -not $installPath) {
-    throw 'vswhere could not locate a Visual Studio installation'
+$vcvarsCandidates = @()
+$nativeErrorPreference = $PSNativeCommandUseErrorActionPreference
+$PSNativeCommandUseErrorActionPreference = $false
+try {
+    $installPaths = @(& $vswhere -products '*' -latest -prerelease -property installationPath 2>$null)
+} finally {
+    $PSNativeCommandUseErrorActionPreference = $nativeErrorPreference
+}
+foreach ($line in $installPaths) {
+    $installPath = ([string]$line).Trim()
+    if ($installPath) {
+        $vcvarsCandidates += Join-Path $installPath 'VC\Auxiliary\Build\vcvarsall.bat'
+    }
 }
 
-$vcvarsall = Join-Path $installPath 'VC\Auxiliary\Build\vcvarsall.bat'
-if (-not (Test-Path -LiteralPath $vcvarsall -PathType Leaf)) {
-    throw "Visual Studio C++ environment script not found: $vcvarsall"
+$programFiles = [Environment]::GetFolderPath('ProgramFiles')
+$vcInstallRoots = @(
+    (Join-Path $programFiles 'Microsoft Visual Studio\2022\Enterprise'),
+    (Join-Path $programFiles 'Microsoft Visual Studio\2022\Professional'),
+    (Join-Path $programFiles 'Microsoft Visual Studio\2022\Community'),
+    (Join-Path $programFiles 'Microsoft Visual Studio\2022\BuildTools'),
+    (Join-Path $programFilesX86 'Microsoft Visual Studio\2022\Enterprise'),
+    (Join-Path $programFilesX86 'Microsoft Visual Studio\2022\Professional'),
+    (Join-Path $programFilesX86 'Microsoft Visual Studio\2022\Community'),
+    (Join-Path $programFilesX86 'Microsoft Visual Studio\2022\BuildTools')
+)
+foreach ($installRoot in $vcInstallRoots) {
+    $vcvarsCandidates += Join-Path $installRoot 'VC\Auxiliary\Build\vcvarsall.bat'
 }
+$vcvarsall = $vcvarsCandidates | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
+if (-not $vcvarsall) { throw 'Visual Studio C++ environment script was not found by vswhere or the standard VS 2022 paths' }
 
 $tempRoot = if ($env:RUNNER_TEMP) { $env:RUNNER_TEMP } else { [IO.Path]::GetTempPath() }
 $cmdPath = Join-Path $tempRoot 'klystral-msvc-environment.cmd'

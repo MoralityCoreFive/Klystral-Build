@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       release_version:
-        description: 'Optional version for portable ZIP packages, for example 1.0.0. Leave blank for the generic build.'
+        description: 'Optional version for portable ZIP packages, for example 1.0.1. Leave blank for the generic build.'
         required: false
         default: ''
         type: string
@@ -105,6 +105,8 @@ jobs:
           python "$env:GITHUB_WORKSPACE\apply_klystral_audio_quality.py" --root $source --check
           python "$env:GITHUB_WORKSPACE\apply_klystral_hdr_metadata.py" --root $source --apply
           python "$env:GITHUB_WORKSPACE\apply_klystral_hdr_metadata.py" --root $source --check
+          python "$env:GITHUB_WORKSPACE\apply_klystral_hdr_status.py" --root $source --apply
+          python "$env:GITHUB_WORKSPACE\apply_klystral_hdr_status.py" --root $source --check
           python "$env:GITHUB_WORKSPACE\apply_klystral_preset_quality_snapshots.py" --root $source --apply
           python "$env:GITHUB_WORKSPACE\apply_klystral_preset_quality_snapshots.py" --root $source --check
           python "$env:GITHUB_WORKSPACE\apply_klystral_english_runtime_strings.py" --root $source --apply
@@ -303,7 +305,7 @@ jobs:
 
       - name: Run playback and UI regression tests
         run: |
-          cmake --build C:\b --parallel --target veyra_ui_contract_tests veyra_network_interlace_tests veyra_repair_contract_tests veyra_audio_gain_tests veyra_quality_diagnostics_tests veyra_source_color_metadata_tests veyra_quality_snapshot_store_tests
+          cmake --build C:\b --parallel --target veyra_ui_contract_tests veyra_network_interlace_tests veyra_repair_contract_tests veyra_audio_gain_tests veyra_quality_diagnostics_tests veyra_source_color_metadata_tests veyra_quality_snapshot_store_tests veyra_hdr_display_state_tests veyra_hdr_tuning_tests
           New-Item -ItemType Directory -Force C:\klystral-test-profile | Out-Null
           Copy-Item C:\v\installed\x64-windows\bin\*.dll C:\b -Force
           Copy-Item C:\dovi\bin\*.dll C:\b -Force
@@ -322,6 +324,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "source color metadata tests failed: $LASTEXITCODE" }
           & C:\b\veyra_quality_snapshot_store_tests.exe
           if ($LASTEXITCODE -ne 0) { throw "Quality Lab snapshot store tests failed: $LASTEXITCODE" }
+          & C:\b\veyra_hdr_display_state_tests.exe
+          if ($LASTEXITCODE -ne 0) { throw "HDR display state regression tests failed: $LASTEXITCODE" }
+          & C:\b\veyra_hdr_tuning_tests.exe
+          if ($LASTEXITCODE -ne 0) { throw "HDR output tuning regression tests failed: $LASTEXITCODE" }
 
       - name: Stage Klystral portable package
         run: |
@@ -670,8 +676,8 @@ jobs:
           subject-path: release-artifacts/Klystral-${{ inputs.release_version || (github.ref == 'refs/heads/qa-candidate-1.0.0' && '1.0.0') }}-Windows-Standalone-AMD.zip
           sbom-path: release-artifacts/Klystral-${{ inputs.release_version || (github.ref == 'refs/heads/qa-candidate-1.0.0' && '1.0.0') }}-AMD-SBOM.spdx.json
 
-  publish-stable-1-0:
-    if: ${{ inputs.release_version == '1.0.0' && inputs.release_channel == 'stable' }}
+  publish-stable-1-0-1:
+    if: ${{ inputs.release_version == '1.0.1' && inputs.release_channel == 'stable' }}
     needs: [build, attest]
     runs-on: ubuntu-24.04
     permissions:
@@ -684,7 +690,7 @@ jobs:
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2 (Node 24)
         with:
-          name: klystral-1.0.0-windows-x64
+          name: klystral-1.0.1-windows-x64
           path: release-artifacts
 
       - name: Refresh the NVIDIA stable release
@@ -693,20 +699,26 @@ jobs:
           RELEASE_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          release_tag="v1.0.0"
-          release_name="Klystral 1.0.0 Stable — NVIDIA"
-          package="release-artifacts/Klystral-1.0.0-Windows-Standalone-NVIDIA.zip"
-          source="release-artifacts/Klystral-1.0.0-corresponding-source.zip"
+          release_tag="v1.0.1"
+          release_name="Klystral 1.0.1 Stable Hotfix — NVIDIA"
+          package="release-artifacts/Klystral-1.0.1-Windows-Standalone-NVIDIA.zip"
+          source="release-artifacts/Klystral-1.0.1-corresponding-source.zip"
           checksums="release-artifacts/SHA256SUMS.txt"
           rollback="release-artifacts/rollback-test-evidence/rollback-evidence.json"
-          for file in "$package" "$source" "$checksums" "$rollback"; do
+          notes="KLYSTRAL_1.0.1_HOTFIX_RELEASE.md"
+          for file in "$package" "$source" "$checksums" "$rollback" "$notes"; do
             test -s "$file"
           done
-          gh release view "$release_tag" --repo "$RELEASE_REPO" >/dev/null
-          gh release upload "$release_tag" "$package" "$source" "$checksums" "$rollback" \
-            --repo "$RELEASE_REPO" --clobber
-          gh release edit "$release_tag" --repo "$RELEASE_REPO" --title "$release_name" \
-            --notes-file KLYSTRAL_1.0.0_STABLE_RELEASE.md --draft=false --prerelease=false --latest
+          if gh release view "$release_tag" --repo "$RELEASE_REPO" >/dev/null 2>&1; then
+            gh release upload "$release_tag" "$package" "$source" "$checksums" "$rollback" \
+              --repo "$RELEASE_REPO" --clobber
+            gh release edit "$release_tag" --repo "$RELEASE_REPO" --title "$release_name" \
+              --notes-file "$notes" --draft=false --prerelease=false --latest
+          else
+            gh release create "$release_tag" "$package" "$source" "$checksums" "$rollback" \
+              --repo "$RELEASE_REPO" --title "$release_name" --notes-file "$notes" \
+              --target "$GITHUB_SHA" --latest
+          fi
           release=$(gh release view "$release_tag" --repo "$RELEASE_REPO" \
             --json isDraft,isPrerelease,assets)
           latest_tag=$(gh api "repos/$RELEASE_REPO/releases/latest" --jq '.tag_name')

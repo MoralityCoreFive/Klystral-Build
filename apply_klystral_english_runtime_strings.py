@@ -80,6 +80,16 @@ ENGLISH = {
         "Presentation timing suggests possible screen tearing. If you see tearing, open NVIDIA Control Panel → Program Settings and set Vertical sync for Klystral.Player.exe to “Use the 3D application setting”.",
     "检测到 RivaTuner（小飞机 OSD）注入了 Klystral。请把 设置 → 监控软件兼容 设为“自动”并在小飞机运行时重启 Klystral：界面改用兼容绘制，OSD 只显示在视频上":
         "RivaTuner (MSI Afterburner OSD) was detected in Klystral. Set Settings → Overlay compatibility to Auto, then restart Klystral with Afterburner running. Klystral will use compatible interface rendering, while the OSD stays on the video.",
+    "Windows HDR 状态": "Windows HDR status",
+    "正在检测当前播放显示器的 Windows HDR 状态…":
+        "Checking Windows HDR status for the display used by the player…",
+    "已启用：HDR 视频与帧生成可以使用 HDR 输出。":
+        "On: HDR video and frame generation can use HDR output.",
+    "已关闭：HDR 视频会映射为 SDR。请在 Windows 设置 → 系统 → 显示中启用“使用 HDR”。":
+        "Off: HDR video is tone-mapped to SDR. Turn on Use HDR in Windows Settings → System → Display.",
+    "检测中": "Checking",
+    "刷新状态": "Refresh status",
+    "打开 Windows 显示设置": "Open Windows display settings",
 }
 
 

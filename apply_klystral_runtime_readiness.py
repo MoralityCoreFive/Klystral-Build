@@ -246,6 +246,7 @@ BRIDGE_NEW = '''    Q_INVOKABLE QVariantMap effectAvailability(const QString& id
     Q_INVOKABLE void refreshEffectCapabilities();
     Q_INVOKABLE void openNvidiaRuntimeFolder();
     Q_INVOKABLE void openNvidiaRuntimeGuide();
+    Q_INVOKABLE void openRuntimeInventory();
     Q_INVOKABLE void copyRuntimeReadinessReport();'''
 UI_ANCHOR = '''                    VGroup {
                         // Reported by the engine's component state rather than a
@@ -278,6 +279,11 @@ UI_INSERT = '''                    VGroup {
                                 VButton { text: qsTr("打开安装指南"); onClicked: veyra.openNvidiaRuntimeGuide() }
                                 VButton { text: qsTr("复制运行组件报告"); onClicked: veyra.copyRuntimeReadinessReport() }
                             }
+                        }
+                        VRow {
+                            label: qsTr("Runtime inventory")
+                            hint: qsTr("Inspect installed files, versions, sizes and hashes across vendors.")
+                            VButton { text: qsTr("Open inventory"); onClicked: veyra.openRuntimeInventory() }
                         }
                         Repeater {
                             model: [
@@ -359,6 +365,16 @@ void QmlPlayerBridge::openNvidiaRuntimeFolder() {
     if(!QDir().mkpath(directory)||!QDesktopServices::openUrl(QUrl::fromLocalFile(directory)))
         emit notice(tr("无法打开目录：%1").arg(directory),true);
 }
+void QmlPlayerBridge::openRuntimeInventory() {
+    const auto root = runtime::userDataDirectory().parent_path();
+    const QString script = QString::fromStdWString((root / L"Klystral-Runtime-Inventory.ps1").wstring());
+    const QString shell = QDir::toNativeSeparators(QDir::cleanPath(
+        qEnvironmentVariable("SystemRoot") + QStringLiteral("/System32/WindowsPowerShell/v1.0/powershell.exe")));
+    if (!QFileInfo(script).isFile() || !QProcess::startDetached(shell, {
+            QStringLiteral("-NoProfile"), QStringLiteral("-ExecutionPolicy"), QStringLiteral("Bypass"),
+            QStringLiteral("-File"), script, QStringLiteral("-Overview")}))
+        emit notice(tr("Could not start the portable runtime inventory."), true);
+}
 void QmlPlayerBridge::openNvidiaRuntimeGuide() {
     const QString path=QString::fromStdWString((runtime::localRuntimeDirectory()/L"README.txt").wstring());
     if(!QFileInfo(path).isFile()||!QDesktopServices::openUrl(QUrl::fromLocalFile(path)))
@@ -431,6 +447,7 @@ def upsert_catalog(root: Path) -> None:
 
 
 def apply(root: Path) -> None:
+    patch_once(root, "src/ui/bridge/Hardware.cpp", '#include "../QmlPlayerBridge_p.h"', '#include "../QmlPlayerBridge_p.h"\n#include <QProcess>', "#include <QProcess>")
     hardware = read(root, "src/ui/bridge/Hardware.cpp")
     if "bool ngxLocalIdentityAvailable(" not in hardware:
         anchor = "static QVariantMap scanEffectCapabilities() {"

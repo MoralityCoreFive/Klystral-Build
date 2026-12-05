@@ -29,6 +29,10 @@ int main() {
 
         QImage red(16, 16, QImage::Format_RGB888);
         red.fill(QColor(255, 0, 0));
+        using veyra::ui::sampledMeanDeltaE76;
+        require(sampledMeanDeltaE76(red, red) == 0, "identical colours have zero difference");
+        require(std::abs(sampledMeanDeltaE76(black, white) - 100) < 0.001, "neutral lightness range");
+        require(std::abs(sampledMeanDeltaE76(black, red) - 117.33) < 0.02, "D65 sRGB red versus black");
         const auto redStats = diagnoseQualityImage(red);
         require(redStats.highChromaPixelPercent == 100.0, "saturated red is counted as high chroma");
 

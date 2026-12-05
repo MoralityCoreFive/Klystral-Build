@@ -27,6 +27,7 @@ PATCHES = {
     "src/ui/bridge/Playback.cpp#fields": (
         '        {QStringLiteral("ssimY8x8"), ssim},',
         '''        {QStringLiteral("ssimY8x8"), ssim},
+        {QStringLiteral("sampledMeanDeltaE76"), sampledMeanDeltaE76(reference, processed)},
         {QStringLiteral("referenceNearBlackChannelPercent"), referenceDiagnostics.nearBlackChannelPercent},
         {QStringLiteral("processedNearBlackChannelPercent"), processedDiagnostics.nearBlackChannelPercent},
         {QStringLiteral("nearBlackChannelDeltaPct"), processedDiagnostics.nearBlackChannelPercent - referenceDiagnostics.nearBlackChannelPercent},
@@ -57,6 +58,12 @@ PATCHES = {
                             visible: veyra.qualityComparison.ok === true
                             label: qsTr("Source and HDR")''',
         '''                        VRow {
+                            visible: veyra.qualityComparison.ok === true
+                            label: qsTr("Mean colour difference · ΔE76")
+                            hint: qsTr("CIELAB D65, sampled on up to 256 × 256 points. Lower values indicate closer SDR colours.")
+                            Text { text: Number(veyra.qualityComparison.sampledMeanDeltaE76).toFixed(3); color: Theme.t1 }
+                        }
+                        VRow {
                             visible: veyra.qualityComparison.ok === true
                             label: qsTr("Near-black clipping")
                             hint: qsTr("Reference: %1%. RGB channels at code value 0–1; change is in percentage points.").arg((veyra.qualityComparison.referenceNearBlackChannelPercent || 0).toFixed(2))

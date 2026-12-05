@@ -2,12 +2,48 @@
 
 #include <QImage>
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <vector>
 
 namespace veyra::ui {
+
+// Inputs are matched, nonempty RGB888 SDR frames decoded by the Quality Lab.
+inline double sampledMeanDeltaE76(const QImage& reference, const QImage& processed) {
+    static const auto linear = [] {
+        std::array<double, 256> values{};
+        for (int i = 0; i < 256; ++i) {
+            const double v = i / 255.0;
+            values[i] = v <= 0.04045 ? v / 12.92 : std::pow((v + 0.055) / 1.055, 2.4);
+        }
+        return values;
+    }();
+    const auto lab = [](const uchar* rgb) {
+        const double r = linear[rgb[0]], g = linear[rgb[1]], b = linear[rgb[2]];
+        const auto f = [](double t) {
+            return t > 216.0 / 24389.0 ? std::cbrt(t) : (24389.0 / 27.0 * t + 16.0) / 116.0;
+        };
+        const double x = f((0.4124564*r + 0.3575761*g + 0.1804375*b) / 0.95047);
+        const double y = f(0.2126729*r + 0.7151522*g + 0.0721750*b);
+        const double z = f((0.0193339*r + 0.1191920*g + 0.9503041*b) / 1.08883);
+        return std::array<double,3>{116*y-16, 500*(x-y), 200*(y-z)};
+    };
+    const int cols = std::min(reference.width(), 256), rows = std::min(reference.height(), 256);
+    double sum = 0;
+    for (int row = 0; row < rows; ++row) {
+        const int y = int((2LL*row+1)*reference.height()/(2*rows));
+        const auto* a = reference.constScanLine(y);
+        const auto* b = processed.constScanLine(y);
+        for (int col = 0; col < cols; ++col) {
+            const auto offset = 3*((2LL*col+1)*reference.width()/(2*cols));
+            const auto first = lab(a+offset), second = lab(b+offset);
+            sum += std::hypot(first[0]-second[0], first[1]-second[1], first[2]-second[2]);
+        }
+    }
+    return sum / (rows * cols);
+}
 
 struct QualityImageDiagnostics {
     double nearBlackChannelPercent = 0.0;

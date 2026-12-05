@@ -1,6 +1,6 @@
 # Klystral roadmap progress toward 1.0
 
-Status date: 2026-12-03. This document tracks the acceptance evidence for [KLYSTRAL_ROADMAP.md](KLYSTRAL_ROADMAP.md). Stable 1.0.0 is scoped to the NVIDIA Windows x64 package; AMD remains candidate-only because physical AMD playback could not be validated on the current PC.
+Status date: 2026-12-06. This document tracks the acceptance evidence for [KLYSTRAL_ROADMAP.md](KLYSTRAL_ROADMAP.md). Stable 1.0.0 is scoped to the NVIDIA Windows x64 package; AMD remains candidate-only because physical AMD playback could not be validated on the current PC.
 
 ## 0.4 — Smart Setup and hardware profiles
 
@@ -77,3 +77,5 @@ After candidate run #44, the NVIDIA QA portable was extracted to an isolated fol
 The build-kit package verifier was still pinned to the 0.3.0 generic marker and rejected the 1.0.0 NVIDIA QA ZIP. It now derives the version/flavor from build metadata, checks x64 PE headers, versioned payload files, updater trust, QML/DXIL assets, safe ZIP paths and CRC, run-state lock leakage, and proprietary runtime exclusion. Both the extracted run44 NVIDIA package and the exact Downloads ZIP pass this verifier; the SBOM/hash verifier also passes. The license audit remains an explicit `REVIEW` result. The workflow now runs the structure verifier on each 1.0.0 NVIDIA/AMD package before upload.
 
 The portable runtime inventory launcher now opens a local HTML overview grouped by vendor. Expand a file to review its SHA-256, recorded source and license. Missing manifest payloads and mismatched local sidecar hashes are reported. The JSON inventory remains available beside the overview.
+
+Roadmap development on main: the SDR Quality Lab includes sampled mean CIE76 colour difference (D65, up to 256 × 256 samples). The final PCM peak guard now uses a linked soft knee for multichannel output, preserves channel balance and leaves quiet samples untouched; regression cases cover clipped peaks, non-finite samples, channel balance and the unity path. Components and licenses can launch the cross-vendor inventory. For a repeatable local playback timing baseline, run scripts/Measure-KlystralPlayback.ps1 with -Build (directory containing the presentation pacing test executable), -SourceRoot (patched source), -Media and -Output. Each invocation records the clip and harness hashes, installed adapters and drivers, CPU, OS build and software timing results. It reports software timing only; physical display latency and A/V sync still need separate measurements.

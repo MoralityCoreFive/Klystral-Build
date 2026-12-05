@@ -21,11 +21,11 @@ $packageManifestPath = Join-Path $sourceRoot 'package-manifest.json'
 
 foreach ($required in @(
     (Join-Path $packageRoot 'Klystral.exe'),
-    (Join-Path $versionRoot 'veyra_qml_ui.exe'),
+    (Join-Path $versionRoot 'Klystral.Player.exe'),
     $packageManifestPath
 )) {
     if (-not (Test-Path -LiteralPath $required -PathType Leaf)) {
-        throw "Required Klystral/Veyra file missing: $required"
+        throw "Required Klystral file missing: $required"
     }
 }
 

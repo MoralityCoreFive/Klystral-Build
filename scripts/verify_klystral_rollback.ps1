@@ -22,7 +22,7 @@ $parts = $previousVersion.Split('.') | ForEach-Object { [int]$_ }
 if ($parts.Count -ne 3 -or $parts[2] -ge 65535) { throw 'Could not choose a valid synthetic test version' }
 $brokenVersion = '{0}.{1}.{2}' -f $parts[0], $parts[1], ($parts[2] + 1)
 $launcher = Join-Path $sourceRoot 'Klystral.exe'
-$previousPlayer = Join-Path $sourceRoot "versions\$previousVersion\veyra_qml_ui.exe"
+$previousPlayer = Join-Path $sourceRoot "versions\$previousVersion\Klystral.Player.exe"
 if (-not (Test-Path -LiteralPath $launcher -PathType Leaf) -or -not (Test-Path -LiteralPath $previousPlayer -PathType Leaf)) {
     throw 'Launcher or previous-version player is missing'
 }
@@ -40,7 +40,7 @@ Get-ChildItem -LiteralPath $sourceRoot -Force | Copy-Item -Destination $testRoot
 $versionRoot = Join-Path $testRoot "versions\$brokenVersion"
 New-Item -ItemType Directory -Path $versionRoot | Out-Null
 $fixtureSource = Join-Path $output 'RollbackFailureFixture.cs'
-$fixtureExe = Join-Path $versionRoot 'veyra_qml_ui.exe'
+$fixtureExe = Join-Path $versionRoot 'Klystral.Player.exe'
 [IO.File]::WriteAllText($fixtureSource,
     'public static class RollbackFailureFixture { [System.STAThread] public static int Main() { return 1; } }',
     [Text.Encoding]::ASCII)

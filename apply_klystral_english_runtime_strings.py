@@ -44,6 +44,9 @@ REWRITES = {
         ("注入了 Veyra。", "注入了 Klystral。"),
         ("重启 Veyra：界面改用兼容绘制", "重启 Klystral：界面改用兼容绘制"),
     ],
+    "src/ui/QmlPlayerBridge.cpp": [
+        ("veyra_qml_ui.exe", "Klystral.Player.exe"),
+    ],
 }
 
 ENGLISH = {
@@ -71,6 +74,10 @@ ENGLISH = {
     "主机报告远程游玩协议版本不匹配，请检查主机系统和 Klystral 版本。":
         "The host reported a Remote Play protocol version mismatch. Check the host system and Klystral versions.",
     "窗口已关闭或属于 Klystral": "The window has closed or belongs to Klystral.",
+    "未找到分析器（Klystral.FrameAnalyzer.exe），结束后只保存原始数据。":
+        "The Klystral.FrameAnalyzer.exe analyzer was not found. Only the raw recording will be saved when it finishes.",
+    "检测到可能导致画面撕裂的送显时序。如果看到了撕裂，请在 NVIDIA 控制面板的程序设置中，将 Klystral.Player.exe 的垂直同步设为“使用 3D 应用程序设置。”":
+        "Presentation timing suggests possible screen tearing. If you see tearing, open NVIDIA Control Panel → Program Settings and set Vertical sync for Klystral.Player.exe to “Use the 3D application setting”.",
     "检测到 RivaTuner（小飞机 OSD）注入了 Klystral。请把 设置 → 监控软件兼容 设为“自动”并在小飞机运行时重启 Klystral：界面改用兼容绘制，OSD 只显示在视频上":
         "RivaTuner (MSI Afterburner OSD) was detected in Klystral. Set Settings → Overlay compatibility to Auto, then restart Klystral with Afterburner running. Klystral will use compatible interface rendering, while the OSD stays on the video.",
 }
@@ -104,6 +111,15 @@ def patch_catalog(root: Path, check: bool) -> list[str]:
     data = json.loads(path.read_text(encoding="utf-8"))
     entries = data.get("entries", [])
     errors: list[str] = []
+    changed = False
+    for entry in entries:
+        for key, value in list(entry.items()):
+            if isinstance(value, str) and "veyra_qml_ui.exe" in value:
+                if check:
+                    errors.append(f"old player executable name remains in translation catalog field {key}")
+                else:
+                    entry[key] = value.replace("veyra_qml_ui.exe", "Klystral.Player.exe")
+                    changed = True
     for source, translation in ENGLISH.items():
         matches = [entry for entry in entries if entry.get("zh") == source and not entry.get("ctx")]
         if not matches:

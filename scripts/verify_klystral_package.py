@@ -23,9 +23,9 @@ REQUIRED_ROOT = (
     "KLYSTRAL-LICENSE-AUDIT.txt",
 )
 REQUIRED_VERSIONED = (
-    "veyra_qml_ui.exe",
-    "veyra_update_worker.exe",
-    "veyra_frame_analyzer.exe",
+    "Klystral.Player.exe",
+    "Klystral.UpdateWorker.exe",
+    "Klystral.FrameAnalyzer.exe",
     "libcrypto-3-x64.dll",
     "libssl-3-x64.dll",
     "licenses/remoteplay/openssl/copyright",
@@ -39,9 +39,9 @@ REQUIRED_VERSIONED = (
 )
 PE_FILES = ("Klystral.exe",)
 PE_VERSIONED_FILES = (
-    "veyra_qml_ui.exe",
-    "veyra_update_worker.exe",
-    "veyra_frame_analyzer.exe",
+    "Klystral.Player.exe",
+    "Klystral.UpdateWorker.exe",
+    "Klystral.FrameAnalyzer.exe",
     "libcrypto-3-x64.dll",
     "libssl-3-x64.dll",
 )
@@ -159,6 +159,12 @@ def validate_entries(
     for name in files:
         if PurePosixPath(name).name.casefold() in RUN_STATE_FILES:
             errors.append(f"{label} contains a launcher run-state lock: {name}")
+        if PurePosixPath(name).name.casefold() in {
+            "veyra_qml_ui.exe",
+            "veyra_update_worker.exe",
+            "veyra_frame_analyzer.exe",
+        }:
+            errors.append(f"{label} exposes an upstream-branded executable name: {name}")
 
     try:
         trust = json.loads(read("portable-update-trust.json").decode("utf-8-sig"))

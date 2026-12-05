@@ -297,7 +297,7 @@ jobs:
           cmake --build C:\b --parallel --target veyra_qml_ui veyra_portable_launcher veyra_update_worker veyra_virtualcam_components
           $shaders = ninja -C C:\b -t targets all | ForEach-Object { ($_ -split ':')[0] } | Where-Object { $_ -match '^veyra_shader_' } | Sort-Object -Unique
           if ($shaders) { cmake --build C:\b --parallel --target @shaders }
-          foreach ($name in 'veyra_qml_ui.exe','veyra_portable_launcher.exe','veyra_update_worker.exe','veyra_frame_analyzer.exe') {
+          foreach ($name in 'Klystral.Player.exe','veyra_portable_launcher.exe','Klystral.UpdateWorker.exe','Klystral.FrameAnalyzer.exe') {
             if (-not (Test-Path (Join-Path C:\b $name))) { throw "Expected build output missing: $name" }
           }
 
@@ -336,9 +336,9 @@ jobs:
             [IO.File]::WriteAllText($ngxIdentityPath, ($ngxIdentity | ConvertTo-Json) + "`n", [Text.UTF8Encoding]::new($false))
           }
           Copy-Item C:\b\veyra_portable_launcher.exe "$stage\Klystral.exe"
-          Copy-Item C:\b\veyra_qml_ui.exe $versionRoot
-          Copy-Item C:\b\veyra_update_worker.exe $versionRoot
-          Copy-Item C:\b\veyra_frame_analyzer.exe $versionRoot
+          Copy-Item C:\b\Klystral.Player.exe $versionRoot
+          Copy-Item C:\b\Klystral.UpdateWorker.exe $versionRoot
+          Copy-Item C:\b\Klystral.FrameAnalyzer.exe $versionRoot
           Copy-Item C:\b\portable-update-trust.json $stage
           Copy-Item C:\b\qml\Veyra "$versionRoot\qml\Veyra" -Recurse
           $shaderRoot = (Resolve-Path C:\b\shaders).Path
@@ -364,7 +364,7 @@ jobs:
             $env:PATH = "$env:QT_ROOT_DIR\bin;$env:SystemRoot\System32;$env:SystemRoot"
             Push-Location $env:KLYSTRAL_SOURCE
             & "$env:QT_ROOT_DIR\bin\windeployqt.exe" --release --qmldir qml --no-translations --no-system-dxc-compiler `
-              --skip-plugin-types qmltooling,generic "$versionRoot\veyra_qml_ui.exe"
+              --skip-plugin-types qmltooling,generic "$versionRoot\Klystral.Player.exe"
             if ($LASTEXITCODE -ne 0) { throw "windeployqt failed with exit code $LASTEXITCODE" }
             Pop-Location
           } finally {
@@ -537,7 +537,7 @@ jobs:
               $updateStage = "C:\out\update-stage-$flavor"
               if (Test-Path -LiteralPath $updateStage) { throw "Unexpected existing update stage: $updateStage" }
               New-Item -ItemType Directory -Force $updateStage | Out-Null
-              Get-ChildItem -LiteralPath $versionRoot -Force | Where-Object { $_.Name -ne 'veyra_update_worker.exe' } | Copy-Item -Destination $updateStage -Recurse -Force
+              Get-ChildItem -LiteralPath $versionRoot -Force | Where-Object { $_.Name -ne 'Klystral.UpdateWorker.exe' } | Copy-Item -Destination $updateStage -Recurse -Force
               $rows = @(Get-ChildItem -LiteralPath $updateStage -File -Recurse | ForEach-Object {
                 $relative = $_.FullName.Substring($updateStage.Length + 1).Replace('\', '/')
                 [ordered]@{ path = $relative; size = $_.Length; sha256 = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant() }

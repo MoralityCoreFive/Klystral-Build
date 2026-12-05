@@ -38,7 +38,7 @@ ENGLISH_UI_TRANSLATIONS = {
     "下场优先": "Bottom field first",
     "正在识别 Klystral 音频…": "Recognizing Klystral audio…",
     "NVIDIA Smooth Motion 正作用于 Klystral": "NVIDIA Smooth Motion is active for Klystral",
-    "在 NVIDIA App → 图形 → 程序设置里对 Klystral（veyra_qml_ui.exe）关闭 Smooth Motion。": "In NVIDIA App → Graphics → Program Settings, turn off Smooth Motion for Klystral (veyra_qml_ui.exe).",
+    "在 NVIDIA App → 图形 → 程序设置里对 Klystral（Klystral.Player.exe）关闭 Smooth Motion。": "In NVIDIA App → Graphics → Program Settings, turn off Smooth Motion for Klystral (Klystral.Player.exe).",
     "%1 注入了 Klystral": "%1 injected into Klystral",
     "显示器的可变刷新正在跟随 Klystral": "The display's variable refresh rate is following Klystral",
     "若画面闪烁或有果冻感：在 NVIDIA 控制面板对 Klystral 设“显示器技术：固定刷新”，或在 Klystral 里开启可变刷新。": "If the picture flickers or looks wobbly, set “Monitor Technology” to “Fixed Refresh” for Klystral in NVIDIA Control Panel, or enable variable refresh in Klystral.",
@@ -95,7 +95,7 @@ def transform_catalog(path: Path) -> None:
         if isinstance(node, list):
             return [visit(x) for x in node]
         if isinstance(node, str) and "github.com/Likely7/Veyra-NRVideo" not in node:
-            return node.replace("Veyra", "Klystral")
+            return node.replace("Veyra", "Klystral").replace("veyra_qml_ui.exe", "Klystral.Player.exe")
         return node
     write(path, json.dumps(visit(data), ensure_ascii=False, indent=2) + "\n")
 
@@ -134,8 +134,9 @@ def rebrand_cpp_catalog_source_keys(tree: Path) -> None:
         for source in ENGLISH_UI_TRANSLATIONS:
             if "Klystral" not in source:
                 continue
-            inherited = source.replace("Klystral", "Veyra")
+            inherited = source.replace("Klystral.Player.exe", "veyra_qml_ui.exe").replace("Klystral", "Veyra")
             value = value.replace(inherited, source)
+        value = value.replace("veyra_qml_ui.exe", "Klystral.Player.exe")
         if path.name == "Export.cpp":
             old = 'QStringLiteral("-veyra.png")'
             if value.count(old) != 2:
@@ -291,6 +292,8 @@ def main() -> int:
         checks = {
             "Klystral project/version": bool(re.search(r"project\(klystral VERSION \d+\.\d+\.\d+ LANGUAGES C CXX\)", read(cmake))),
             "Klystral portable launcher": 'launcherName = L"Klystral.exe"' in read(ROOT_TREE / "include/veyra/base/PortableLayout.h"),
+            "Klystral player binary name": 'OUTPUT_NAME "Klystral.Player"' in read(cmake) and 'playerName = L"Klystral.Player.exe"' in read(ROOT_TREE / "include/veyra/base/PortableLayout.h"),
+            "Klystral helper binary names": 'OUTPUT_NAME "Klystral.FrameAnalyzer"' in read(cmake) and 'OUTPUT_NAME "Klystral.UpdateWorker"' in read(cmake),
             "Updater has no implicit repository": 'QUrl endpoint = veyra::portable::releaseApiUrl()' in read(ROOT_TREE / "include/veyra/ui/UpdateChecker.h"),
             "Updater checks for missing endpoint": 'if (endpoint_.isEmpty())' in read(ROOT_TREE / "src/ui/UpdateChecker.cpp"),
             "Updater smoke fixture targets Klystral repository": (
@@ -362,9 +365,25 @@ def main() -> int:
     cm = cm.replace(anchor, guard + anchor)
     cm = cm.replace('target_compile_definitions(veyra_portable_manifest PRIVATE KLYSTRAL_UPDATE_PUBLIC_KEY="${KLYSTRAL_UPDATE_PUBLIC_KEY}")',
                     'target_compile_definitions(veyra_portable_manifest PRIVATE KLYSTRAL_UPDATE_PUBLIC_KEY="${KLYSTRAL_UPDATE_PUBLIC_KEY}" KLYSTRAL_RELEASE_REPOSITORY="${KLYSTRAL_RELEASE_REPOSITORY}")')
+    cm = cm.replace('add_executable(veyra_frame_analyzer apps/frame-analyzer/main.cpp)\n',
+                    'add_executable(veyra_frame_analyzer apps/frame-analyzer/main.cpp)\n'
+                    'set_target_properties(veyra_frame_analyzer PROPERTIES OUTPUT_NAME "Klystral.FrameAnalyzer")\n')
+    cm = cm.replace('  add_executable(veyra_update_worker apps/veyra-portable/UpdateWorker.cpp)\n',
+                    '  add_executable(veyra_update_worker apps/veyra-portable/UpdateWorker.cpp)\n'
+                    '  set_target_properties(veyra_update_worker PROPERTIES OUTPUT_NAME "Klystral.UpdateWorker")\n')
+    player_anchor = ('  add_executable(veyra_qml_ui WIN32 apps/veyra-qml/main.cpp apps/veyra-qml/ProfileInstance.cpp\n'
+                     '    src/ui/QmlDataDirectory.cpp src/ui/QmlDiskCache.cpp)\n')
+    if cm.count(player_anchor) != 1:
+        raise RuntimeError("Could not locate the native player target")
+    cm = cm.replace(player_anchor, player_anchor +
+                    '  set_target_properties(veyra_qml_ui PROPERTIES OUTPUT_NAME "Klystral.Player")\n')
     cm = cm.replace('"Veyra Video Player"', '"Klystral Video Player"')
+    cm = cm.replace('set(VEYRA_RESOURCE_INTERNAL_NAME "veyra_qml_ui")', 'set(VEYRA_RESOURCE_INTERNAL_NAME "Klystral.Player")')
+    cm = cm.replace('set(VEYRA_RESOURCE_FILENAME "veyra_qml_ui.exe")', 'set(VEYRA_RESOURCE_FILENAME "Klystral.Player.exe")')
     cm = cm.replace('"Veyra Launcher"', '"Klystral Launcher"')
     cm = cm.replace('"Veyra Update Worker"', '"Klystral Update Worker"')
+    cm = cm.replace('set(VEYRA_RESOURCE_INTERNAL_NAME "veyra_update_worker")', 'set(VEYRA_RESOURCE_INTERNAL_NAME "Klystral.UpdateWorker")')
+    cm = cm.replace('set(VEYRA_RESOURCE_FILENAME "veyra_update_worker.exe")', 'set(VEYRA_RESOURCE_FILENAME "Klystral.UpdateWorker.exe")')
     cm = cm.replace('set(VEYRA_RESOURCE_INTERNAL_NAME "Veyra")', 'set(VEYRA_RESOURCE_INTERNAL_NAME "Klystral")')
     cm = cm.replace('set(VEYRA_RESOURCE_FILENAME "Veyra.exe")', 'set(VEYRA_RESOURCE_FILENAME "Klystral.exe")')
     cm = cm.replace('scripts/installer/Veyra.iss', 'scripts/installer/Klystral.iss')
@@ -396,6 +415,8 @@ def main() -> int:
     # Data, screenshots and single-instance namespaces are isolated from the original app.
     layout = ROOT_TREE / "include/veyra/base/PortableLayout.h"
     replace_text(layout, [
+        ('L"veyra_qml_ui.exe"', 'L"Klystral.Player.exe"'),
+        ('L"veyra_update_worker.exe"', 'L"Klystral.UpdateWorker.exe"'),
         ('L"Veyra.exe"', 'L"Klystral.exe"'),
         ('L".veyra-update"', 'L".klystral-update"'),
         ('"VEYRA_PORTABLE_V1\\n', '"KLYSTRAL_PORTABLE_V1\\n'),
@@ -407,6 +428,7 @@ def main() -> int:
         ("Veyra.Qml.Profile.", "Klystral.Qml.Profile."),
         ("veyra-hang-", "klystral-hang-"),
         ("Veyra.exe", "Klystral.exe"),
+        ("veyra_qml_ui.exe", "Klystral.Player.exe"),
     ])
     data_migration = ROOT_TREE / "src/ui/QmlDataDirectory.cpp"
     replace_text(data_migration, [
@@ -618,6 +640,8 @@ QObject* QmlPlayerBridge::updates() const'''
     # Portable package and installer names/markers become unique to this fork.
     portable_script = ROOT_TREE / "scripts/package-portable-update.py"
     replace_text(portable_script, [
+        ('PLAYER = "veyra_qml_ui.exe"', 'PLAYER = "Klystral.Player.exe"'),
+        ('WORKER = "veyra_update_worker.exe"', 'WORKER = "Klystral.UpdateWorker.exe"'),
         ("Veyra-portable-update-v1.json", "Klystral-portable-update-v1.json"),
         ("Veyra-", "Klystral-"), ("Veyra.exe", "Klystral.exe"),
         ("VEYRA_PORTABLE_V1", "KLYSTRAL_PORTABLE_V1"),

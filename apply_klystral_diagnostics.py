@@ -232,18 +232,18 @@ REPORT_TRANSLATIONS = {
 # the generated JSON, Markdown, HTML and comparison labels in English too.
 ANALYSIS_TRANSLATIONS = {
     "NVIDIA Smooth Motion 正作用于 Veyra": "NVIDIA Smooth Motion is active in Klystral",
-    "在 NVIDIA App → 图形 → 程序设置里对 Veyra（veyra_qml_ui.exe）关闭 Smooth Motion。": "In NVIDIA App > Graphics > Program settings, disable Smooth Motion for Klystral (veyra_qml_ui.exe).",
+    "在 NVIDIA App → 图形 → 程序设置里对 Veyra（veyra_qml_ui.exe）关闭 Smooth Motion。": "In NVIDIA App > Graphics > Program settings, disable Smooth Motion for Klystral (Klystral.Player.exe).",
     "驱动帧生成模块 NvPresent64.dll 已加载到 Veyra 进程": "Driver frame-generation module NvPresent64.dll is loaded in the Klystral process",
     "；每秒 Present ": "; Present calls per second: ",
     " 次、DXGI 计数 ": "; DXGI count: ",
     "GamePP（游加加）": "GamePP",
     " 注入了 Veyra": " is injecting into Klystral",
-    "关闭它，或在它的设置里把 veyra_qml_ui.exe 加入排除列表。": "Close it or add veyra_qml_ui.exe to its exclusion list.",
+    "关闭它，或在它的设置里把 veyra_qml_ui.exe 加入排除列表。": "Close it or add Klystral.Player.exe to its exclusion list.",
     " 已加载": " is loaded",
     "；卡顿中 ": "; hitch excess time: ",
     "% 的额外时间花在送显调用上": "% spent in Present calls",
     "驱动可能强制关闭了垂直同步（会撕裂）": "The driver may have forced V-Sync off (which can cause tearing)",
-    "NVIDIA 控制面板 → 管理 3D 设置 → 程序设置：veyra_qml_ui.exe 的“垂直同步”改为“使用 3D 应用程序设置”。": "In NVIDIA Control Panel > Manage 3D settings > Program settings, set V-Sync for veyra_qml_ui.exe to Use the 3D application setting.",
+    "NVIDIA 控制面板 → 管理 3D 设置 → 程序设置：veyra_qml_ui.exe 的“垂直同步”改为“使用 3D 应用程序设置”。": "In NVIDIA Control Panel > Manage 3D settings > Program settings, set V-Sync for Klystral.Player.exe to Use the 3D application setting.",
     "送显到上屏的中位时间 ": "Median present-to-scanout time ",
     " ms（固定刷新下正常应接近一个刷新周期）": " ms (normally close to one refresh interval at a fixed refresh rate)",
     "显示器的可变刷新正在跟随 Veyra": "Display VRR is following Klystral",
@@ -367,10 +367,15 @@ def update(root: Path, apply: bool) -> list[str]:
     analysis_path = root / "src/diagnostics/FrameAnalysis.cpp"
     analysis_internal_path = root / "src/diagnostics/FrameAnalysisInternal.h"
     header_path = root / "include/veyra/ui/PerfDiagnostics.h"
+    analysis_header_path = root / "include/veyra/diagnostics/FrameAnalysis.h"
+    system_path = root / "src/ui/PerfDiagnosticsSystem.cpp"
+    capture_path = root / "src/source/CaptureCardSource.cpp"
+    qml_dialog_path = root / "qml/Veyra/PerfDiagnosticsDialog.qml"
     docs_path = root / "docs/PERF_DIAGNOSTICS.md"
     qml_test_path = root / "tests/qml/quick/tst_perf_diagnostics.qml"
     unit_test_path = root / "tests/unit/FrameAnalysisTests.cpp"
-    for path in (catalog_path, perf_path, report_path, analyzer_path, analysis_path, analysis_internal_path, header_path, docs_path, qml_test_path, unit_test_path):
+    for path in (catalog_path, perf_path, report_path, analyzer_path, analysis_path, analysis_internal_path, header_path,
+                 analysis_header_path, system_path, capture_path, qml_dialog_path, docs_path, qml_test_path, unit_test_path):
         if not path.is_file():
             raise SystemExit(f"Required diagnostics file missing: {path.relative_to(root)}")
 
@@ -392,6 +397,8 @@ def update(root: Path, apply: bool) -> list[str]:
     perf_updated = perf_updated.replace('QStringLiteral("veyra-log.txt")', 'QStringLiteral("klystral-log.txt")')
     perf_updated = perf_updated.replace('QStringLiteral("veyra-log-head.txt")', 'QStringLiteral("klystral-log-head.txt")')
     perf_updated = perf_updated.replace('QStringLiteral("veyra-diagnostic-%1-partial.zip")', 'QStringLiteral("klystral-diagnostic-%1-partial.zip")')
+    perf_updated = perf_updated.replace("veyra_frame_analyzer.exe", "Klystral.FrameAnalyzer.exe")
+    perf_updated = perf_updated.replace("veyra_qml_ui.exe", "Klystral.Player.exe")
     if perf_updated != perf:
         changes.append("localized diagnostics UI and folder names")
 
@@ -420,6 +427,8 @@ def update(root: Path, apply: bool) -> list[str]:
     analyzer_updated = analyzer.replace("Veyra 性能诊断", "Klystral performance diagnostics")
     analyzer_updated = analyzer_updated.replace("Veyra诊断_*.zip", "Klystral-Diagnostics_*.zip")
     analyzer_updated = analyzer_updated.replace('L"Veyra诊断对比"', 'L"Klystral-Diagnostics-Comparison"')
+    analyzer_updated = analyzer_updated.replace("veyra_frame_analyzer", "Klystral.FrameAnalyzer")
+    analyzer_updated = analyzer_updated.replace("VeyraAnalyze-", "KlystralAnalyze-")
     if analyzer_updated != analyzer:
         changes.append("renamed the diagnostics comparison output")
 
@@ -438,16 +447,21 @@ def update(root: Path, apply: bool) -> list[str]:
     for old, new in (("（", "("), ("）", ")"), ("，", ", "), ("；", "; "), ("、", ", "), ("。", ". ")):
         analysis_updated = analysis_updated.replace(old, new)
     analysis_updated = analysis_updated.replace(old_log_lookup, new_log_lookup).replace(old_head_lookup, new_head_lookup)
+    analysis_updated = analysis_updated.replace("veyra_qml_ui.exe", "Klystral.Player.exe")
+    analysis_updated = analysis_updated.replace("veyra_frame_analyzer", "Klystral.FrameAnalyzer")
+    analysis_updated = analysis_updated.replace("otherVeyraInstances", "otherPlayerInstances")
     if analysis_updated != analysis:
         changes.append("translated generated diagnostic findings and read Klystral logs with legacy archive support")
 
     analysis_internal = analysis_internal_path.read_text(encoding="utf-8")
     analysis_internal_updated = replace_all(analysis_internal, ANALYSIS_TRANSLATIONS)
+    analysis_internal_updated = analysis_internal_updated.replace("veyra_qml_ui.exe", "Klystral.Player.exe")
     if analysis_internal_updated != analysis_internal:
         changes.append("translated diagnostic hitch-cause labels")
 
     header = header_path.read_text(encoding="utf-8")
     header_updated = header.replace("性能诊断", "performance diagnostics").replace("Veyra诊断_", "Klystral-Diagnostics_")
+    header_updated = header_updated.replace("veyra_frame_analyzer.exe", "Klystral.FrameAnalyzer.exe")
     if header_updated != header:
         changes.append("updated diagnostics source documentation")
 
@@ -456,8 +470,18 @@ def update(root: Path, apply: bool) -> list[str]:
     qml_test_updated = qml_test_updated.replace("Veyra诊断_", "Klystral-Diagnostics_")
     unit_test = unit_test_path.read_text(encoding="utf-8")
     unit_test_updated = unit_test.replace('"veyra-log.txt"', '"klystral-log.txt"')
+    system = system_path.read_text(encoding="utf-8")
+    system_updated = system.replace('L"veyra_qml_ui.exe"', 'L"Klystral.Player.exe"')
+    system_updated = system_updated.replace("otherVeyra", "otherPlayer")
+    capture = capture_path.read_text(encoding="utf-8")
+    capture_updated = capture.replace('L"veyra_qml_ui.exe"', 'L"Klystral.Player.exe"')
+    qml_dialog = qml_dialog_path.read_text(encoding="utf-8")
+    qml_dialog_updated = qml_dialog.replace("veyra_frame_analyzer.exe", "Klystral.FrameAnalyzer.exe")
+    analysis_header = analysis_header_path.read_text(encoding="utf-8")
+    analysis_header_updated = analysis_header.replace("veyra_frame_analyzer.exe", "Klystral.FrameAnalyzer.exe")
 
     docs = """# Performance diagnostics\n\nFrom **Settings → About → Performance diagnostics**, record a 3, 5 or 10 minute session while playing or capturing normally. Press **Ctrl+Alt+M** when a stutter occurs. You can stop early; the analyzer handles partial recordings.\n\nThe report includes input and presented-frame timing, settings changes, system load, user markers, and log excerpts related to that session. Display scanout and end-to-end latency are approximate unless a supported external measurement is available. Klystral does not upload the report. Review it before sharing: process names, hardware and driver details, and settings are included; media files and full source paths are not.\n\n- `report.html` shows hitch timing, frame intervals and software-observed causes.\n- `SUMMARY.md` and `report.json` provide readable and structured metrics.\n- `frames.csv` and `raw/` retain per-frame data and the original diagnostic record.\n\nUse the bundled `veyra_frame_analyzer.exe` to re-analyze a diagnostics folder, ZIP, legacy frame CSV or playback log. Example:\n\n```powershell\n.\\veyra_frame_analyzer.exe analyze .\\Klystral-Diagnostics.zip --out .\\analysis\n```\n\nFor version comparisons, use the same footage, capture format, frame-generation mode and display-sync settings. Compare the warm-up period separately from steady playback.\n"""
+    docs = docs.replace("veyra_frame_analyzer.exe", "Klystral.FrameAnalyzer.exe")
 
     outputs = {
         perf_path: (perf, perf_updated),
@@ -466,6 +490,10 @@ def update(root: Path, apply: bool) -> list[str]:
         analysis_path: (analysis, analysis_updated),
         analysis_internal_path: (analysis_internal, analysis_internal_updated),
         header_path: (header, header_updated),
+        analysis_header_path: (analysis_header, analysis_header_updated),
+        system_path: (system, system_updated),
+        capture_path: (capture, capture_updated),
+        qml_dialog_path: (qml_dialog, qml_dialog_updated),
         docs_path: (docs_path.read_text(encoding="utf-8"), docs),
         qml_test_path: (qml_test, qml_test_updated),
         unit_test_path: (unit_test, unit_test_updated),
@@ -481,7 +509,9 @@ def update(root: Path, apply: bool) -> list[str]:
         for line_no, line in enumerate(content.splitlines(), 1):
             if re.search(r"[\u3400-\u9fff]", line) and not line.lstrip().startswith("//"):
                 raise SystemExit(f"Chinese remains in user-facing diagnostics source {path.relative_to(root)}:{line_no}")
-    if "Veyra" in report_updated or "Veyra诊断" in perf_updated:
+    if ("Veyra" in report_updated or "Veyra诊断" in perf_updated
+            or any(name in content for content in (perf_updated, analyzer_updated, analysis_updated, system_updated, capture_updated, qml_dialog_updated)
+                   for name in ("veyra_qml_ui.exe", "veyra_frame_analyzer.exe"))):
         raise SystemExit("Veyra diagnostics branding remains in user-facing diagnostics output")
     return changes
 

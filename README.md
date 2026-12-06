@@ -3,9 +3,9 @@
   <h1>Klystral</h1>
   <p><strong>Live video enhancement and capture tools for Windows.</strong></p>
   <p>
-    <a href="https://github.com/MoralityCoreFive/Klystral-Build/releases/latest">Get Klystral 1.0.1 Stable Hotfix (NVIDIA)</a>
+    <a href="https://github.com/MoralityCoreFive/Klystral-Build/releases/latest">Get Klystral 1.2.0 Stable (NVIDIA)</a>
     · <a href="KLYSTRAL_BUILD_README.md">Build from source</a>
-    · <a href="KLYSTRAL_1.0_STATUS.md">See release scope</a>
+    · <a href="KLYSTRAL_1.2.0_STABLE_RELEASE.md">See release scope</a>
   </p>
 </div>
 
@@ -32,13 +32,13 @@ The player workspace keeps the preview, processing controls and signal/performan
 
 ### Runtime and QA notes
 
-The **1.0.1 stable hotfix targets NVIDIA Windows x64**. The AMD package remains in the candidate channel because no physical AMD playback test was available for this release. Proprietary NVIDIA/AMD runtime DLLs and model weights are not bundled; install only vendor runtime files you are authorized to use. A detected DLL does not guarantee that the effect will initialize on every driver/GPU combination.
+The **1.2.0 stable release targets NVIDIA Windows x64**. The AMD package remains in the candidate channel because no physical AMD playback test was available for this release. Proprietary NVIDIA/AMD runtime DLLs and model weights are not bundled; install only vendor runtime files you are authorized to use. A detected DLL does not guarantee that the effect will initialize on every driver/GPU combination.
 
 ## Windows build kit
 
 This public repository contains the reproducible build kit for an independent GPL-3.0 fork of `Likely7/Veyra-NRVideo` at `v2.2.2` (`52481824847b6ad20c9872af1fa3575ff8b74141`).
 
-**Build from source:** read [`KLYSTRAL_BUILD_README.md`](KLYSTRAL_BUILD_README.md), then run the `Klystral Windows build` workflow in Actions. Use `release_version: 1.0.1` and `release_channel: stable` for the NVIDIA stable package, or `candidate` for NVIDIA and AMD QA packages. The workflow produces corresponding source, checksums and GitHub artifact attestations. See [`KLYSTRAL_1.0_STATUS.md`](KLYSTRAL_1.0_STATUS.md) for tested scope and remaining limits.
+**Build from source:** read [`KLYSTRAL_BUILD_README.md`](KLYSTRAL_BUILD_README.md), then run the `Klystral Windows build` workflow in Actions. Use `release_version: 1.2.0` and `release_channel: stable` for the NVIDIA stable package, or `candidate` for NVIDIA and AMD QA packages. The workflow produces corresponding source, checksums and GitHub artifact attestations. See [`KLYSTRAL_1.2.0_STABLE_RELEASE.md`](KLYSTRAL_1.2.0_STABLE_RELEASE.md) for tested scope and remaining limits.
 
 **Portable-only distribution:** Klystral is delivered as extract-and-run Windows ZIP packages. The build workflow rejects Klystral MSI/MSIX/app installer outputs and only uploads the named portable packages, signed portable update ZIPs, source archive and build records.
 

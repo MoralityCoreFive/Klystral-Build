@@ -14,6 +14,11 @@ on:
         default: candidate
         type: choice
         options: [candidate, stable]
+      compile_only:
+        description: 'Compile and package without executing regression or launcher smoke tests.'
+        required: true
+        default: false
+        type: boolean
   push:
     branches: [main, master, qa-candidate-1.0.0]
     paths:
@@ -79,6 +84,8 @@ jobs:
           python "$env:GITHUB_WORKSPACE\apply_klystral_diagnostics.py" --root $source --check
           python "$env:GITHUB_WORKSPACE\apply_klystral_playback_upgrade.py" --root $source --apply
           python "$env:GITHUB_WORKSPACE\apply_klystral_playback_upgrade.py" --root $source --check
+          python "$env:GITHUB_WORKSPACE\apply_klystral_export_recovery.py" --root $source --apply
+          python "$env:GITHUB_WORKSPACE\apply_klystral_export_recovery.py" --root $source --check
           python "$env:GITHUB_WORKSPACE\apply_klystral_portable_base.py" --root $source --apply
           python "$env:GITHUB_WORKSPACE\apply_klystral_portable_base.py" --root $source --check
           python "$env:GITHUB_WORKSPACE\apply_klystral_manual_nvidia_runtime.py" --root $source --apply
@@ -87,8 +94,12 @@ jobs:
           python "$env:GITHUB_WORKSPACE\apply_klystral_english_capture_labels.py" --root $source --check
           python "$env:GITHUB_WORKSPACE\apply_klystral_runtime_readiness.py" --root $source --apply
           python "$env:GITHUB_WORKSPACE\apply_klystral_runtime_readiness.py" --root $source --check
+          python "$env:GITHUB_WORKSPACE\apply_klystral_effect_activation.py" --root $source --apply
+          python "$env:GITHUB_WORKSPACE\apply_klystral_effect_activation.py" --root $source --check
           python "$env:GITHUB_WORKSPACE\apply_klystral_smart_setup.py" --root $source --apply
           python "$env:GITHUB_WORKSPACE\apply_klystral_smart_setup.py" --root $source --check
+          python "$env:GITHUB_WORKSPACE\apply_klystral_calibration.py" --root $source --apply
+          python "$env:GITHUB_WORKSPACE\apply_klystral_calibration.py" --root $source --check
           python "$env:GITHUB_WORKSPACE\apply_klystral_resource_budgets.py" --root $source --apply
           python "$env:GITHUB_WORKSPACE\apply_klystral_resource_budgets.py" --root $source --check
           python "$env:GITHUB_WORKSPACE\apply_klystral_memory_recovery.py" --root $source --apply
@@ -109,8 +120,14 @@ jobs:
           python "$env:GITHUB_WORKSPACE\apply_klystral_hdr_status.py" --root $source --check
           python "$env:GITHUB_WORKSPACE\apply_klystral_preset_quality_snapshots.py" --root $source --apply
           python "$env:GITHUB_WORKSPACE\apply_klystral_preset_quality_snapshots.py" --root $source --check
+          python "$env:GITHUB_WORKSPACE\apply_klystral_motion_review.py" --root $source --apply
+          python "$env:GITHUB_WORKSPACE\apply_klystral_motion_review.py" --root $source --check
           python "$env:GITHUB_WORKSPACE\apply_klystral_english_runtime_strings.py" --root $source --apply
           python "$env:GITHUB_WORKSPACE\apply_klystral_english_runtime_strings.py" --root $source --check
+          # English runtime translations also cover diagnostics filenames and labels;
+          # regenerate the diagnostics source from the finalized English catalog.
+          python "$env:GITHUB_WORKSPACE\apply_klystral_diagnostics.py" --root $source --apply
+          python "$env:GITHUB_WORKSPACE\apply_klystral_diagnostics.py" --root $source --check
           python "$env:GITHUB_WORKSPACE\apply_klystral_portable_path_compat.py" --root $source --apply
           python "$env:GITHUB_WORKSPACE\apply_klystral_portable_path_compat.py" --root $source --check
           New-Item -ItemType Directory -Force "$source\klystral-patches" | Out-Null
@@ -304,6 +321,7 @@ jobs:
           }
 
       - name: Run playback and UI regression tests
+        if: ${{ !inputs.compile_only }}
         run: |
           cmake --build C:\b --parallel --target veyra_ui_contract_tests veyra_network_interlace_tests veyra_repair_contract_tests veyra_audio_gain_tests veyra_quality_diagnostics_tests veyra_source_color_metadata_tests veyra_quality_snapshot_store_tests veyra_hdr_display_state_tests veyra_hdr_tuning_tests
           New-Item -ItemType Directory -Force C:\klystral-test-profile | Out-Null
@@ -463,7 +481,13 @@ jobs:
             Set-Content -Encoding utf8 C:\out\SHA256SUMS.txt
           "STAGE=$stage" >> $env:GITHUB_ENV
 
+      - name: Check portable dependency closure
+        run: |
+          python "$env:GITHUB_WORKSPACE\scripts\verify_klystral_portable_dependencies.py" --stage "C:\out\Klystral-$env:KLYSTRAL_VERSION-win64"
+          if ($LASTEXITCODE -ne 0) { throw 'Portable package has unresolved PE dependencies' }
+
       - name: Smoke-test staged Windows launcher
+        if: ${{ !inputs.compile_only }}
         run: |
           $stage = "C:\out\Klystral-$env:KLYSTRAL_VERSION-win64"
           $log = 'C:\out\klystral-launch-smoke.log'
@@ -497,6 +521,11 @@ jobs:
             $env:VEYRA_LOG_FILE = $oldLog
             $env:VEYRA_TEST_QML_CACHE_ROOT = $oldCache
           }
+
+      - name: Test portable relocation
+        if: ${{ !inputs.compile_only }}
+        run: |
+          & "$env:GITHUB_WORKSPACE\scripts\Test-KlystralPortableRelocation.ps1" -Stage "C:\out\Klystral-$env:KLYSTRAL_VERSION-win64" -WorkRoot "$env:RUNNER_TEMP"
 
       - name: Build NVIDIA/AMD portable packages and stable update candidates
         if: ${{ inputs.release_version != '' || github.ref == 'refs/heads/qa-candidate-1.0.0' }}
@@ -536,6 +565,8 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "$flavor SPDX verification failed" }
             python "$env:GITHUB_WORKSPACE\scripts\verify_klystral_package.py" --stage $fullStage --zip $standaloneZip
             if ($LASTEXITCODE -ne 0) { throw "$flavor portable package structure verification failed" }
+            python "$env:GITHUB_WORKSPACE\scripts\verify_klystral_portable_dependencies.py" --stage $fullStage
+            if ($LASTEXITCODE -ne 0) { throw "$flavor portable package has unresolved PE dependencies" }
             Copy-Item "$fullStage\KLYSTRAL-SBOM.spdx.json" "C:\out\Klystral-$version-$flavor-SBOM.spdx.json"
             Copy-Item "$fullStage\KLYSTRAL-LICENSE-AUDIT.txt" "C:\out\Klystral-$version-$flavor-LICENSE-AUDIT.txt"
 

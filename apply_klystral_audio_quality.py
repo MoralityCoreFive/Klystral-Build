@@ -58,6 +58,76 @@ NEW_INVALID = '''    limitPcmPeaks(invalid.data(),2,2);
     limitPcmPeaks(quiet.data(),1,2);
     require(quiet==quietBefore,"signals below the soft knee pass unchanged");'''
 
+HEALTH_PATCHES = (
+    (
+        "include/veyra/ui/QmlPlayerBridge.h",
+        "    Q_PROPERTY(bool audioSkewKnown READ audioSkewKnown NOTIFY snapshotChanged)",
+        "    Q_PROPERTY(bool audioSkewKnown READ audioSkewKnown NOTIFY snapshotChanged)\n"
+        "    Q_PROPERTY(qulonglong captureAudioUnderruns READ captureAudioUnderruns NOTIFY snapshotChanged)\n"
+        "    Q_PROPERTY(qulonglong captureAudioResets READ captureAudioResets NOTIFY snapshotChanged)\n"
+        "    Q_PROPERTY(qulonglong captureAudioEndpointRetries READ captureAudioEndpointRetries NOTIFY snapshotChanged)\n"
+        "    // KLYSTRAL_AUDIO_HEALTH_PROPERTIES",
+        "KLYSTRAL_AUDIO_HEALTH_PROPERTIES",
+    ),
+    (
+        "include/veyra/ui/QmlPlayerBridge.h",
+        "    bool audioSkewKnown() const;",
+        "    bool audioSkewKnown() const;\n"
+        "    qulonglong captureAudioUnderruns() const;\n"
+        "    qulonglong captureAudioResets() const;\n"
+        "    qulonglong captureAudioEndpointRetries() const;\n"
+        "    // KLYSTRAL_AUDIO_HEALTH_GETTERS",
+        "KLYSTRAL_AUDIO_HEALTH_GETTERS",
+    ),
+    (
+        "src/ui/bridge/View.cpp",
+        "bool QmlPlayerBridge::audioSkewKnown() const {\n"
+        "    const auto& skew = impl_->snapshot.captureAudio.skewMs;\n"
+        "    return audioSyncLive() && skew.has_value() && std::isfinite(*skew) && std::abs(*skew) < 5000.0;\n"
+        "}",
+        "bool QmlPlayerBridge::audioSkewKnown() const {\n"
+        "    const auto& skew = impl_->snapshot.captureAudio.skewMs;\n"
+        "    return audioSyncLive() && skew.has_value() && std::isfinite(*skew) && std::abs(*skew) < 5000.0;\n"
+        "}\n"
+        "qulonglong QmlPlayerBridge::captureAudioUnderruns() const { return qulonglong(impl_->snapshot.captureAudio.underruns); }\n"
+        "qulonglong QmlPlayerBridge::captureAudioResets() const { return qulonglong(impl_->snapshot.captureAudio.resets); }\n"
+        "qulonglong QmlPlayerBridge::captureAudioEndpointRetries() const { return qulonglong(impl_->snapshot.captureAudio.endpointRetries); }\n"
+        "// KLYSTRAL_AUDIO_HEALTH_GETTERS",
+        "KLYSTRAL_AUDIO_HEALTH_GETTERS",
+    ),
+    (
+        "qml/Veyra/SettingsPage.qml",
+        "                    VGroup {\n"
+        "                        VRow {\n"
+        "                            label: qsTr(\"输出设备与下混\")\n"
+        "                            hint: veyra.audioOutputStatus\n"
+        "                            VButton { text: qsTr(\"音频设置…\"); onClicked: veyra.openAudioDialog() }\n"
+        "                        }\n"
+        "                    }",
+        "                    VGroup {\n"
+        "                        VRow {\n"
+        "                            label: qsTr(\"输出设备与下混\")\n"
+        "                            hint: veyra.audioOutputStatus\n"
+        "                            VButton { text: qsTr(\"音频设置…\"); onClicked: veyra.openAudioDialog() }\n"
+        "                        }\n"
+        "                    }\n"
+        "                    VGroup {\n"
+        "                        VH2 { text: \"Live audio health\" }\n"
+        "                        VRow {\n"
+        "                            label: \"Capture A/V offset\"\n"
+        "                            hint: veyra.audioSkewKnown ? \"Measured capture audio/video skew\" : \"No live capture sync measurement is available\"\n"
+        "                            Text { text: veyra.audioSkewKnown ? veyra.audioSkewMs.toFixed(2) + \" ms\" : \"Not measured\"; color: veyra.audioSkewKnown && Math.abs(veyra.audioSkewMs) > 20 ? Theme.warn : Theme.t1; font.family: Theme.fontMono }\n"
+        "                        }\n"
+        "                        VRow { label: \"Capture underruns\"; hint: \"Cumulative live capture audio gaps for this session\"; value: String(veyra.captureAudioUnderruns) }\n"
+        "                        VRow { label: \"Capture recoveries\"; hint: \"Audio clock resets and endpoint retries\"; value: String(veyra.captureAudioResets + veyra.captureAudioEndpointRetries) }\n"
+        "                        VRow { label: \"Output fallback\"; hint: veyra.audioOutputFallback ? \"Selected endpoint unavailable; using Windows default\" : \"Using selected endpoint\"; value: veyra.audioOutputFallback ? \"Fallback\" : \"Normal\" }\n"
+        "                        VButton { text: \"Refresh audio devices\"; onClicked: veyra.refreshAudioDevices() }\n"
+        "                    }\n"
+        "                    // KLYSTRAL_AUDIO_HEALTH_UI",
+        "KLYSTRAL_AUDIO_HEALTH_UI",
+    ),
+)
+
 
 def update(text: str, old: str, new: str, marker: str) -> str:
     if marker in text:
@@ -76,6 +146,21 @@ def run(root: Path, check: bool) -> int:
     )
     errors = []
     for relative, old, new, marker in patches:
+        path = root / relative
+        if not path.is_file():
+            errors.append(f"missing source file: {relative}")
+            continue
+        text = path.read_text(encoding="utf-8")
+        updated = update(text, old, new, marker)
+        if updated == text and marker not in text:
+            errors.append(f"patch was not applied: {marker}")
+        if not check and updated != text:
+            original = path.read_bytes()
+            newline = "\r\n" if b"\r\n" in original else "\n"
+            path.write_bytes(updated.replace("\r\n", "\n").replace("\n", newline).encode("utf-8"))
+        if marker not in updated:
+            errors.append(f"patch output missing: {marker}")
+    for relative, old, new, marker in HEALTH_PATCHES:
         path = root / relative
         if not path.is_file():
             errors.append(f"missing source file: {relative}")

@@ -33,6 +33,126 @@ HDR_STATUS_ROW = (
     '                        }'
 )
 
+DISPLAY_SERVICE_HEADER_OLD = '    uint64_t invalidate(const char* reason);\n    uint64_t generation()const;'
+DISPLAY_SERVICE_HEADER_NEW = (
+    '    uint64_t invalidate(const char* reason);\n'
+    '    uint64_t generation()const;\n'
+    '    // DXGI factories become stale when Advanced Color capabilities change.\n'
+    '    // Call on the playback worker, never from a QML binding.\n'
+    '    bool refreshIfDxgiFactoryStale();'
+)
+DISPLAY_SERVICE_TEST_CTOR_OLD = (
+    '    DisplayStateService(Query,MonitorOf,std::chrono::milliseconds retryDelay=std::chrono::seconds(2));'
+)
+DISPLAY_SERVICE_TEST_CTOR_NEW = (
+    '    using FactoryStaleProbe=std::function<bool()>;\n'
+    '    DisplayStateService(Query,MonitorOf,std::chrono::milliseconds retryDelay=std::chrono::seconds(2),\n'
+    '                        FactoryStaleProbe factoryStaleProbe={});'
+)
+DISPLAY_SERVICE_MEMBER_OLD = '    std::chrono::milliseconds retryDelay_;\n    mutable std::mutex mutex_;'
+DISPLAY_SERVICE_MEMBER_NEW = (
+    '    std::chrono::milliseconds retryDelay_;\n'
+    '    FactoryStaleProbe factoryStaleProbe_;\n'
+    '    mutable std::mutex mutex_;'
+)
+DISPLAY_SERVICE_INCLUDE_OLD = '#include <algorithm>\n#include <exception>'
+DISPLAY_SERVICE_INCLUDE_NEW = '#include <algorithm>\n#include <dxgi1_6.h>\n#include <wrl/client.h>\n#include <exception>'
+DISPLAY_SERVICE_FACTORY_OLD = (
+    'std::string monitorName(HMONITOR monitor){return std::format("0x{:X}",reinterpret_cast<uintptr_t>(monitor));}\n}'
+)
+DISPLAY_SERVICE_FACTORY_NEW = (
+    'std::string monitorName(HMONITOR monitor){return std::format("0x{:X}",reinterpret_cast<uintptr_t>(monitor));}\n'
+    '// KLYSTRAL_DXGI_COLOR_CAPABILITY_WATCH\n'
+    '// A windowed Win32 app cannot rely on WM_DISPLAYCHANGE for Windows HDR\n'
+    '// toggles. IsCurrent is a cheap read; a stale factory requires a fresh\n'
+    '// output description before the next graph chooses SDR or HDR.\n'
+    'bool dxgiFactoryStale(){\n'
+    '    static std::mutex probeMutex;\n'
+    '    static Microsoft::WRL::ComPtr<IDXGIFactory1> factory;\n'
+    '    std::lock_guard lock(probeMutex);\n'
+    '    if(!factory){\n'
+    '        if(FAILED(CreateDXGIFactory1(IID_PPV_ARGS(factory.GetAddressOf()))))\n'
+    '            veyra::log::warn("display-color","DXGI factory creation failed; retaining the last known display state");\n'
+    '        return false;\n'
+    '    }\n'
+    '    if(factory->IsCurrent())return false;\n'
+    '    Microsoft::WRL::ComPtr<IDXGIFactory1> fresh;\n'
+    '    if(SUCCEEDED(CreateDXGIFactory1(IID_PPV_ARGS(fresh.GetAddressOf()))))factory=std::move(fresh);\n'
+    '    else{factory.Reset();veyra::log::warn("display-color","DXGI factory refresh failed; retrying on the next check");}\n'
+    '    return true;\n'
+    '}\n'
+    '}'
+)
+DISPLAY_SERVICE_CTOR_OLD = (
+    'DisplayStateService::DisplayStateService()\n'
+    '    :DisplayStateService(&DisplayStateService::queryDisplayState,[](HWND window){return MonitorFromWindow(window,MONITOR_DEFAULTTONEAREST);}){}\n'
+    'DisplayStateService::DisplayStateService(Query query,MonitorOf monitorOf,std::chrono::milliseconds retryDelay)\n'
+    '    :query_(std::move(query)),monitorOf_(std::move(monitorOf)),retryDelay_(retryDelay){}'
+)
+DISPLAY_SERVICE_CTOR_NEW = (
+    'DisplayStateService::DisplayStateService()\n'
+    '    :DisplayStateService(&DisplayStateService::queryDisplayState,[](HWND window){return MonitorFromWindow(window,MONITOR_DEFAULTTONEAREST);},\n'
+    '                         std::chrono::seconds(2),&dxgiFactoryStale){}\n'
+    'DisplayStateService::DisplayStateService(Query query,MonitorOf monitorOf,std::chrono::milliseconds retryDelay,FactoryStaleProbe factoryStaleProbe)\n'
+    '    :query_(std::move(query)),monitorOf_(std::move(monitorOf)),retryDelay_(retryDelay),factoryStaleProbe_(std::move(factoryStaleProbe)){}\n'
+    'bool DisplayStateService::refreshIfDxgiFactoryStale(){\n'
+    '    if(!factoryStaleProbe_||!factoryStaleProbe_())return false;\n'
+    '    invalidate("dxgi-factory-stale");\n'
+    '    return true;\n'
+    '}'
+)
+ENGINE_HDR_CHECK_OLD = (
+    '                if((gd.hdrInput||options.settings.videoHdr.enabled)&&GetTickCount64()-hdrDisplayCheck>250){\n'
+    '                    hdrDisplayCheck=GetTickCount64();\n'
+    '                    const HMONITOR target=displayStates_.monitorOf(window);\n'
+    '                    if(const auto known=displayStates_.state(target);known&&known->serial!=hdrDisplaySerial){'
+)
+ENGINE_HDR_CHECK_NEW = (
+    '                if(GetTickCount64()-hdrDisplayCheck>250){\n'
+    '                    hdrDisplayCheck=GetTickCount64();\n'
+    '                    // KLYSTRAL_DXGI_HDR_REFRESH: detect HDR capability toggles\n'
+    '                    // even when Windows sends no display-change message.\n'
+    '                    if(displayStates_.refreshIfDxgiFactoryStale())displayStates_.request(window,"dxgi-factory-stale");\n'
+    '                    if(gd.hdrInput||options.settings.videoHdr.enabled){\n'
+    '                    displayStates_.request(window,"hdr-monitor");\n'
+    '                    const HMONITOR target=displayStates_.monitorOf(window);\n'
+    '                    if(const auto known=displayStates_.state(target);known&&known->serial!=hdrDisplaySerial){'
+)
+ENGINE_HDR_CHECK_END_OLD = (
+    '                        if(native!=gd.hdrOutput){std::lock_guard lock(mutex_);if(desired_.revision==options.settings.revision){desired_.revision=++nextRevision_;snapshot_.desired=desired_;snapshot_.applying=true;}}\n'
+    '                    }\n'
+    '                }\n'
+    '                if(audioStarted)publishAudioStatus();'
+)
+ENGINE_HDR_CHECK_END_NEW = (
+    '                        if(native!=gd.hdrOutput){std::lock_guard lock(mutex_);if(desired_.revision==options.settings.revision){desired_.revision=++nextRevision_;snapshot_.desired=desired_;snapshot_.applying=true;}}\n'
+    '                    }\n'
+    '                    }\n'
+    '                }\n'
+    '                if(audioStarted)publishAudioStatus();'
+)
+HDR_FACTORY_TEST_OLD = '        // Destruction waits for the running driver call, never for the queue.'
+HDR_FACTORY_TEST_NEW = (
+    '        // A stale DXGI factory starts a new display generation exactly once.\n'
+    '        {\n'
+    '            std::atomic<bool> staleFactory{false};\n'
+    '            DisplayStateService service(fakeQuery,monitorOf,std::chrono::milliseconds(50),\n'
+    '                [&]{return staleFactory.exchange(false);});\n'
+    '            service.request(windowA,"initial");auto initial=service.wait(monitorA,std::chrono::milliseconds(500));\n'
+    '            const auto generation=service.generation();\n'
+    '            staleFactory=true;\n'
+    '            check(initial&&service.refreshIfDxgiFactoryStale()&&service.generation()==generation+1,\n'
+    '                  "stale DXGI factory invalidates cached HDR capabilities");\n'
+    '            check(!service.refreshIfDxgiFactoryStale()&&service.generation()==generation+1,\n'
+    '                  "unchanged DXGI factory never starts a polling loop");\n'
+    '            service.request(windowA,"dxgi-factory-stale");\n'
+    '            auto refreshed=service.wait(monitorA,std::chrono::milliseconds(500));\n'
+    '            check(refreshed&&refreshed->generation==generation+1,\n'
+    '                  "stale DXGI factory re-queries the active monitor");\n'
+    '        }\n'
+    '        // Destruction waits for the running driver call, never for the queue.'
+)
+
 PATCHES = {
     "src/ui/bridge/Enhancement.cpp#state": (
         '    return {{"valid",c.peakValid},{"plausible",c.peakPlausible},{"peakNits",int(c.peakNits)},',
@@ -43,6 +163,33 @@ PATCHES = {
         HDR_OUTPUT_ROW,
         HDR_OUTPUT_ROW + "\n" + HDR_STATUS_ROW,
         "KLYSTRAL_HDR_DISPLAY_STATUS_ROW",
+    ),
+    "include/veyra/engine/DisplayStateService.h#factory-api": (
+        DISPLAY_SERVICE_HEADER_OLD, DISPLAY_SERVICE_HEADER_NEW, "KLYSTRAL_DXGI_FACTORY_API",
+    ),
+    "include/veyra/engine/DisplayStateService.h#factory-constructor": (
+        DISPLAY_SERVICE_TEST_CTOR_OLD, DISPLAY_SERVICE_TEST_CTOR_NEW, "KLYSTRAL_DXGI_FACTORY_TEST_INJECTION",
+    ),
+    "include/veyra/engine/DisplayStateService.h#factory-member": (
+        DISPLAY_SERVICE_MEMBER_OLD, DISPLAY_SERVICE_MEMBER_NEW, "KLYSTRAL_DXGI_FACTORY_MEMBER",
+    ),
+    "src/engine/DisplayStateService.cpp#include": (
+        DISPLAY_SERVICE_INCLUDE_OLD, DISPLAY_SERVICE_INCLUDE_NEW, "KLYSTRAL_DXGI_FACTORY_INCLUDE",
+    ),
+    "src/engine/DisplayStateService.cpp#factory": (
+        DISPLAY_SERVICE_FACTORY_OLD, DISPLAY_SERVICE_FACTORY_NEW, "KLYSTRAL_DXGI_COLOR_CAPABILITY_WATCH",
+    ),
+    "src/engine/DisplayStateService.cpp#constructor": (
+        DISPLAY_SERVICE_CTOR_OLD, DISPLAY_SERVICE_CTOR_NEW, "KLYSTRAL_DXGI_FACTORY_CONSTRUCTOR",
+    ),
+    "src/engine/EngineController.cpp#hdr-check-begin": (
+        ENGINE_HDR_CHECK_OLD, ENGINE_HDR_CHECK_NEW, "KLYSTRAL_DXGI_HDR_REFRESH",
+    ),
+    "src/engine/EngineController.cpp#hdr-check-end": (
+        ENGINE_HDR_CHECK_END_OLD, ENGINE_HDR_CHECK_END_NEW, "KLYSTRAL_DXGI_HDR_CHECK_END",
+    ),
+    "tests/unit/AsyncDisplayQueryTests.cpp#factory": (
+        HDR_FACTORY_TEST_OLD, HDR_FACTORY_TEST_NEW, "KLYSTRAL_DXGI_FACTORY_TEST",
     ),
 }
 

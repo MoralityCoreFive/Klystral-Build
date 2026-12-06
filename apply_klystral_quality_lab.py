@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Add matched-frame screenshot comparison and image-quality metrics."""
+"""Add matched-frame comparison, guided pair capture and image-quality metrics."""
 from __future__ import annotations
 
 import argparse
@@ -11,27 +11,40 @@ PATCHES = {
         (
             '    Q_PROPERTY(QString lastScreenshot READ lastScreenshot NOTIFY preferencesChanged)',
             '    Q_PROPERTY(QString lastScreenshot READ lastScreenshot NOTIFY preferencesChanged)\n'
-            '    Q_PROPERTY(QVariantMap qualityComparison READ qualityComparison NOTIFY qualityComparisonChanged)',
+            '    Q_PROPERTY(QVariantMap qualityComparison READ qualityComparison NOTIFY qualityComparisonChanged)\n'
+            '    Q_PROPERTY(QVariantMap qualityCapturePair READ qualityCapturePair NOTIFY qualityCapturePairChanged)',
             "KLYSTRAL_QUALITY_LAB_PROPERTY",
         ),
         (
             '    Q_INVOKABLE bool takeScreenshot();',
             '    Q_INVOKABLE bool takeScreenshot();\n'
             '    Q_INVOKABLE bool compareScreenshotFiles();\n'
+            '    Q_INVOKABLE bool captureQualityReference();\n'
+            '    Q_INVOKABLE bool captureQualityProcessed();\n'
+            '    Q_INVOKABLE bool compareCapturedQualityPair();\n'
+            '    Q_INVOKABLE void clearQualityCapturePair();\n'
             '    Q_INVOKABLE bool saveQualityComparisonReport();',
             "KLYSTRAL_QUALITY_LAB_METHODS",
         ),
         (
             '    QString lastScreenshot() const;',
             '    QString lastScreenshot() const;\n'
-            '    QVariantMap qualityComparison() const;',
+            '    QVariantMap qualityComparison() const;\n'
+            '    QVariantMap qualityCapturePair() const;',
             "KLYSTRAL_QUALITY_LAB_GETTER",
         ),
         (
             '    void settingsChanged();',
             '    void settingsChanged();\n'
-            '    void qualityComparisonChanged();',
+            '    void qualityComparisonChanged();\n'
+            '    void qualityCapturePairChanged();',
             "KLYSTRAL_QUALITY_LAB_SIGNAL",
+        ),
+        (
+            '    bool screenshotBusy() const;',
+            '    bool screenshotBusy() const;\n'
+            '    bool compareScreenshotPair(const QString& referencePath, const QString& processedPath);',
+            "KLYSTRAL_QUALITY_LAB_COMPARE_HELPER",
         ),
     ],
     "src/ui/QmlPlayerBridge_p.h": [
@@ -39,11 +52,20 @@ PATCHES = {
             '    QString lastScreenshot;',
             '    QString lastScreenshot;\n'
             '    QVariantMap qualityComparison;\n'
-            '    QVariantMap pendingScreenshotMetadata;',
+            '    QVariantMap pendingScreenshotMetadata;\n'
+            '    QVariantMap qualityCapturePair;\n'
+            '    QString qualityPairId, qualityPairReferencePath, qualityPairProcessedPath;\n'
+            '    quint64 qualityPairSession=0;\n'
+            '    qint64 qualityPairPositionUs=0;',
             "KLYSTRAL_QUALITY_LAB_STATE",
         ),
     ],
     "src/ui/bridge/Playback.cpp": [
+        (
+            'QStringLiteral("veyra-%1.png")',
+            'QStringLiteral("klystral-%1.png")',
+            "KLYSTRAL_SCREENSHOT_FILENAME",
+        ),
         (
             '#include "veyra/ui/NetworkHistory.h"',
             '#include "veyra/ui/NetworkHistory.h"\n'
@@ -52,7 +74,8 @@ PATCHES = {
             '#include <QJsonArray>\n'
             '#include <QJsonDocument>\n'
             '#include <QJsonObject>\n'
-            '#include <QSaveFile>',
+            '#include <QSaveFile>\n'
+            '#include <QUuid>',
             "KLYSTRAL_QUALITY_LAB_INCLUDES",
         ),
         (
@@ -79,7 +102,81 @@ PATCHES = {
         ),
         (
             '// ---- network / server playback (#48) ------------------------------------------------',
-            '''QVariantMap QmlPlayerBridge::qualityComparison() const {
+            '''QVariantMap QmlPlayerBridge::qualityCapturePair() const {
+    return impl_->qualityCapturePair;
+}
+
+bool QmlPlayerBridge::captureQualityReference() {
+    if (!hasSource() || impl_->snapshot.transport != engine::TransportState::Paused) {
+        emit notice(tr("Pause playback before capturing a Quality Lab reference."), true);
+        return false;
+    }
+    if (screenshotBusy()) {
+        emit notice(tr("Wait for the current image export to finish first."), true);
+        return false;
+    }
+    impl_->qualityPairId = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    impl_->qualityPairReferencePath.clear();
+    impl_->qualityPairProcessedPath.clear();
+    impl_->qualityPairSession = impl_->snapshot.sessionId;
+    impl_->qualityPairPositionUs = qint64(std::llround(impl_->snapshot.position * 1000000.0));
+    impl_->qualityCapturePair = {{QStringLiteral("state"), QStringLiteral("reference-pending")},
+        {QStringLiteral("message"), tr("Capturing the reference frame…")}};
+    if (!takeScreenshot()) {
+        clearQualityCapturePair();
+        return false;
+    }
+    impl_->pendingScreenshotMetadata.insert(QStringLiteral("qualityPairId"), impl_->qualityPairId);
+    impl_->pendingScreenshotMetadata.insert(QStringLiteral("qualityPairRole"), QStringLiteral("reference"));
+    emit qualityCapturePairChanged();
+    return true;
+}
+
+bool QmlPlayerBridge::captureQualityProcessed() {
+    if (impl_->qualityCapturePair.value(QStringLiteral("state")).toString() != QStringLiteral("reference-ready") ||
+        impl_->qualityPairReferencePath.isEmpty()) {
+        emit notice(tr("Capture the reference frame first."), true);
+        return false;
+    }
+    const qint64 positionUs = qint64(std::llround(impl_->snapshot.position * 1000000.0));
+    if (!hasSource() || impl_->snapshot.transport != engine::TransportState::Paused ||
+        impl_->snapshot.sessionId != impl_->qualityPairSession || positionUs != impl_->qualityPairPositionUs) {
+        impl_->qualityCapturePair.insert(QStringLiteral("state"), QStringLiteral("stale"));
+        impl_->qualityCapturePair.insert(QStringLiteral("message"), tr("The source or playback position changed. Capture a new reference frame."));
+        emit qualityCapturePairChanged();
+        return false;
+    }
+    if (screenshotBusy()) {
+        emit notice(tr("Wait for the current image export to finish first."), true);
+        return false;
+    }
+    if (!takeScreenshot()) return false;
+    impl_->pendingScreenshotMetadata.insert(QStringLiteral("qualityPairId"), impl_->qualityPairId);
+    impl_->pendingScreenshotMetadata.insert(QStringLiteral("qualityPairRole"), QStringLiteral("processed"));
+    impl_->qualityCapturePair.insert(QStringLiteral("state"), QStringLiteral("processed-pending"));
+    impl_->qualityCapturePair.insert(QStringLiteral("message"), tr("Capturing the processed frame…"));
+    emit qualityCapturePairChanged();
+    return true;
+}
+
+bool QmlPlayerBridge::compareCapturedQualityPair() {
+    if (impl_->qualityCapturePair.value(QStringLiteral("state")).toString() != QStringLiteral("captured") ||
+        impl_->qualityPairReferencePath.isEmpty() || impl_->qualityPairProcessedPath.isEmpty()) return false;
+    return compareScreenshotPair(impl_->qualityPairReferencePath, impl_->qualityPairProcessedPath);
+}
+
+void QmlPlayerBridge::clearQualityCapturePair() {
+    impl_->qualityPairId.clear();
+    impl_->qualityPairReferencePath.clear();
+    impl_->qualityPairProcessedPath.clear();
+    impl_->qualityPairSession = 0;
+    impl_->qualityPairPositionUs = 0;
+    impl_->qualityCapturePair = {{QStringLiteral("state"), QStringLiteral("idle")},
+        {QStringLiteral("message"), QString{}}};
+    emit qualityCapturePairChanged();
+}
+
+QVariantMap QmlPlayerBridge::qualityComparison() const {
     return impl_->qualityComparison;
 }
 
@@ -89,7 +186,10 @@ bool QmlPlayerBridge::compareScreenshotFiles() {
     if (referencePath.isEmpty()) return false;
     const QString processedPath = QFileDialog::getOpenFileName(nullptr, tr("Select processed screenshot"), QFileInfo(referencePath).path(), filter);
     if (processedPath.isEmpty()) return false;
+    return compareScreenshotPair(referencePath, processedPath);
+}
 
+bool QmlPlayerBridge::compareScreenshotPair(const QString& referencePath, const QString& processedPath) {
     auto finishError = [&](const QString& message) {
         impl_->qualityComparison = {{QStringLiteral("ok"), false}, {QStringLiteral("message"), message}};
         emit qualityComparisonChanged();
@@ -109,6 +209,14 @@ bool QmlPlayerBridge::compareScreenshotFiles() {
     QVariantMap referenceMeta, processedMeta;
     if (!readMeta(referencePath, &referenceMeta) || !readMeta(processedPath, &processedMeta))
         return finishError(tr("Both images must be Klystral screenshots with matching capture metadata. Pause the source, take the reference and processed screenshots at the same position, then compare them."));
+    const QString referencePairId=referenceMeta.value(QStringLiteral("qualityPairId")).toString();
+    const QString processedPairId=processedMeta.value(QStringLiteral("qualityPairId")).toString();
+    if(!referencePairId.isEmpty()||!processedPairId.isEmpty()){
+        if(referencePairId.isEmpty()||referencePairId!=processedPairId||
+           referenceMeta.value(QStringLiteral("qualityPairRole")).toString()!=QStringLiteral("reference")||
+           processedMeta.value(QStringLiteral("qualityPairRole")).toString()!=QStringLiteral("processed"))
+            return finishError(tr("The selected images are not the reference and processed frames from the same capture pair."));
+    }
     const auto same = [&](const QString& key) { return referenceMeta.value(key) == processedMeta.value(key); };
     if (!referenceMeta.value(QStringLiteral("paused")).toBool() || !processedMeta.value(QStringLiteral("paused")).toBool() ||
         !same(QStringLiteral("sourceSession")) || !same(QStringLiteral("positionUs")) ||
@@ -213,6 +321,7 @@ bool QmlPlayerBridge::compareScreenshotFiles() {
         {QStringLiteral("processedSha256"), processedHash},
         {QStringLiteral("sourceSession"), referenceMeta.value(QStringLiteral("sourceSession"))},
         {QStringLiteral("positionUs"), referenceMeta.value(QStringLiteral("positionUs"))},
+        {QStringLiteral("capturePairId"), referencePairId},
         {QStringLiteral("sourceHdrLabel"), referenceMeta.value(QStringLiteral("sourceHdrLabel"))},
         {QStringLiteral("colorPath"), referenceMeta.value(QStringLiteral("colorPath"))},
         {QStringLiteral("sourceWidth"), referenceMeta.value(QStringLiteral("sourceWidth"))},
@@ -256,6 +365,7 @@ bool QmlPlayerBridge::saveQualityComparisonReport() {
             '            veyra::log::info("ui-screenshot","saved path="+written.toStdString());',
             '''            i.lastScreenshot=written;
             QFile captured(written);
+            bool sidecarWritten=false;
             if (captured.open(QIODevice::ReadOnly)) {
                 QCryptographicHash hash(QCryptographicHash::Sha256);
                 while (!captured.atEnd()) {
@@ -270,8 +380,27 @@ bool QmlPlayerBridge::saveQualityComparisonReport() {
                 QSaveFile sidecar(written + QStringLiteral(".klystral.json"));
                 if (sidecar.open(QIODevice::WriteOnly)) {
                     const QByteArray bytes = QJsonDocument(QJsonObject::fromVariantMap(metadata)).toJson(QJsonDocument::Indented);
-                    if (sidecar.write(bytes) == bytes.size()) sidecar.commit();
+                    sidecarWritten = sidecar.write(bytes) == bytes.size() && sidecar.commit();
                 }
+            }
+            const QString pairId=i.pendingScreenshotMetadata.value(QStringLiteral("qualityPairId")).toString();
+            const QString pairRole=i.pendingScreenshotMetadata.value(QStringLiteral("qualityPairRole")).toString();
+            if(!pairId.isEmpty()&&pairId==i.qualityPairId){
+                if(!sidecarWritten){
+                    i.qualityCapturePair.insert(QStringLiteral("state"),QStringLiteral("failed"));
+                    i.qualityCapturePair.insert(QStringLiteral("message"),tr("The matched capture metadata could not be saved. Capture a fresh pair."));
+                } else if(pairRole==QStringLiteral("reference")){
+                    i.qualityPairReferencePath=written;
+                    i.qualityCapturePair.insert(QStringLiteral("state"),QStringLiteral("reference-ready"));
+                    i.qualityCapturePair.insert(QStringLiteral("referenceName"),QFileInfo(written).fileName());
+                    i.qualityCapturePair.insert(QStringLiteral("message"),tr("Reference captured. Change processing settings without seeking, then capture the processed frame."));
+                } else if(pairRole==QStringLiteral("processed")){
+                    i.qualityPairProcessedPath=written;
+                    i.qualityCapturePair.insert(QStringLiteral("state"),QStringLiteral("captured"));
+                    i.qualityCapturePair.insert(QStringLiteral("processedName"),QFileInfo(written).fileName());
+                    i.qualityCapturePair.insert(QStringLiteral("message"),tr("Matched pair captured. Compare it when ready."));
+                }
+                emit qualityCapturePairChanged();
             }
             i.pendingScreenshotMetadata.clear();
             i.pendingScreenshot.clear();
@@ -312,6 +441,53 @@ bool QmlPlayerBridge::saveQualityComparisonReport() {
                         font.family: Theme.fontUi
                         font.pixelSize: Theme.fsBody
                         wrapMode: Text.WordWrap
+                    }
+                    VGroup {
+                        VH2 { text: qsTr("Capture a matched pair") }
+                        Text {
+                            Layout.fillWidth: true
+                            text: qsTr("Pause on one frame, capture the reference, change only the processing settings without seeking, then capture the processed frame. Klystral checks the source and position before comparing.")
+                            color: Theme.t2
+                            font.family: Theme.fontUi
+                            font.pixelSize: Theme.fsBody
+                            wrapMode: Text.WordWrap
+                        }
+                        VRow {
+                            label: qsTr("Reference frame")
+                            hint: veyra.qualityCapturePair.referenceName || ""
+                            VButton { text: qsTr("Capture reference"); onClicked: veyra.captureQualityReference() }
+                        }
+                        VRow {
+                            label: qsTr("Processed frame")
+                            hint: veyra.qualityCapturePair.processedName || ""
+                            VButton {
+                                enabled: veyra.qualityCapturePair.state === "reference-ready"
+                                text: qsTr("Capture processed")
+                                onClicked: veyra.captureQualityProcessed()
+                            }
+                        }
+                        Text {
+                            Layout.fillWidth: true
+                            visible: !!veyra.qualityCapturePair.message
+                            text: veyra.qualityCapturePair.message || ""
+                            color: veyra.qualityCapturePair.state === "stale" ? Theme.warn : Theme.t2
+                            font.family: Theme.fontUi
+                            font.pixelSize: Theme.fsBody
+                            wrapMode: Text.WordWrap
+                        }
+                        VRow {
+                            label: qsTr("Matched comparison")
+                            hint: qsTr("Captures are paired locally; image files stay in your screenshot folder.")
+                            Row {
+                                spacing: 6
+                                VButton {
+                                    enabled: veyra.qualityCapturePair.state === "captured"
+                                    text: qsTr("Compare captured pair")
+                                    onClicked: veyra.compareCapturedQualityPair()
+                                }
+                                VButton { text: qsTr("Clear pair"); onClicked: veyra.clearQualityCapturePair() }
+                            }
+                        }
                     }
                     VGroup {
                         VH2 { text: qsTr("Matched-frame comparison") }

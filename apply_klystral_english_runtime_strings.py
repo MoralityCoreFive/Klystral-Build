@@ -47,6 +47,145 @@ REWRITES = {
     "src/ui/QmlPlayerBridge.cpp": [
         ("veyra_qml_ui.exe", "Klystral.Player.exe"),
     ],
+    "include/veyra/base/PortableFiles.h": [
+        ("inline HANDLE openRunLock(const std::filesystem::path& root) {",
+         "inline bool englishUiPreference(const std::filesystem::path& profile) {\n"
+         "    const auto preferences = profile / L\"qml-preferences.v1.json\";\n"
+         "    if (plainPath(preferences, false)) {\n"
+         "        const auto data = readSmallFile(preferences, 64 * 1024);\n"
+         "        const auto key = data.find(\"\\\"language\\\"\");\n"
+         "        if (key != std::string::npos) {\n"
+         "            const auto colon = data.find(':', key + 10);\n"
+         "            const auto start = colon == std::string::npos ? colon : data.find('\\\"', colon + 1);\n"
+         "            const auto end = start == std::string::npos ? start : data.find('\\\"', start + 1);\n"
+         "            if (end != std::string::npos) {\n"
+         "                const auto language = data.substr(start + 1, end - start - 1);\n"
+         "                if (language.rfind(\"en\", 0) == 0) return true;\n"
+         "                if (!language.empty() && language != \"auto\") return false;\n"
+         "            }\n"
+         "        }\n"
+         "    }\n"
+         "    wchar_t locale[LOCALE_NAME_MAX_LENGTH]{};\n"
+         "    return GetUserDefaultLocaleName(locale, LOCALE_NAME_MAX_LENGTH)\n"
+         "        && locale[0] == L'e' && locale[1] == L'n' && (locale[2] == L'-' || locale[2] == L'\\0');\n"
+         "}\n\n"
+         "inline HANDLE openRunLock(const std::filesystem::path& root) {"),
+    ],
+    "apps/veyra-qml/main.cpp": [
+        ("std::wstring message = chinese + L\"\\n\" + english;",
+         "std::wstring message = ui::i18n::current() == QStringLiteral(\"en\") ? english : chinese + L\"\\n\" + english;"),
+        ("if (!detail.empty()) message += L\"\\n\\n\" + QString::fromUtf8(detail.data(), int(detail.size())).toStdWString();",
+         "if (!detail.empty()) {\n"
+         "        auto detailText = QString::fromUtf8(detail.data(), int(detail.size()));\n"
+         "        bool containsHan = false;\n"
+         "        for (const QChar character : detailText)\n"
+         "            if (character.unicode() >= 0x3400 && character.unicode() <= 0x9fff) { containsHan = true; break; }\n"
+         "        if (ui::i18n::current() == QStringLiteral(\"en\") && containsHan)\n"
+         "            detailText = QStringLiteral(\"Additional details are available in the diagnostic log.\");\n"
+         "        message += L\"\\n\\n\" + detailText.toStdWString();\n"
+         "}"),
+        ("if (!logPath.empty()) message += /* i18n: bilingual */ L\"\\n\\n日志文件 / Log file:\\n\" + logPath.wstring();",
+         "if (!logPath.empty()) message += L\"\\n\\n\" + ui::i18n::text(QStringLiteral(\"诊断文件\")).toStdWString() + L\":\\n\" + logPath.wstring();"),
+        ("#include \"veyra/base/PortableLayout.h\"", "#include \"veyra/base/PortableFiles.h\""),
+        ("ui::i18n::apply(ui::i18n::resolve(saved.value(QStringLiteral(\"language\")).toString()));",
+         "const auto interfaceLanguage = ui::i18n::resolve(saved.value(QStringLiteral(\"language\")).toString());\n"
+         "        gEnglishUi = interfaceLanguage == QStringLiteral(\"en\");\n"
+         "        ui::i18n::apply(interfaceLanguage);"),
+        ("HWND g_video = nullptr;", "HWND g_video = nullptr;\nbool gEnglishUi = false;"),
+        ("if (!root.empty()) {\n                int count = 0;",
+         "if (!root.empty()) {\n                gEnglishUi = portable::englishUiPreference(root / L\"runtime_local\" / L\"user-data-2.0.0\");\n"
+         "                int count = 0;"),
+        ("                const auto launcherPath = root / portable::launcherName;",
+         "                auto dataDirectory = root / L\"runtime_local\" / L\"user-data-2.0.0\";\n"
+         "                for (qsizetype i = 0; i + 1 < args.size(); ++i)\n"
+         "                    if (args[i] == QStringLiteral(\"--data-dir\")) dataDirectory = args[i + 1].toStdWString();\n"
+         "                gEnglishUi = portable::englishUiPreference(dataDirectory);\n"
+         "                const auto launcherPath = root / portable::launcherName;"),
+        ("                const std::wstring message = /* i18n: bilingual */ L\"无法启动根目录的 Klystral.exe，可能已被删除或被安全软件拦截。\\n请检查 Windows 安全中心的保护历史记录，或使用官方安装包修复。\\n\\n\"\n"
+         "                    L\"Could not start Klystral.exe. It may be missing or blocked by security software. Check Protection history or repair with the official installer.\\n\\n\"\n"
+         "                    + launcherPath.wstring();",
+         "                const std::wstring message = gEnglishUi\n"
+         "                    ? L\"Could not start Klystral.exe. It may be missing or blocked by security software. Check Protection history or repair with the official installer.\\n\\n\"\n"
+         "                    : /* i18n: bilingual */ L\"无法启动根目录的 Klystral.exe，可能已被删除或被安全软件拦截。\\n请检查 Windows 安全中心的保护历史记录，或使用官方安装包修复。\\n\\n\"\n"
+         "                      L\"Could not start Klystral.exe. It may be missing or blocked by security software. Check Protection history or repair with the official installer.\\n\\n\"\n"
+         "                    + launcherPath.wstring();"),
+        ("    MessageBoxW(nullptr, L\"设置已保存，但自动重启失败。请重新打开软件。\\nSettings saved. Automatic restart failed; please reopen Klystral.\",\n"
+         "                L\"Klystral\", MB_OK | MB_ICONERROR | MB_SETFOREGROUND | MB_TOPMOST);",
+         "    const wchar_t* message = gEnglishUi\n"
+         "        ? L\"Settings saved. Automatic restart failed; please reopen Klystral.\"\n"
+         "        : L\"设置已保存，但自动重启失败。请重新打开软件。\\nSettings saved. Automatic restart failed; please reopen Klystral.\";\n"
+         "    MessageBoxW(nullptr, message, L\"Klystral\", MB_OK | MB_ICONERROR | MB_SETFOREGROUND | MB_TOPMOST);"),
+    ],
+    "apps/veyra-portable/Launcher.cpp": [
+        ("namespace fs = std::filesystem;",
+         "namespace fs = std::filesystem;\n\n"
+         "bool gEnglishUi = false;\n\n"
+         "std::wstring localizedPair(std::wstring_view chinese, std::wstring_view english) {\n"
+         "    return gEnglishUi ? std::wstring(english) : std::wstring(chinese) + L\"\\n\" + std::wstring(english);\n"
+         "}"),
+        ("std::wstring message = std::wstring(wording.chinese) + L\"\\n\" + wording.english;",
+         "std::wstring message = gEnglishUi ? wording.english : std::wstring(wording.chinese) + L\"\\n\" + wording.english;"),
+        ("        message += L\"\\n\" + std::format(launcherText::windowsError, failure.code)\n"
+         "            + L\" / Windows error \" + std::to_wstring(failure.code);\n"
+         "        if (!system.empty()) message += L\"\\n\" + system;",
+         "        message += gEnglishUi ? L\"\\nWindows error \" + std::to_wstring(failure.code)\n"
+         "            : L\"\\n\" + std::format(launcherText::windowsError, failure.code)\n"
+         "              + L\" / Windows error \" + std::to_wstring(failure.code);\n"
+         "        if (!gEnglishUi && !system.empty()) message += L\"\\n\" + system;"),
+        ("    if (advice) message += L\"\\n\\n\" + std::wstring(advice) + L\"\\n\" + english;",
+         "    if (advice) message += gEnglishUi ? L\"\\n\\n\" + std::wstring(english)\n"
+         "        : L\"\\n\\n\" + std::wstring(advice) + L\"\\n\" + english;"),
+        ("    if (!diagnostic.empty()) message += L\"\\n\\n\" + std::wstring(launcherText::logPath) + L\" / Diagnostic log\\n\" + diagnostic.native();",
+         "    if (!diagnostic.empty()) message += gEnglishUi ? L\"\\n\\nDiagnostic log:\\n\" + diagnostic.native()\n"
+         "        : L\"\\n\\n\" + std::wstring(launcherText::logPath) + L\" / Diagnostic log\\n\" + diagnostic.native();"),
+        ("    if (!dump.empty()) message += L\"\\n\\n反馈时请附上以下转储文件。\\nAttach this dump when reporting the issue.\\n\" + dump.wstring();",
+         "    if (!dump.empty()) message += gEnglishUi ? L\"\\n\\nAttach this dump when reporting the issue.\\n\" + dump.wstring()\n"
+         "        : L\"\\n\\n反馈时请附上以下转储文件。\\nAttach this dump when reporting the issue.\\n\" + dump.wstring();"),
+        ("        message = identifier\n"
+         "            + L\" 仍未退出，Windows 可能还在等待设备操作结束。如果使用 USB 采集卡，请重新插拔后再打开；必要时请在任务管理器中检查并结束该进程，问题仍在时请重启电脑。\\n\\n\"\n"
+         "            + identifier + L\" has not exited. Windows may still be waiting for a device operation. \"\n"
+         "              L\"If you use a USB capture card, reconnect it and open Klystral again; otherwise check and end this process in Task Manager, or restart Windows if the problem persists.\";",
+         "        message = localizedPair(\n"
+         "            identifier + L\" 仍未退出，Windows 可能还在等待设备操作结束。如果使用 USB 采集卡，请重新插拔后再打开；必要时请在任务管理器中检查并结束该进程，问题仍在时请重启电脑。\",\n"
+         "            identifier + L\" has not exited. Windows may still be waiting for a device operation. If you use a USB capture card, reconnect it and open Klystral again; otherwise check and end this process in Task Manager, or restart Windows if the problem persists.\");"),
+        ("        message = identifier\n"
+         "            + L\" 未响应。请在任务管理器中检查并结束该进程，然后重新打开 Klystral。\\n\\n\"\n"
+         "            + identifier + L\" is not responding. Check and end this process in Task Manager, then open Klystral again.\";",
+         "        message = localizedPair(\n"
+         "            identifier + L\" 未响应。请在任务管理器中检查并结束该进程，然后重新打开 Klystral。\",\n"
+         "            identifier + L\" is not responding. Check and end this process in Task Manager, then open Klystral again.\");"),
+        ("        message = L\"Klystral 正在打开或退出。请稍候再试。\\nKlystral is starting or closing. Wait a moment and try again.\";",
+         "        message = localizedPair(L\"Klystral 正在打开或退出。请稍候再试。\", L\"Klystral is starting or closing. Wait a moment and try again.\");"),
+        ("        message = L\"Klystral 已经打开。请切换到原窗口继续使用。\\nKlystral is already open. Switch to its window to continue.\";",
+         "        message = localizedPair(L\"Klystral 已经打开。请切换到原窗口继续使用。\", L\"Klystral is already open. Switch to its window to continue.\");"),
+        ("    if (packageFlavor(root).empty() || !plainPath(root / versionState, false))\n"
+         "        return showError(L\"便携包文件不完整，请重新解压。\\nExtract the complete Klystral portable ZIP.\");",
+         "    gEnglishUi = englishUiPreference(root / L\"runtime_local\" / L\"user-data-2.0.0\");\n"
+         "    if (packageFlavor(root).empty() || !plainPath(root / versionState, false))\n"
+         "        return showError(localizedPair(L\"便携包文件不完整，请重新解压。\", L\"Extract the complete Klystral portable ZIP.\").c_str());"),
+        ("    const auto profile = resolveProfile(root, versions, initialArgs);",
+         "    const auto profile = resolveProfile(root, versions, initialArgs);\n"
+         "    gEnglishUi = englishUiPreference(profile);"),
+        ("    if (lockError == ERROR_SHARING_VIOLATION)\n"
+         "        return showError(L\"这份 Klystral 正在运行或更新。\\nThis copy of Klystral is running or updating.\");",
+         "    if (lockError == ERROR_SHARING_VIOLATION)\n"
+         "        return showError(localizedPair(L\"这份 Klystral 正在运行或更新。\", L\"This copy of Klystral is running or updating.\").c_str());"),
+        ("    if (state.current.empty()) return showError(L\"便携包版本记录损坏。\\nInvalid Klystral version record.\");",
+         "    if (state.current.empty()) return showError(localizedPair(L\"便携包版本记录损坏。\", L\"Invalid Klystral version record.\").c_str());"),
+        ("        return showError(L\"没有可恢复的版本。\\nNo previous version is available.\");",
+         "        return showError(localizedPair(L\"没有可恢复的版本。\", L\"No previous version is available.\").c_str());"),
+    ],
+    "apps/veyra-portable/UpdateWorker.cpp": [
+        ("    MessageBoxW(nullptr, L\"Klystral 未能自动重启，请再次打开 Klystral。\\nKlystral could not restart. Please open Klystral again.\",\n"
+         "                L\"Klystral\", MB_OK | MB_ICONWARNING);",
+         "    auto profile = root / L\"runtime_local\" / L\"user-data-2.0.0\";\n"
+         "    for (qsizetype i = 0; i + 1 < arguments.size(); ++i)\n"
+         "        if (arguments[i] == QStringLiteral(\"--data-dir\")) profile = arguments[i + 1].toStdWString();\n"
+         "    const wchar_t* message = englishUiPreference(profile)\n"
+         "        ? L\"Klystral could not restart automatically. Please open Klystral again.\"\n"
+         "        : L\"Klystral 未能自动重启，请再次打开 Klystral。\\nKlystral could not restart. Please open Klystral again.\";\n"
+         "    MessageBoxW(nullptr, message, L\"Klystral\", MB_OK | MB_ICONWARNING);"),
+    ],
 }
 
 ENGLISH = {
@@ -90,6 +229,15 @@ ENGLISH = {
     "检测中": "Checking",
     "刷新状态": "Refresh status",
     "打开 Windows 显示设置": "Open Windows display settings",
+    "Klystral诊断_%1": "Klystral-Diagnostics_%1",
+    "Klystral诊断_%1-%2": "Klystral-Diagnostics_%1-%2",
+    "日本語": "Japanese",
+    "直播伴侣.exe": "Douyin Live Companion.exe",
+    "简": "Simplified",
+    "简体中文": "Chinese (Simplified)",
+    "繁": "Traditional",
+    "繁體中文": "Chinese (Traditional)",
+    "诊断": "Diagnostics",
 }
 
 
@@ -166,6 +314,10 @@ def coverage_errors(root: Path) -> list[str]:
         row = next((candidate for candidate in candidates if candidate and candidate.get("en", "").strip()), None)
         if not row or not row.get("en", "").strip():
             errors.append(f"no English translation for {key[0]!r} ({location})")
+    for index, row in enumerate(data.get("entries", []), start=1):
+        english = row.get("en", "")
+        if isinstance(english, str) and any("\u3400" <= character <= "\u9fff" for character in english):
+            errors.append(f"Chinese characters remain in English catalog entry {index}: {row.get('zh', '')!r}")
     return errors
 
 

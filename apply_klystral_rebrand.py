@@ -84,6 +84,40 @@ def replace_text(path: Path, pairs: list[tuple[str, str]]) -> None:
     write(path, value)
 
 
+def patch_portable_update_signer(path: Path) -> None:
+    value = read(path)
+    parser_old = '        ("sign", sign, ("nvidia", "amd", "key", "openssl")),\n'
+    parser_new = '        ("sign", sign, ("key", "openssl")),\n'
+    if value.count(parser_old) != 1:
+        raise RuntimeError("Could not safely update the portable update signer arguments")
+    value = value.replace(parser_old, parser_new, 1)
+    rows_old = '''    rows = [inspect_bundle(path, args.version, flavor, args.test, public_der[12:].hex())
+            for path, flavor in zip((args.nvidia, args.amd), FLAVORS, strict=True)]
+'''
+    rows_new = '''    packages = []
+    flavors = set()
+    for spec in args.package:
+        flavor, separator, filename = spec.partition("=")
+        if not separator or flavor not in FLAVORS or not filename or flavor in flavors:
+            raise ValueError("--package must be a unique FLAVOR=ZIP entry for NVIDIA or AMD")
+        flavors.add(flavor)
+        packages.append((Path(filename), flavor))
+    if "NVIDIA" not in flavors:
+        raise ValueError("a stable Klystral update feed must include the NVIDIA package")
+    rows = [inspect_bundle(package_path, args.version, flavor, args.test, public_der[12:].hex())
+            for package_path, flavor in packages]
+'''
+    if value.count(rows_old) != 1:
+        raise RuntimeError("Could not safely update NVIDIA-only portable feed signing")
+    value = value.replace(rows_old, rows_new, 1)
+    flag_old = '    modes.choices["sign"].add_argument("--notes", type=Path)\n'
+    flag_new = ('    modes.choices["sign"].add_argument("--package", action="append", required=True, metavar="FLAVOR=ZIP")\n'
+                + flag_old)
+    if value.count(flag_old) != 1:
+        raise RuntimeError("Could not add portable package inputs to the update signer")
+    write(path, value.replace(flag_old, flag_new, 1))
+
+
 def transform_catalog(path: Path) -> None:
     data = json.loads(read(path))
     def visit(node):
@@ -305,6 +339,11 @@ def main() -> int:
                 and 'WORKER = "Klystral.UpdateWorker.exe"' in read(ROOT_TREE / "scripts/package-portable-update.py")
                 and 'needed = {PLAYER.casefold(), "qt6core.dll", "platforms/qwindows.dll", "qml/veyra/main.qml"}'
                 in read(ROOT_TREE / "scripts/package-portable-update.py")
+            ),
+            "Klystral update signer supports NVIDIA-only stable releases": (
+                'add_argument("--package", action="append", required=True' in read(ROOT_TREE / "scripts/package-portable-update.py")
+                and '"NVIDIA" not in flavors' in read(ROOT_TREE / "scripts/package-portable-update.py")
+                and 'args.amd' not in read(ROOT_TREE / "scripts/package-portable-update.py")
             ),
             "Klystral icon present": (ROOT_TREE / "assets/veyra.ico").is_file(),
             "Internal QML import directory remains Veyra": 'QStringLiteral("/qml/Veyra")' in read(ROOT_TREE / "apps/veyra-qml/main.cpp"),
@@ -656,6 +695,7 @@ QObject* QmlPlayerBridge::updates() const'''
         ("Veyra-portable", "Klystral-portable"),
         ("Veyra.exe", "Klystral.exe"),
     ])
+    patch_portable_update_signer(portable_script)
     portable_text = read(portable_script)
     start_pattern = re.compile(r'        bundle\.writestr\(f"\{prefix\}/START-HERE\.txt",\n.*?\n    print\(destination\)', re.S)
     start_replacement = (

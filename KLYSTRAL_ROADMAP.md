@@ -97,6 +97,8 @@ Acceptance: for each supported source/output pair, compare recorded/output metad
 
 Acceptance: a repeatable UI capture checklist passes in English on the packaged app, and the primary flows work without a mouse. Old and malformed profile fixtures produce a reviewed import or a safe rejection. The exact release ZIP passes the update/rollback drill on a clean Windows machine; CI build success alone is not release evidence.
 
+Current implementation in the build kit: the preset manager adds bulk backup and merge for custom preset libraries. Export validates the serialized file and writes through a temporary file before replacement; import reads only the selected file, uses the existing versioned parser/migrations, previews incoming and conflicting-name counts, refuses imports over the 64-entry limit, preserves the current default, and renames conflicts without replacing local entries. The file includes preset settings only, not media or runtime payloads. This implementation has not yet been compiled into a portable package. The updater pipeline now prepares stable drafts with a versioned NVIDIA update ZIP and waits for offline manifest signing before publication; signer/hash generation passed a disposable Ed25519 fixture. The already-published 1.2.0 release lacks the feed assets, and the packaged app download/install/rollback smoke remains unverified. Full preference backup and UI accessibility review also remain open.
+
 For every post-1.0 release, record the package hash, OS, GPU, driver, runtime versions, test-clip hashes, measured baselines and known unsupported combinations. Keep feature claims scoped to the hardware and output paths actually tested.
 
 ## What we will not do

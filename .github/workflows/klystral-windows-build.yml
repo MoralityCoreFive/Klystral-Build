@@ -123,6 +123,8 @@ jobs:
           python "$env:GITHUB_WORKSPACE\apply_klystral_hdr_status.py" --root $source --check
           python "$env:GITHUB_WORKSPACE\apply_klystral_preset_quality_snapshots.py" --root $source --apply
           python "$env:GITHUB_WORKSPACE\apply_klystral_preset_quality_snapshots.py" --root $source --check
+          python "$env:GITHUB_WORKSPACE\apply_klystral_preset_library_backup.py" --root $source --apply
+          python "$env:GITHUB_WORKSPACE\apply_klystral_preset_library_backup.py" --root $source --check
           python "$env:GITHUB_WORKSPACE\apply_klystral_motion_review.py" --root $source --apply
           python "$env:GITHUB_WORKSPACE\apply_klystral_motion_review.py" --root $source --check
           python "$env:GITHUB_WORKSPACE\apply_klystral_english_runtime_strings.py" --root $source --apply
@@ -588,7 +590,8 @@ jobs:
               if ($LASTEXITCODE -ne 0) { throw "Failed to wrap $flavor update package" }
             }
           }
-          Get-ChildItem C:\out -File | Where-Object { $_.Extension -eq '.zip' } | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName).Hash.ToLowerInvariant(), $_.Name } |
+          $archives = @(Get-ChildItem C:\out -File -Filter '*.zip') + @(Get-ChildItem C:\out\update-candidates -File -Filter '*.zip')
+          $archives | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName).Hash.ToLowerInvariant(), $_.Name } |
             Set-Content -Encoding utf8 C:\out\SHA256SUMS.txt
 
       - name: Create corresponding GPL source archive
@@ -601,7 +604,8 @@ jobs:
           if (-not (Test-Path $sourceBundle) -or (Get-Item $sourceBundle).Length -lt 1MB) {
             throw 'Corresponding source archive is missing or unexpectedly small'
           }
-          Get-ChildItem C:\out -File | Where-Object { $_.Extension -eq '.zip' } | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName).Hash.ToLowerInvariant(), $_.Name } |
+          $archives = @(Get-ChildItem C:\out -File -Filter '*.zip') + @(Get-ChildItem C:\out\update-candidates -File -Filter '*.zip')
+          $archives | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName).Hash.ToLowerInvariant(), $_.Name } |
             Set-Content -Encoding utf8 C:\out\SHA256SUMS.txt
 
       - name: Verify portable launcher rollback
@@ -710,7 +714,7 @@ jobs:
           subject-path: release-artifacts/Klystral-${{ inputs.release_version || (github.ref == 'refs/heads/qa-candidate-1.0.0' && '1.0.0') }}-Windows-Standalone-AMD.zip
           sbom-path: release-artifacts/Klystral-${{ inputs.release_version || (github.ref == 'refs/heads/qa-candidate-1.0.0' && '1.0.0') }}-AMD-SBOM.spdx.json
 
-  publish-stable:
+  prepare-stable-draft:
     if: ${{ inputs.release_version != '' && inputs.release_channel == 'stable' && !startsWith(inputs.release_version, '0.') }}
     needs: [build, attest]
     runs-on: ubuntu-24.04
@@ -727,7 +731,7 @@ jobs:
           name: klystral-${{ inputs.release_version }}-windows-x64
           path: release-artifacts
 
-      - name: Publish the NVIDIA stable release
+      - name: Prepare NVIDIA stable release draft for offline feed signing
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_REPO: ${{ github.repository }}
@@ -737,35 +741,42 @@ jobs:
           release_tag="v${RELEASE_VERSION}"
           release_name="Klystral ${RELEASE_VERSION} Stable — NVIDIA"
           package="release-artifacts/Klystral-${RELEASE_VERSION}-Windows-Standalone-NVIDIA.zip"
+          update_package="release-artifacts/update-candidates/Klystral-${RELEASE_VERSION}-NVIDIA-win64-portable.zip"
           source="release-artifacts/Klystral-${RELEASE_VERSION}-corresponding-source.zip"
           checksums="release-artifacts/SHA256SUMS.txt"
           rollback="release-artifacts/rollback-test-evidence/rollback-evidence.json"
           notes="KLYSTRAL_${RELEASE_VERSION}_STABLE_RELEASE.md"
-          for file in "$package" "$source" "$checksums" "$rollback" "$notes"; do
+          for file in "$package" "$update_package" "$source" "$checksums" "$rollback" "$notes"; do
             test -s "$file"
           done
           if gh release view "$release_tag" --repo "$RELEASE_REPO" >/dev/null 2>&1; then
-            gh release upload "$release_tag" "$package" "$source" "$checksums" "$rollback" \
+            is_draft=$(gh release view "$release_tag" --repo "$RELEASE_REPO" --json isDraft --jq '.isDraft')
+            if [ "$is_draft" != true ]; then
+              echo "Refusing to overwrite a published stable release. Bump release_version and prepare a new draft."
+              exit 1
+            fi
+            gh release upload "$release_tag" "$package" "$update_package" "$source" "$checksums" "$rollback" \
               --repo "$RELEASE_REPO" --clobber
             gh release edit "$release_tag" --repo "$RELEASE_REPO" --title "$release_name" \
-              --notes-file "$notes" --draft=false --prerelease=false --latest
+              --notes-file "$notes"
           else
-            gh release create "$release_tag" "$package" "$source" "$checksums" "$rollback" \
+            gh release create "$release_tag" "$package" "$update_package" "$source" "$checksums" "$rollback" \
               --repo "$RELEASE_REPO" --title "$release_name" --notes-file "$notes" \
-              --target "$GITHUB_SHA" --latest
+              --target "$GITHUB_SHA" --draft
           fi
           release=$(gh release view "$release_tag" --repo "$RELEASE_REPO" \
             --json isDraft,isPrerelease,assets)
-          latest_tag=$(gh api "repos/$RELEASE_REPO/releases/latest" --jq '.tag_name')
           jq -e --arg package "$(basename "$package")" \
+            --arg update_package "$(basename "$update_package")" \
             --arg source "$(basename "$source")" \
             --arg checksums "$(basename "$checksums")" \
             --arg rollback "$(basename "$rollback")" \
-            '(.isDraft == false) and (.isPrerelease == false) and
+            '(.isDraft == true) and (.isPrerelease == false) and
              ([.assets[].name] | index($package) != null) and
+             ([.assets[].name] | index($update_package) != null) and
              ([.assets[].name] | index($source) != null) and
              ([.assets[].name] | index($checksums) != null) and
              ([.assets[].name] | index($rollback) != null)' <<< "$release" >/dev/null
-          test "$latest_tag" = "$release_tag"
+          echo "Draft prepared. Sign Klystral-portable-update-v1.json offline, upload it, verify it, then publish with scripts/Publish-KlystralStableRelease.ps1."
 
 

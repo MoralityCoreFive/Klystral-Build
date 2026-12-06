@@ -15,7 +15,7 @@ Klystral is distributed as portable Windows ZIPs only. Extract the package and r
 
 To verify a downloaded portable ZIP on Windows, run `python .\scripts\verify_klystral_package.py --zip <path-to-zip>` and `python .\scripts\verify_klystral_sbom.py --zip <path-to-zip>` from the build-kit folder. The package check validates the versioned NVIDIA/AMD/GENERIC layout, native x64 PE executables, QML modules, DXIL shaders, safe ZIP paths, updater trust metadata, and exclusion of proprietary runtime payloads. An explicitly incomplete license audit is reported as `REVIEW`; it is not treated as a passing license review.
 
-The workflow also builds the generic baseline when build-kit files are pushed to `main` or `master`. A push to `qa-candidate-1.0.0` produces only the versioned 1.0.0 QA candidate. Stable 1.0.0 builds the NVIDIA package; the AMD package remains candidate-only. Stable update archives require the maintainer's offline signing step before they can be published. The 0.3.0 baseline has no update key; install the first signed 0.3.1 standalone package manually. Later signed stable releases can be installed from **Settings → About → Check for updates**.
+The workflow also builds the generic baseline when build-kit files are pushed to `main` or `master`. A push to `qa-candidate-1.0.0` produces only the versioned 1.0.0 QA candidate. Stable releases build the NVIDIA package and its versioned update ZIP; AMD remains candidate-only pending physical validation. A stable Actions run leaves a GitHub draft until the maintainer signs and publishes the feed offline. The 0.3.0 baseline has no update key; install the first signed package manually. Later signed stable releases can be installed from **Settings → About → Check for updates**.
 
 ### Quality and hardware setup
 
@@ -29,7 +29,22 @@ The 1.0.0 `candidate` channel is for QA and is built with update checks disabled
 
 ## Signed update channel
 
-The public repository name and Ed25519 public key are compiled into updater-enabled release builds. The private key is kept offline in the maintainer's Windows profile, protected by Windows EFS, and is used only to sign the release manifest. Never place it in the source repository, build artifact or release. The signed manifest binds each NVIDIA/AMD update ZIP to its SHA-256, size, version and GPU flavor. Klystral verifies the signature and archive hash before staging an update, checks that the new player starts, and switches versions only after that check succeeds.
+The public repository name and Ed25519 public key are compiled into updater-enabled release builds. The private key is kept offline in the maintainer's Windows profile, protected by Windows EFS, and is used only to sign the release manifest. Never place it in the source repository, a GitHub Actions secret, build artifact or release. The signed manifest binds each update ZIP to its SHA-256, size, version and GPU flavor. Stable releases currently publish the NVIDIA flavor only. Klystral verifies the signature and archive hash before staging an update, checks that the new player starts, and switches versions only after that check succeeds.
+
+### Finalize a stable update release
+
+The stable workflow prepares an unpublished GitHub draft containing the standalone ZIP, NVIDIA update ZIP, source ZIP, checksums and rollback evidence. This keeps the new tag out of the updater's `releases/latest` response until its manifest has been signed. Download and extract the workflow artifact, extract its corresponding-source ZIP, and run the finalizer from this build-kit folder while `gh auth status` succeeds:
+
+```powershell
+Expand-Archive .\artifact\Klystral-1.2.1-corresponding-source.zip .\source-1.2.1
+.\scripts\Publish-KlystralStableRelease.ps1 `
+  -Version 1.2.1 `
+  -ArtifactDirectory .\artifact `
+  -PackageTool .\source-1.2.1\scripts\package-portable-update.py `
+  -PrivateKeyPath 'C:\path\to\offline\Klystral-update-signing-key.pem'
+```
+
+The finalizer checks the private key against the embedded public key, verifies the NVIDIA update ZIP against the artifact checksum list, signs the manifest, uploads it to the draft, then publishes and verifies the latest release tag. Keep the key on the offline Windows profile; the script writes only a temporary public-key file and never copies the private key into the artifact or release. Use a new version tag for each stable update.
 
 The updater only replaces versioned application files. It leaves `runtime_local\nvidia`, the Klystral NGX identity and user data in the portable root, so locally installed NVIDIA runtime files remain in place across updates. The 0.3.0 baseline and previously built run18 package do not contain the new trust key; they cannot update themselves and need a one-time manual move to the 0.3.1 standalone package.
 

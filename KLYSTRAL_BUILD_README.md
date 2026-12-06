@@ -99,7 +99,7 @@ The application still requires Windows 11 x64 and a compatible DirectX 12 GPU. T
 
 ## First-run diagnostics
 
-Run `Start-Klystral-Doctor.cmd` from the extracted folder. It creates a local text report in `%LOCALAPPDATA%\Klystral\diagnostics` and opens it in Notepad. The Doctor is diagnostic only: it does not install drivers, alter Windows graphics settings, change game profiles, install virtual-camera drivers or transmit system data.
+Run `Start-Klystral-Doctor.cmd` from the extracted folder. It creates a local text report in `%LOCALAPPDATA%\Klystral\diagnostics` and opens it in Notepad. The report checks the NVIDIA, AMD, or generic portable marker; required OpenSSL and core DLLs; PE headers for wrong-architecture files; required fields in the local NGX identity file; and optional NVIDIA runtimes as ready for initialization, incompatible, or not installed. It uses package-relative file paths so reports do not expose the portable folder's full user path. These checks do not load vendor DLLs or prove GPU compatibility. The Doctor is diagnostic only: it does not install drivers, alter Windows graphics settings, change game profiles, install virtual-camera drivers or transmit system data.
 
 ## Safety and source integrity
 

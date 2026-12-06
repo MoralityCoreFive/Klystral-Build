@@ -1,8 +1,15 @@
 # Klystral roadmap progress through 1.2
 
-Status date: 2026-12-06. This document tracks the acceptance evidence for [KLYSTRAL_ROADMAP.md](KLYSTRAL_ROADMAP.md). Stable 1.0.0 is scoped to the NVIDIA Windows x64 package; AMD remains candidate-only because physical AMD playback could not be validated on the current PC.
+Status date: 2026-12-07. This document tracks the acceptance evidence for [KLYSTRAL_ROADMAP.md](KLYSTRAL_ROADMAP.md). Stable packages are NVIDIA Windows x64 only; AMD remains candidate-only because physical AMD playback could not be validated on the current PC.
 
-## 1.1–1.2 implementation — 1.2.0 QA candidate compiled
+
+## Latest stable portable — v1.2.1
+
+Published 2026-12-07 as the latest NVIDIA-only Windows x64 portable. GitHub Actions run [#83](https://github.com/MoralityCoreFive/Klystral-Build/actions/runs/47655766834) passed the full build, regression, packaging, relocation and rollback-simulation steps; the release artifact was attested. The signed NVIDIA updater package and manifest were added after offline Ed25519 signing, and the package digest and signature were verified. The app-driven download/install/rollback smoke remains unverified.
+
+The latest Klystral Doctor changes in the build kit add NVIDIA/AMD/generic package-flavor validation, core/OpenSSL DLL architecture checks, optional NVIDIA runtime architecture checks, NGX identity validation, and package-relative paths. They have not been compiled into a portable package yet.
+
+## 1.1–1.2 implementation history — 1.2.0 QA candidate compiled
 
 Runtime readiness now checks the PE header and AMD64 machine type of the NVIDIA DLSS SR, DLSS FG, RTX 20–50 NR and RTX 50 NR runtime DLLs without loading them. Settings and the copyable readiness report identify missing files by exact package-relative path and flag unreadable, malformed or non-x64 files. The effect UI distinguishes a runtime that is ready to try from one that has actually produced output, and reports initialization failures. Settings also includes local folder actions for NVIDIA VFG, AMD, Intel XeSS and RIFE. The Quality Lab adds guided paired capture at one paused source position and a motion-review checklist whose subjective tags are saved with comparison reports and preset snapshots. A short calibration view summarizes rolling GPU P95/P99 timing and budget use, then offers an optional user-applied suggestion. HDR display changes invalidate stale display state; audio settings expose capture skew, underruns, reset/retry counts and endpoint fallback. Export recovery journals the temporary output path and explains when a crash left an unfinalized partial without modifying or auto-resuming it. A valid PE header confirms file format and architecture only; runtime initialization and produced output are reported separately.
 

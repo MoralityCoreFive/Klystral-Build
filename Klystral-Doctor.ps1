@@ -5,6 +5,33 @@ $ProgressPreference = 'SilentlyContinue'
 
 function Add-Line([System.Collections.Generic.List[string]]$List, [string]$Text) { $List.Add($Text) }
 function Test-File([string]$Path) { return (Test-Path -LiteralPath $Path -PathType Leaf) }
+function Get-PeMachineLabel([string]$Path) {
+    if (-not (Test-File $Path)) { return 'missing' }
+    $stream = $null
+    $reader = $null
+    try {
+        $stream = [IO.File]::Open($Path, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite)
+        if ($stream.Length -lt 0x40) { return 'invalid PE (file too short)' }
+        $reader = [IO.BinaryReader]::new($stream, [Text.Encoding]::ASCII, $true)
+        if ($reader.ReadUInt16() -ne 0x5A4D) { return 'invalid PE (missing MZ signature)' }
+        $stream.Position = 0x3C
+        $peOffset = [int64]$reader.ReadUInt32()
+        if ($peOffset -lt 0x40 -or $peOffset -gt ($stream.Length - 6)) { return 'invalid PE (header offset)' }
+        $stream.Position = $peOffset
+        if ($reader.ReadUInt32() -ne 0x00004550) { return 'invalid PE (missing PE signature)' }
+        $machine = $reader.ReadUInt16()
+        switch ($machine) {
+            0x8664 { return 'x64' }
+            0x014C { return 'x86' }
+            default { return ('machine 0x{0:X4}' -f $machine) }
+        }
+    } catch {
+        return ('unreadable ({0})' -f $_.Exception.GetType().Name)
+    } finally {
+        if ($reader) { $reader.Dispose() }
+        if ($stream) { $stream.Dispose() }
+    }
+}
 function Format-Bytes([object]$Value) {
     if ($null -eq $Value) { return 'Unknown' }
     try { return ('{0:N1} GB' -f ([double]$Value / 1GB)) } catch { return 'Unknown' }
@@ -55,6 +82,8 @@ $checks.Add([pscustomobject]@{ Name='FFmpeg avcodec'; Path=(Join-Path $versionRo
 $checks.Add([pscustomobject]@{ Name='FFmpeg avformat'; Path=(Join-Path $versionRoot 'avformat-63.dll') })
 $checks.Add([pscustomobject]@{ Name='FFmpeg avutil'; Path=(Join-Path $versionRoot 'avutil-61.dll') })
 $checks.Add([pscustomobject]@{ Name='FFmpeg swscale'; Path=(Join-Path $versionRoot 'swscale-10.dll') })
+$checks.Add([pscustomobject]@{ Name='OpenSSL crypto runtime'; Path=(Join-Path $versionRoot 'libcrypto-3-x64.dll') })
+$checks.Add([pscustomobject]@{ Name='OpenSSL TLS runtime'; Path=(Join-Path $versionRoot 'libssl-3-x64.dll') })
 $checks.Add([pscustomobject]@{ Name='Portable marker'; Path=(Join-Path $root 'portable-package.txt') })
 $checks.Add([pscustomobject]@{ Name='Version state'; Path=(Join-Path $root 'current-version.txt') })
 $nvidiaRuntime = Join-Path $root 'runtime_local\nvidia'
@@ -73,19 +102,102 @@ $shaderRoot = Join-Path $versionRoot 'shaders'
 if (Test-Path -LiteralPath $shaderRoot -PathType Container) { $shaderCount = @(Get-ChildItem $shaderRoot -Filter *.dxil -Recurse -File).Count }
 foreach ($check in $checks) {
     $ok = Test-File $check.Path
-    $report.Add(('{0}: {1} [{2}]' -f $check.Name, $(if ($ok) {'OK'} else {'MISSING'}), $check.Path))
+    $relativePath = if ($check.Path.StartsWith($root, [StringComparison]::OrdinalIgnoreCase)) {
+        $check.Path.Substring($root.Length).TrimStart('\')
+    } else {
+        $check.Name
+    }
+    $report.Add(('{0}: {1} [{2}]' -f $check.Name, $(if ($ok) {'OK'} else {'MISSING'}), $relativePath))
 }
+
+$report.Add('')
+$report.Add('[CORE BINARY ARCHITECTURE]')
+$coreIssues = 0
+$coreBinaries = @(
+    [pscustomobject]@{ Name='Klystral launcher'; Path=(Join-Path $root 'Klystral.exe') },
+    [pscustomobject]@{ Name='Main player'; Path=(Join-Path $versionRoot 'Klystral.Player.exe') },
+    [pscustomobject]@{ Name='Qt platform plugin'; Path=(Join-Path $versionRoot 'platforms\qwindows.dll') },
+    [pscustomobject]@{ Name='FFmpeg avcodec'; Path=(Join-Path $versionRoot 'avcodec-63.dll') },
+    [pscustomobject]@{ Name='FFmpeg avformat'; Path=(Join-Path $versionRoot 'avformat-63.dll') },
+    [pscustomobject]@{ Name='FFmpeg avutil'; Path=(Join-Path $versionRoot 'avutil-61.dll') },
+    [pscustomobject]@{ Name='FFmpeg swscale'; Path=(Join-Path $versionRoot 'swscale-10.dll') },
+    [pscustomobject]@{ Name='OpenSSL crypto'; Path=(Join-Path $versionRoot 'libcrypto-3-x64.dll') },
+    [pscustomobject]@{ Name='OpenSSL TLS'; Path=(Join-Path $versionRoot 'libssl-3-x64.dll') }
+)
+foreach ($binary in $coreBinaries) {
+    $machine = Get-PeMachineLabel $binary.Path
+    $relativePath = $binary.Path.Substring($root.Length).TrimStart('\')
+    $status = if ($machine -eq 'x64') { 'OK' } elseif ($machine -eq 'missing') { 'MISSING' } else { 'INCOMPATIBLE: ' + $machine }
+    if ($machine -ne 'x64') { $coreIssues++ }
+    $report.Add(('{0}: {1} [{2}]' -f $binary.Name, $status, $relativePath))
+}
+if ($coreIssues -gt 0) {
+    $report.Add('Action: Re-extract the complete official portable ZIP into a fresh folder and keep the shipped DLLs together; do not mix files from different releases.')
+}
+
+$report.Add('')
+$report.Add('[OPTIONAL NVIDIA RUNTIME ARCHITECTURE]')
+$nvidiaRuntimeIssues = 0
+$nvidiaRuntimeBinaries = @(
+    [pscustomobject]@{ Name='DLSS Super Resolution'; Path=(Join-Path $nvidiaRuntime 'nvngx_dlss.dll') },
+    [pscustomobject]@{ Name='DLSS Frame Generation'; Path=(Join-Path $nvidiaRuntime 'nvngx_dlssg.dll') },
+    [pscustomobject]@{ Name='NVIDIA NR'; Path=(Join-Path $nvidiaRuntime 'nvngx_dlssnr.dll') },
+    [pscustomobject]@{ Name='NVIDIA NR original runtime'; Path=(Join-Path $nvidiaRuntime 'nr-original\nvngx_dlssnr.dll') },
+    [pscustomobject]@{ Name='NVIDIA NR Ampere runtime'; Path=(Join-Path $nvidiaRuntime 'nr-ampere\nvngx_dlssnr.dll') },
+    [pscustomobject]@{ Name='RTX Video HDR'; Path=(Join-Path $nvidiaRuntime 'nvngx_truehdr.dll') },
+    [pscustomobject]@{ Name='RTX Video SR'; Path=(Join-Path $nvidiaRuntime 'nvngx_vsr.dll') },
+    [pscustomobject]@{ Name='NVIDIA Video Frame Generation'; Path=(Join-Path $nvidiaVfxRuntime 'nvVFXVideoFrameGeneration.dll') }
+)
+foreach ($binary in $nvidiaRuntimeBinaries) {
+    $machine = Get-PeMachineLabel $binary.Path
+    $relativePath = $binary.Path.Substring($root.Length).TrimStart('\')
+    $status = if ($machine -eq 'x64') { 'x64; ready for runtime initialization' }
+              elseif ($machine -eq 'missing') { 'not installed; this effect remains unavailable' }
+              else { 'INCOMPATIBLE: ' + $machine }
+    if ($machine -ne 'x64' -and $machine -ne 'missing') { $nvidiaRuntimeIssues++ }
+    $report.Add(('{0}: {1} [{2}]' -f $binary.Name, $status, $relativePath))
+}
+if ($nvidiaRuntimeIssues -gt 0) {
+    $report.Add('Action: Replace incompatible runtime files with matching x64 files from an authorized vendor package, keeping companion files together.')
+}
+
+$ngxIdentityPath = Join-Path $root 'runtime_local\config\ngx-local.json'
+$ngxIdentityStatus = 'MISSING'
+if (Test-File $ngxIdentityPath) {
+    try {
+        $ngxIdentity = Get-Content -LiteralPath $ngxIdentityPath -Raw | ConvertFrom-Json
+        $validProject = -not [string]::IsNullOrWhiteSpace([string]$ngxIdentity.ngxProjectId)
+        $validEngine = -not [string]::IsNullOrWhiteSpace([string]$ngxIdentity.engineVersion)
+        $ngxIdentityStatus = if ($validProject -and $validEngine) { 'VALID' } else { 'INVALID: required identity fields are missing' }
+    } catch {
+        $ngxIdentityStatus = 'INVALID: could not parse JSON'
+    }
+}
+$report.Add(('Klystral NGX identity: {0} [runtime_local\config\ngx-local.json]' -f $ngxIdentityStatus))
+
 $report.Add("Compiled DXIL shaders: $shaderCount")
-$markerOkay = $false
+$packageFlavor = 'MISSING'
 $markerPath = Join-Path $root 'portable-package.txt'
 if (Test-File $markerPath) {
-    $markerBytes = [IO.File]::ReadAllBytes($markerPath)
-    $markerOkay = [Convert]::ToBase64String($markerBytes) -eq [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("KLYSTRAL_PORTABLE_V1`nGENERIC`n"))
+    $packageFlavor = 'INVALID'
+    try {
+        $markerText = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($markerPath))
+        $markerMatch = [regex]::Match($markerText, '\AKLYSTRAL_PORTABLE_V1\r?\n(NVIDIA|AMD|GENERIC)\r?\n\z')
+        if ($markerMatch.Success) { $packageFlavor = $markerMatch.Groups[1].Value }
+    } catch {
+        $packageFlavor = 'UNREADABLE'
+    }
 }
-$report.Add(('Generic portable marker: ' + [string]$markerOkay))
+$markerStatus = switch ($packageFlavor) {
+    'MISSING' { 'MISSING' }
+    'INVALID' { 'INVALID' }
+    'UNREADABLE' { 'UNREADABLE' }
+    default { 'VALID (' + $packageFlavor + ')' }
+}
+$report.Add(('Portable package marker: ' + $markerStatus))
 $report.Add('')
 $report.Add('[IMPORTANT LIMITS]')
-$report.Add('Runtime file checks show package presence only. Hardware support and successful GPU initialization are checked by Klystral when an effect is enabled.')
+$report.Add('PE checks inspect headers and JSON fields only; they do not load vendor DLLs or confirm GPU compatibility. Klystral verifies actual initialization when an effect is enabled.')
 $report.Add('AMD-only options still require supported AMD hardware and driver components; Intel XeSS live-capture limits also remain in effect.')
 $report.Add('No hardware benchmark or GPU image-quality test is performed by this report.')
 $report.Add('This report is generated locally. Klystral Doctor does not upload or transmit it.')

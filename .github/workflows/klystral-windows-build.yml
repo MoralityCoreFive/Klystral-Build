@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       release_version:
-        description: 'Optional version for portable ZIP packages, for example 1.0.1. Leave blank for the generic build.'
+        description: 'Optional version for portable ZIP packages, for example 1.2.0. Leave blank for the generic build.'
         required: false
         default: ''
         type: string
@@ -71,6 +71,9 @@ jobs:
 
       - name: Verify kit and fetch the pinned upstream source
         run: |
+          if ($env:KLYSTRAL_RELEASE_CHANNEL -eq 'stable' -and '${{ inputs.compile_only }}' -eq 'true') {
+            throw 'Stable releases require the full regression, launcher, relocation, and rollback checks; compile-only is not allowed.'
+          }
           python --version
           $source = 'C:\klystral-source'
           if (Test-Path $source) { Remove-Item $source -Recurse -Force }
@@ -707,8 +710,8 @@ jobs:
           subject-path: release-artifacts/Klystral-${{ inputs.release_version || (github.ref == 'refs/heads/qa-candidate-1.0.0' && '1.0.0') }}-Windows-Standalone-AMD.zip
           sbom-path: release-artifacts/Klystral-${{ inputs.release_version || (github.ref == 'refs/heads/qa-candidate-1.0.0' && '1.0.0') }}-AMD-SBOM.spdx.json
 
-  publish-stable-1-0-1:
-    if: ${{ inputs.release_version == '1.0.1' && inputs.release_channel == 'stable' }}
+  publish-stable:
+    if: ${{ inputs.release_version != '' && inputs.release_channel == 'stable' && !startsWith(inputs.release_version, '0.') }}
     needs: [build, attest]
     runs-on: ubuntu-24.04
     permissions:
@@ -721,22 +724,23 @@ jobs:
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2 (Node 24)
         with:
-          name: klystral-1.0.1-windows-x64
+          name: klystral-${{ inputs.release_version }}-windows-x64
           path: release-artifacts
 
-      - name: Refresh the NVIDIA stable release
+      - name: Publish the NVIDIA stable release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_REPO: ${{ github.repository }}
+          RELEASE_VERSION: ${{ inputs.release_version }}
         run: |
           set -euo pipefail
-          release_tag="v1.0.1"
-          release_name="Klystral 1.0.1 Stable Hotfix — NVIDIA"
-          package="release-artifacts/Klystral-1.0.1-Windows-Standalone-NVIDIA.zip"
-          source="release-artifacts/Klystral-1.0.1-corresponding-source.zip"
+          release_tag="v${RELEASE_VERSION}"
+          release_name="Klystral ${RELEASE_VERSION} Stable — NVIDIA"
+          package="release-artifacts/Klystral-${RELEASE_VERSION}-Windows-Standalone-NVIDIA.zip"
+          source="release-artifacts/Klystral-${RELEASE_VERSION}-corresponding-source.zip"
           checksums="release-artifacts/SHA256SUMS.txt"
           rollback="release-artifacts/rollback-test-evidence/rollback-evidence.json"
-          notes="KLYSTRAL_1.0.1_HOTFIX_RELEASE.md"
+          notes="KLYSTRAL_${RELEASE_VERSION}_STABLE_RELEASE.md"
           for file in "$package" "$source" "$checksums" "$rollback" "$notes"; do
             test -s "$file"
           done

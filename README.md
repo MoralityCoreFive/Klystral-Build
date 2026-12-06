@@ -3,9 +3,9 @@
   <h1>Klystral</h1>
   <p><strong>Live video enhancement and capture tools for Windows.</strong></p>
   <p>
-    <a href="https://github.com/MoralityCoreFive/Klystral-Build/releases/latest">Get Klystral 1.0.1 Stable Hotfix (NVIDIA)</a>
+    <a href="https://github.com/MoralityCoreFive/Klystral-Build/releases/latest">Get Klystral 1.2.0 Stable (NVIDIA)</a>
     · <a href="KLYSTRAL_BUILD_README.md">Build from source</a>
-    · <a href="KLYSTRAL_1.0_STATUS.md">See release scope</a>
+    · <a href="KLYSTRAL_1.2.0_STABLE_RELEASE.md">See release scope</a>
   </p>
 </div>
 
@@ -18,9 +18,11 @@ Klystral is an independent, open-source Windows video processing project based o
 - **Bring in video your way.** Open local video or image files, connect a capture card, or start the PS5, Xbox, PC-streaming and screen-capture flows.
 - **Start with a console-ready profile.** The `GTA 6 Console (NVIDIA)` starting preset targets 1440p60 capture, one NVIDIA NR detail-restoration layer, RTX Video Super Resolution toward UHD/4K, automatic cadence and 2X NVIDIA Video Frame Generation. Adjust every stage to suit your setup.
 - **Shape the processing chain.** Configure denoise, anti-aliasing, super resolution, frame generation, color and HDR controls in one live workspace. NVIDIA DLSS/RTX Video, NVIDIA NR, AMD FSR, Intel XeSS and other vendor effects become available only when the compatible GPU and licensed runtime files are present.
-- **Tune quality with feedback.** Smart Setup offers Conservative, Balanced and Quality profiles per device/source. Quality Lab compares matching paused SDR captures with PSNR and luma SSIM, then saves local, preset-linked snapshots.
+- **Tune quality with feedback.** Smart Setup offers Conservative, Balanced and Quality profiles per device/source. Quality Lab compares matching paused SDR captures with PSNR and luma SSIM, records your motion-artifact review notes, then saves local, preset-linked snapshots.
+- **Measure before changing settings.** The optional 10-second calibration samples the current source and preset, reports measured GPU P95/P99 against its frame budget, and suggests a next step. It never changes the profile without a click.
 - **Protect performance.** Set a per-effect VRAM ceiling and use the preview recovery flow to shed optional stages when estimated GPU memory headroom is low. The signal and frame-pacing panels help you watch input/output size, cadence, GPU stages and presentation timing.
-- **Know what is ready.** Runtime readiness checks show missing NVIDIA components for NR, DLSS SR/FG, RTX Video HDR and Video Frame Generation. Klystral Doctor creates a local Windows/hardware/package report to help diagnose setup problems.
+- **Know what is ready.** Runtime status separates detected files from effects confirmed to produce output, and reports startup failures. Checks cover NVIDIA components for NR, DLSS SR/FG, RTX Video HDR and Video Frame Generation. Klystral Doctor creates a local Windows/hardware/package report to help diagnose setup problems.
+- **See audio health.** Settings reports live capture A/V skew, capture underruns, endpoint recovery and output-device fallback when those measurements are available.
 - **Review installed runtimes locally.** The portable kit includes an inventory tool that reports file hashes, versions, provenance and disk footprint without uploading runtime files or absolute paths.
 - **Make it yours.** Use the blue-green Tide appearance or switch to the Classic palette, save presets and tune playback behavior for your screen and source.
 
@@ -30,13 +32,13 @@ The player workspace keeps the preview, processing controls and signal/performan
 
 ### Runtime and QA notes
 
-The **1.0.1 stable hotfix targets NVIDIA Windows x64**. The AMD package remains in the candidate channel because no physical AMD playback test was available for this release. Proprietary NVIDIA/AMD runtime DLLs and model weights are not bundled; install only vendor runtime files you are authorized to use. A detected DLL does not guarantee that the effect will initialize on every driver/GPU combination.
+The **1.2.0 stable release targets NVIDIA Windows x64**. The AMD package remains in the candidate channel because no physical AMD playback test was available for this release. Proprietary NVIDIA/AMD runtime DLLs and model weights are not bundled; install only vendor runtime files you are authorized to use. A detected DLL does not guarantee that the effect will initialize on every driver/GPU combination.
 
 ## Windows build kit
 
 This public repository contains the reproducible build kit for an independent GPL-3.0 fork of `Likely7/Veyra-NRVideo` at `v2.2.2` (`52481824847b6ad20c9872af1fa3575ff8b74141`).
 
-**Build from source:** read [`KLYSTRAL_BUILD_README.md`](KLYSTRAL_BUILD_README.md), then run the `Klystral Windows build` workflow in Actions. Use `release_version: 1.0.1` and `release_channel: stable` for the NVIDIA stable package, or `candidate` for NVIDIA and AMD QA packages. The workflow produces corresponding source, checksums and GitHub artifact attestations. See [`KLYSTRAL_1.0_STATUS.md`](KLYSTRAL_1.0_STATUS.md) for tested scope and remaining limits.
+**Build from source:** read [`KLYSTRAL_BUILD_README.md`](KLYSTRAL_BUILD_README.md), then run the `Klystral Windows build` workflow in Actions. Use `release_version: 1.2.0` and `release_channel: stable` for the NVIDIA stable package, or `candidate` for NVIDIA and AMD QA packages. The workflow produces corresponding source, checksums and GitHub artifact attestations. See [`KLYSTRAL_1.2.0_STABLE_RELEASE.md`](KLYSTRAL_1.2.0_STABLE_RELEASE.md) for tested scope and remaining limits.
 
 **Portable-only distribution:** Klystral is delivered as extract-and-run Windows ZIP packages. The build workflow rejects Klystral MSI/MSIX/app installer outputs and only uploads the named portable packages, signed portable update ZIPs, source archive and build records.
 

@@ -25,15 +25,6 @@ PATCHES = {
         (
             'void QmlPlayerBridge::enqueueExportFile(const QString& input,const QString& output) {',
             '''QVariantList QmlPlayerBridge::smartSetupProfiles() const {
-    const auto& entries = impl_->facade.presets().entries();
-    auto presetIndex = [&](const wchar_t* name) {
-        for (size_t i = 0; i < entries.size(); ++i)
-            if (entries[i].builtin && entries[i].kind == engine::ChainMode::List && entries[i].name == name) return int(i);
-        return -1;
-    };
-    const int originalIndex = presetIndex(L"原画");
-    const int balancedIndex = presetIndex(L"流畅");
-    const int qualityIndex = presetIndex(L"均衡");
     const bool listMode = impl_->chain.mode == engine::ChainMode::List;
     const auto sr = effectAvailability(QStringLiteral("sr0"));
     const auto fg = effectAvailability(QStringLiteral("dlss"));
@@ -51,15 +42,14 @@ PATCHES = {
     const QString saved = impl_->prefs.value(QStringLiteral("smartSetupProfiles")).toMap()
                               .value(key).toMap().value(QStringLiteral("profileId")).toString();
     auto make = [&](const QString& id, const QString& label, const QString& description, const QString& stages,
-                    int index, bool backendReady, const QString& backendReason) {
-        const bool available = index >= 0 && backendReady && listMode;
+                    bool backendReady, const QString& backendReason) {
+        const bool available = backendReady && listMode;
         QString reason;
-        if (!listMode) reason = QStringLiteral("Switch to List mode to apply a built-in profile.");
-        else if (index < 0) reason = QStringLiteral("Built-in profile is unavailable in this preset library.");
+        if (!listMode) reason = QStringLiteral("Switch to List mode to apply this profile.");
         else if (!backendReady) reason = backendReason;
         return QVariantMap{{QStringLiteral("id"), id}, {QStringLiteral("label"), label},
                            {QStringLiteral("description"), description}, {QStringLiteral("stages"), stages},
-                           {QStringLiteral("presetIndex"), index}, {QStringLiteral("available"), available},
+                           {QStringLiteral("available"), available},
                            {QStringLiteral("reason"), reason}, {QStringLiteral("saved"), saved == id}};
     };
     const QString missingDlss = !srReady ? sr.value(QStringLiteral("reason")).toString()
@@ -69,15 +59,15 @@ PATCHES = {
     QVariantList result;
     result << make(QStringLiteral("conservative"), QStringLiteral("Conservative"),
                    QStringLiteral("Safe fallback. All optional enhancement stages are off."),
-                   QStringLiteral("Input → Display"), originalIndex, true, {});
+                   QStringLiteral("Input → Display"), true, {});
     result << make(QStringLiteral("balanced"), QStringLiteral("Balanced"),
                    QStringLiteral("Moderate upscaling and 2× frame generation; requires both DLSS runtimes."),
                    QStringLiteral("Input → DLSS Super Resolution → DLSS Frame Generation 2× → Display"),
-                   balancedIndex, srReady && fgReady, missingDlss);
+                   srReady && fgReady, missingDlss);
     result << make(QStringLiteral("quality"), QStringLiteral("Quality"),
                    QStringLiteral("Adds one NVIDIA NR layer; enabled only when NR, DLSS SR and DLSS FG are ready."),
                    QStringLiteral("Input → NVIDIA NR ×1 → DLSS Super Resolution → DLSS Frame Generation 2× → Display"),
-                   qualityIndex, srReady && fgReady && nrReady, qualityReason);
+                   srReady && fgReady && nrReady, qualityReason);
     for (auto& item : result) {
         auto profile = item.toMap();
         profile.insert(QStringLiteral("device"), computeGpuHint());
@@ -105,8 +95,62 @@ bool QmlPlayerBridge::applySmartSetupProfile(const QString& id) {
         emit notice(profile.value(QStringLiteral("reason")).toString(), true);
         return false;
     }
-    const int index = profile.value(QStringLiteral("presetIndex")).toInt();
-    if (!applyPresetIndex(index)) return false;
+    if (impl_->chain.mode != engine::ChainMode::List) return false;
+
+    // Smart Setup recommendations are ephemeral profiles, not entries in the
+    // user's preset library. That library intentionally ships without built-ins.
+    const auto previous = impl_->facade.pendingSettings();
+    engine::EnhancementSettings profileSettings;
+    profileSettings.nr = id == QStringLiteral("quality");
+    profileSettings.sr = id != QStringLiteral("conservative");
+    profileSettings.videoSrQuality = 0; // DLSS Super Resolution.
+    profileSettings.multiplier = profileSettings.sr ? 2u : 1u;
+    profileSettings.frameGenerationBackend = engine::FrameGenerationBackend::Dlss;
+    engine::PresetEntry entry;
+    entry.name = profile.value(QStringLiteral("label")).toString().toStdWString();
+    entry.note = profile.value(QStringLiteral("description")).toString().toStdWString();
+    entry.kind = engine::ChainMode::List;
+    entry.contents = engine::presetContentMask(engine::PresetContent::Chain) |
+                     engine::presetContentMask(engine::PresetContent::FrameGeneration);
+    entry.chain = engine::toChain(profileSettings);
+    entry.fg = {profileSettings.multiplier, engine::FrameGenerationBackend::Dlss};
+    auto candidate = impl_->chain;
+    auto settings = previous;
+    const auto validation = engine::PresetLibrary::applyToChain(entry, candidate, settings);
+    if (!validation.accepted) {
+        emit notice(uiText(validation.message), true);
+        return false;
+    }
+    if (const auto error = settings.validate(); !error.empty()) {
+        veyra::log::error("smart-setup", error);
+        emit notice(tr("Smart Setup profile is invalid; existing settings were kept."), true);
+        return false;
+    }
+
+    const auto oldLayout = impl_->layout;
+    const auto oldGlobals = impl_->draftGlobals;
+    auto oldChain = std::make_unique<engine::EffectChain>(impl_->chain);
+    impl_->chain = candidate;
+    impl_->facade.setPending(settings);
+    if (!impl_->revalidate(true, &previous)) {
+        const auto error = impl_->validation.message;
+        impl_->chain = *oldChain;
+        impl_->layout = oldLayout;
+        impl_->draftGlobals = oldGlobals;
+        impl_->facade.setPending(previous);
+        impl_->revalidate();
+        emit notice(uiText(error), true);
+        return false;
+    }
+    auto nodeIndex = [&](engine::EffectType type) {
+        for (uint32_t i = 0; i < candidate.nodeCount; ++i)
+            if (candidate.nodes[i].type == type) return int(i);
+        return -1;
+    };
+    impl_->selectedNr = nodeIndex(engine::EffectType::NrEnhance);
+    impl_->selectedColour = nodeIndex(engine::EffectType::Color);
+    emit settingsChanged();
+    emitChainChanged();
 
     QString source = impl_->playlistPath;
     if (source.isEmpty()) source = QString::fromStdWString(impl_->sourceLabel);

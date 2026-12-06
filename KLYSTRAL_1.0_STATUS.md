@@ -7,7 +7,7 @@ Status date: 2026-12-07. This document tracks the acceptance evidence for [KLYST
 
 Published 2026-12-07 as the latest NVIDIA-only Windows x64 portable. GitHub Actions run [#83](https://github.com/MoralityCoreFive/Klystral-Build/actions/runs/47655766834) passed the full build, regression, packaging, relocation and rollback-simulation steps; the release artifact was attested. The signed NVIDIA updater package and manifest were added after offline Ed25519 signing, and the package digest and signature were verified. The app-driven download/install/rollback smoke remains unverified.
 
-The latest Klystral Doctor changes in the build kit add NVIDIA/AMD/generic package-flavor validation, core/OpenSSL DLL architecture checks, optional NVIDIA runtime architecture checks, NGX identity validation, and package-relative paths. They have not been compiled into a portable package yet.
+The latest Klystral Doctor changes in the build kit add NVIDIA/AMD/generic package-flavor validation, core/OpenSSL DLL architecture checks, optional NVIDIA runtime architecture checks, NGX identity validation, and package-relative paths. A separate source patch adds configurable 5/10/15/30-second keyboard seeking plus a fixed 30-second Shift+Arrow jump. Neither change has been compiled into a portable package yet.
 
 ## 1.1–1.2 implementation history — 1.2.0 QA candidate compiled
 

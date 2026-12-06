@@ -15,7 +15,7 @@ on:
         type: choice
         options: [candidate, stable]
       compile_only:
-        description: 'Compile and package without executing regression or launcher smoke tests.'
+        description: 'Compile and package without regression, launcher, relocation, or rollback tests.'
         required: true
         default: false
         type: boolean
@@ -602,7 +602,7 @@ jobs:
             Set-Content -Encoding utf8 C:\out\SHA256SUMS.txt
 
       - name: Verify portable launcher rollback
-        if: ${{ inputs.release_version != '' || github.ref == 'refs/heads/qa-candidate-1.0.0' }}
+        if: ${{ !inputs.compile_only && (inputs.release_version != '' || github.ref == 'refs/heads/qa-candidate-1.0.0') }}
         run: |
           $evidenceRoot = 'C:\out\rollback-test-evidence'
           & "$env:GITHUB_WORKSPACE\scripts\verify_klystral_rollback.ps1" `

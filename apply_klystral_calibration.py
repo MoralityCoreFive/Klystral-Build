@@ -160,7 +160,7 @@ PATCHES = {
                             visible: root.calibrationResult.measured === true
                             label: qsTr("GPU processing P95 / P99")
                             hint: qsTr("Rolling one-second GPU samples; conservative maximum during calibration, not total latency.")
-                            Text { text: root.calibrationResult.chainP95.toFixed(2) + " / " + root.calibrationResult.chainP99.toFixed(2) + " ms"; color: Theme.t1; font.family: Theme.fontMono }
+                            Text { text: Number(root.calibrationResult.chainP95 || 0).toFixed(2) + " / " + Number(root.calibrationResult.chainP99 || 0).toFixed(2) + " ms"; color: Theme.t1; font.family: Theme.fontMono }
                         }
                         VRow {
                             visible: root.calibrationResult.measured === true

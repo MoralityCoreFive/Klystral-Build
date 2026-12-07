@@ -3,9 +3,9 @@
   <h1>Klystral</h1>
   <p><strong>Live video enhancement and capture tools for Windows.</strong></p>
   <p>
-    <a href="https://github.com/MoralityCoreFive/Klystral-Build/releases/latest">Get Klystral 1.2.1 Stable (NVIDIA)</a>
+    <a href="https://github.com/MoralityCoreFive/Klystral-Build/releases/latest">Get Klystral 1.2.3 Stable (NVIDIA)</a>
     · <a href="KLYSTRAL_BUILD_README.md">Build from source</a>
-    · <a href="KLYSTRAL_1.2.1_STABLE_RELEASE.md">See release scope</a>
+    · <a href="KLYSTRAL_1.2.3_STABLE_RELEASE.md">See release scope</a>
   </p>
 </div>
 
@@ -32,7 +32,7 @@ The player workspace keeps the preview, processing controls and signal/performan
 
 ### Runtime and QA notes
 
-The **1.2.1 stable release targets NVIDIA Windows x64**. The AMD package remains in the candidate channel because no physical AMD playback test was available for this release. Proprietary NVIDIA/AMD runtime DLLs and model weights are not bundled; install only vendor runtime files you are authorized to use. A detected DLL does not guarantee that the effect will initialize on every driver/GPU combination.
+The **1.2.3 stable release targets NVIDIA Windows x64**. The AMD package remains in the candidate channel because no physical AMD playback test was available for this release. Proprietary NVIDIA/AMD runtime DLLs and model weights are not bundled; install only vendor runtime files you are authorized to use. A detected DLL does not guarantee that the effect will initialize on every driver/GPU combination.
 
 ## Windows build kit
 

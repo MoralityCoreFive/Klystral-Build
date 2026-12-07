@@ -26,6 +26,7 @@ PATCHES = {
             'void QmlPlayerBridge::enqueueExportFile(const QString& input,const QString& output) {',
             '''QVariantList QmlPlayerBridge::smartSetupProfiles() const {
     const bool listMode = impl_->chain.mode == engine::ChainMode::List;
+    const bool sourceActive = hasSource();
     const auto sr = effectAvailability(QStringLiteral("sr0"));
     const auto fg = effectAvailability(QStringLiteral("dlss"));
     const auto nr = effectAvailability(QStringLiteral("nr2"));
@@ -35,12 +36,13 @@ PATCHES = {
 
     QString source = impl_->playlistPath;
     if (source.isEmpty()) source = QString::fromStdWString(impl_->sourceLabel);
-    const bool sourceKnown = !source.trimmed().isEmpty() && hasSource();
+    const bool sourceKnown = !source.trimmed().isEmpty() && sourceActive;
     const QByteArray deviceHash = QCryptographicHash::hash(computeGpuHint().toUtf8(), QCryptographicHash::Sha256).toHex().left(16);
     const QByteArray sourceHash = QCryptographicHash::hash(source.toUtf8(), QCryptographicHash::Sha256).toHex().left(20);
     const QString key = QString::fromLatin1(deviceHash) + QLatin1Char('-') + QString::fromLatin1(sourceHash);
-    const QString saved = impl_->prefs.value(QStringLiteral("smartSetupProfiles")).toMap()
-                              .value(key).toMap().value(QStringLiteral("profileId")).toString();
+    const QString saved = sourceKnown ? impl_->prefs.value(QStringLiteral("smartSetupProfiles")).toMap()
+                                           .value(key).toMap().value(QStringLiteral("profileId")).toString()
+                                      : QString{};
     auto make = [&](const QString& id, const QString& label, const QString& description, const QString& stages,
                     bool backendReady, const QString& backendReason) {
         const bool available = backendReady && listMode;
@@ -50,6 +52,7 @@ PATCHES = {
         return QVariantMap{{QStringLiteral("id"), id}, {QStringLiteral("label"), label},
                            {QStringLiteral("description"), description}, {QStringLiteral("stages"), stages},
                            {QStringLiteral("available"), available},
+                           {QStringLiteral("canApply"), available && sourceActive},
                            {QStringLiteral("reason"), reason}, {QStringLiteral("saved"), saved == id}};
     };
     const QString missingDlss = !srReady ? sr.value(QStringLiteral("reason")).toString()
@@ -75,6 +78,7 @@ PATCHES = {
         profile.insert(QStringLiteral("sourceHeight"), int(impl_->snapshot.sourceHeight));
         profile.insert(QStringLiteral("sourceFps"), impl_->snapshot.fps);
         profile.insert(QStringLiteral("sourceKnown"), sourceKnown);
+        profile.insert(QStringLiteral("sourceActive"), sourceActive);
         item = profile;
     }
     return result;
@@ -154,17 +158,22 @@ bool QmlPlayerBridge::applySmartSetupProfile(const QString& id) {
 
     QString source = impl_->playlistPath;
     if (source.isEmpty()) source = QString::fromStdWString(impl_->sourceLabel);
-    const QByteArray deviceHash = QCryptographicHash::hash(computeGpuHint().toUtf8(), QCryptographicHash::Sha256).toHex().left(16);
-    const QByteArray sourceHash = QCryptographicHash::hash(source.toUtf8(), QCryptographicHash::Sha256).toHex().left(20);
-    const QString key = QString::fromLatin1(deviceHash) + QLatin1Char('-') + QString::fromLatin1(sourceHash);
-    QVariantMap saved = impl_->prefs.value(QStringLiteral("smartSetupProfiles")).toMap();
-    saved.insert(key, QVariantMap{{QStringLiteral("profileId"), id}, {QStringLiteral("schemaVersion"), 1},
-                                  {QStringLiteral("presetName"), profile.value(QStringLiteral("label"))},
-                                  {QStringLiteral("device"), computeGpuHint()}});
-    impl_->prefs.insert(QStringLiteral("smartSetupProfiles"), saved);
-    if (!impl_->savePrefs()) {
-        veyra::log::warn("smart-setup", "profile applied but per-source preference save failed");
-        emit notice(tr("Profile applied, but its per-source choice could not be saved."), true);
+    const bool sourceKnown = !source.trimmed().isEmpty();
+    if (sourceKnown) {
+        const QByteArray deviceHash = QCryptographicHash::hash(computeGpuHint().toUtf8(), QCryptographicHash::Sha256).toHex().left(16);
+        const QByteArray sourceHash = QCryptographicHash::hash(source.toUtf8(), QCryptographicHash::Sha256).toHex().left(20);
+        const QString key = QString::fromLatin1(deviceHash) + QLatin1Char('-') + QString::fromLatin1(sourceHash);
+        QVariantMap saved = impl_->prefs.value(QStringLiteral("smartSetupProfiles")).toMap();
+        saved.insert(key, QVariantMap{{QStringLiteral("profileId"), id}, {QStringLiteral("schemaVersion"), 1},
+                                      {QStringLiteral("presetName"), profile.value(QStringLiteral("label"))},
+                                      {QStringLiteral("device"), computeGpuHint()}});
+        impl_->prefs.insert(QStringLiteral("smartSetupProfiles"), saved);
+        if (!impl_->savePrefs()) {
+            veyra::log::warn("smart-setup", "profile applied but per-source preference save failed");
+            emit notice(tr("Profile applied, but its per-source choice could not be saved."), true);
+        }
+    } else {
+        emit notice(tr("Profile applied for this session. This source has no stable label, so the choice was not saved."), false);
     }
     return true;
 }
@@ -180,7 +189,7 @@ void QmlPlayerBridge::enqueueExportFile(const QString& input,const QString& outp
                         VH2 { text: qsTr("Smart Setup") }
                         Text {
                             Layout.fillWidth: true
-                            text: qsTr("Recommendations use the active GPU and actual runtime readiness. Your choice is saved by device and source and is never changed automatically.")
+                            text: qsTr("Recommendations use the active GPU and actual runtime readiness. Choices are saved by device and source when the source has a stable label; other sources keep the choice for this session only.")
                             color: Theme.t2
                             font.family: Theme.fontUi
                             font.pixelSize: Theme.fsBody
@@ -189,7 +198,7 @@ void QmlPlayerBridge::enqueueExportFile(const QString& input,const QString& outp
                         VRow {
                             label: (root.smartSetupItems.length ? root.smartSetupItems[0].device : qsTr("GPU"))
                             hint: root.smartSetupItems.length && root.smartSetupItems[0].sourceWidth > 0
-                                  ? root.smartSetupItems[0].sourceWidth + " × " + root.smartSetupItems[0].sourceHeight + " · " + root.smartSetupItems[0].sourceFps.toFixed(2) + " fps"
+                                  ? root.smartSetupItems[0].sourceWidth + " × " + root.smartSetupItems[0].sourceHeight + " · " + Number(root.smartSetupItems[0].sourceFps || 0).toFixed(2) + " fps"
                                   : qsTr("Open a source to build a per-source profile.")
                             VButton { text: qsTr("Refresh recommendations"); onClicked: root.smartSetupItems = veyra.smartSetupProfiles() }
                         }
@@ -199,13 +208,13 @@ void QmlPlayerBridge::enqueueExportFile(const QString& input,const QString& outp
                                 id: smartSetupProfileRow
                                 required property var modelData
                                 label: modelData.label + (modelData.saved ? " · " + qsTr("Saved") : "")
-                                hint: modelData.description + " · " + modelData.stages + (modelData.reason ? " · " + modelData.reason : "")
+                                hint: modelData.description + " · " + modelData.stages + (modelData.reason ? " · " + modelData.reason : "") + (!modelData.sourceKnown && modelData.sourceActive ? " - " + qsTr("This source has no stable label; the choice applies for this session only.") : "")
                                 VTag {
                                     text: smartSetupProfileRow.modelData.available ? qsTr("Ready") : qsTr("Unavailable")
                                     kind: smartSetupProfileRow.modelData.available ? "ok" : "warn"
                                 }
                                 VButton {
-                                    enabled: smartSetupProfileRow.modelData.available && smartSetupProfileRow.modelData.sourceKnown
+                                    enabled: smartSetupProfileRow.modelData.canApply
                                     text: smartSetupProfileRow.modelData.saved ? qsTr("Apply saved profile") : qsTr("Apply")
                                     onClicked: {
                                         veyra.applySmartSetupProfile(smartSetupProfileRow.modelData.id)

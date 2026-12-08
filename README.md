@@ -38,9 +38,11 @@ The **1.2.3 stable release targets NVIDIA Windows x64**. The AMD package remains
 
 This public repository contains the reproducible build kit for an independent GPL-3.0 fork of `Likely7/Veyra-NRVideo` at `v2.2.2` (`52481824847b6ad20c9872af1fa3575ff8b74141`).
 
-**Build from source:** read [`KLYSTRAL_BUILD_README.md`](KLYSTRAL_BUILD_README.md), then run the `Klystral Windows build` workflow in Actions. Use `release_version: 1.2.2` and `release_channel: stable` for the NVIDIA stable hotfix, or `candidate` for NVIDIA and AMD QA packages. The workflow produces corresponding source, checksums and GitHub artifact attestations. See [`KLYSTRAL_1.2.1_STABLE_RELEASE.md`](KLYSTRAL_1.2.1_STABLE_RELEASE.md) for the latest published scope.
+**Build from source:** read [`KLYSTRAL_BUILD_README.md`](KLYSTRAL_BUILD_README.md), then run the `Klystral Windows build` workflow in Actions. Set `release_version` to the intended version and `release_channel` to `stable` for the NVIDIA portable, or `candidate` for NVIDIA and AMD QA packages. The workflow produces corresponding source, checksums and GitHub artifact attestations. The latest published scope is in [`KLYSTRAL_1.2.3_STABLE_RELEASE.md`](KLYSTRAL_1.2.3_STABLE_RELEASE.md).
 
 **Portable-only distribution:** Klystral is delivered as extract-and-run Windows ZIP packages. The build workflow rejects Klystral MSI/MSIX/app installer outputs and only uploads the named portable packages, signed portable update ZIPs, source archive and build records.
+
+**Next build-kit update (not in the 1.2.3 portable yet):** Smart Setup recommendations refresh while Settings is open, and preset management gains versioned preference backup/import with a setting-name review step. The backup is allowlisted and excludes media paths, device IDs, credentials, runtimes and preset libraries.
 
 The 0.3.0 baseline uses a generic portable marker. NVIDIA RTX GPUs are supported by the Direct3D 12 playback path and preferred in high-performance adapter selection. Stable signed release builds include the public repository and Ed25519 verification key; the private signing key stays offline under the maintainer's Windows account. The update channel is active only in stable signed packages from 0.3.1 onward. Proprietary runtimes are installed locally and are not part of public releases. The roadmap implementation and remaining acceptance evidence are tracked in [`KLYSTRAL_1.0_STATUS.md`](KLYSTRAL_1.0_STATUS.md).
 

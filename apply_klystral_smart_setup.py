@@ -200,7 +200,7 @@ void QmlPlayerBridge::enqueueExportFile(const QString& input,const QString& outp
                             hint: root.smartSetupItems.length && root.smartSetupItems[0].sourceWidth > 0
                                   ? root.smartSetupItems[0].sourceWidth + " × " + root.smartSetupItems[0].sourceHeight + " · " + Number(root.smartSetupItems[0].sourceFps || 0).toFixed(2) + " fps"
                                   : qsTr("Open a source to build a per-source profile.")
-                            VButton { text: qsTr("Refresh recommendations"); onClicked: root.smartSetupItems = veyra.smartSetupProfiles() }
+                            VButton { text: qsTr("Refresh recommendations"); onClicked: root.refreshSmartSetup() }
                         }
                         Repeater {
                             model: root.smartSetupItems
@@ -231,13 +231,36 @@ void QmlPlayerBridge::enqueueExportFile(const QString& input,const QString& outp
         ),
         (
             '    property string capturingKey: ""',
-            '    property string capturingKey: ""\n    property var smartSetupItems: []',
+            '''    property string capturingKey: ""
+    property var smartSetupItems: []
+    property string smartSetupSignature: ""
+    function refreshSmartSetup() {
+        const profiles = veyra.smartSetupProfiles()
+        const signature = JSON.stringify(profiles)
+        if (signature !== smartSetupSignature) {
+            smartSetupSignature = signature
+            smartSetupItems = profiles
+        }
+    }''',
             "KLYSTRAL_SMART_SETUP_MODEL",
         ),
         (
             '                    visible: root.section === "perf"\n                    VH1 { text: qsTr("性能") }',
-            '                    visible: root.section === "perf"\n                    onVisibleChanged: if (visible) root.smartSetupItems = veyra.smartSetupProfiles()\n                    VH1 { text: qsTr("性能") }',
+            '                    visible: root.section === "perf"\n                    onVisibleChanged: if (visible) root.refreshSmartSetup()\n                    VH1 { text: qsTr("性能") }',
             "KLYSTRAL_SMART_SETUP_REFRESH",
+        ),
+        (
+            '    // [data-in] entrance order from pages-b.js PAGES.set.',
+            '''    // Smart Setup stays current if the source or its runtime readiness changes while Settings is open.
+    Timer {
+        interval: 2000
+        repeat: true
+        running: root.visible && root.section === "perf"
+        onTriggered: root.refreshSmartSetup()
+    }
+
+    // [data-in] entrance order from pages-b.js PAGES.set.''',
+            "KLYSTRAL_SMART_SETUP_LIVE_REFRESH",
         ),
     ],
 }

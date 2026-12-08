@@ -1,13 +1,13 @@
-# Klystral roadmap progress through 1.2
+# Klystral roadmap progress through 1.2.3
 
-Status date: 2026-12-07. This document tracks the acceptance evidence for [KLYSTRAL_ROADMAP.md](KLYSTRAL_ROADMAP.md). Stable packages are NVIDIA Windows x64 only; AMD remains candidate-only because physical AMD playback could not be validated on the current PC.
+Status date: 2026-12-09. This document tracks the acceptance evidence for [KLYSTRAL_ROADMAP.md](KLYSTRAL_ROADMAP.md). Stable packages are NVIDIA Windows x64 only; AMD remains candidate-only because physical AMD playback could not be validated on the current PC.
 
 
-## Latest stable portable — v1.2.1
+## Latest stable portable — v1.2.3
 
-Published 2026-12-07 as the latest NVIDIA-only Windows x64 portable. GitHub Actions run [#83](https://github.com/MoralityCoreFive/Klystral-Build/actions/runs/47655766834) passed the full build, regression, packaging, relocation and rollback-simulation steps; the release artifact was attested. The signed NVIDIA updater package and manifest were added after offline Ed25519 signing, and the package digest and signature were verified. The app-driven download/install/rollback smoke remains unverified.
+Published as the latest NVIDIA-only Windows x64 portable. GitHub Actions run [#47908258868](https://github.com/MoralityCoreFive/Klystral-Build/actions/runs/47908258868) passed the Windows build, artifact attestation and stable-draft preparation. The public updater manifest and portable ZIP were verified against the published release. The v1.2.3 fix lets Smart Setup apply to active sources even without a stable file label and avoids reliance on preset-library built-ins. A full app-driven download/install/rollback smoke remains unverified.
 
-The latest Klystral Doctor changes in the build kit add NVIDIA/AMD/generic package-flavor validation, core/OpenSSL DLL architecture checks, optional NVIDIA runtime architecture checks, NGX identity validation, and package-relative paths. A separate source patch adds configurable 5/10/15/30-second keyboard seeking plus a fixed 30-second Shift+Arrow jump. Neither change has been compiled into a portable package yet.
+The current build-kit working tree adds live Smart Setup refresh while Settings is open and versioned portable preference backup/import with a review list. The import uses an explicit allowlist and excludes media paths, device IDs, credentials, runtime files and preset libraries. These source changes are not compiled into a portable yet.
 
 ## 1.1–1.2 implementation history — 1.2.0 QA candidate compiled
 

@@ -7,7 +7,7 @@ Klystral is distributed as portable Windows ZIPs only. Extract the package and r
 ## Build it without Visual Studio on your PC
 
 1. The public build repository is `MoralityCoreFive/Klystral-Build`. The `.github/workflows/klystral-windows-build.yml` file drives the Windows build.
-2. Open **Actions → Klystral Windows build → Run workflow**. Leave `release_version` blank for the generic 0.3.0 baseline. Set `release_version` to the next patch version (currently `1.2.2`) and `release_channel` to `stable` for the NVIDIA stable package. Use `candidate` to build NVIDIA and AMD QA packages; AMD stays candidate-only until physical AMD playback validation is available.
+2. Open **Actions → Klystral Windows build → Run workflow**. Leave `release_version` blank for the generic 0.3.0 baseline. For a new stable package, set `release_version` to a new, unused version greater than the current stable `1.2.3` and set `release_channel` to `stable`. Use `candidate` to build NVIDIA and AMD QA packages; AMD stays candidate-only until physical AMD playback validation is available.
 3. Candidate builds produce NVIDIA and AMD standalone packages, a corresponding-source archive, checksums, an SPDX SBOM and an explicit license-audit report. Release archives and SBOMs receive GitHub artifact attestations. A stable update release additionally prepares signed update packages; a maintainer signs the update index with the local offline private key. The private key must never be uploaded to GitHub.
 4. Install `Klystral-<version>-Windows-Standalone-NVIDIA.zip` for an NVIDIA system, or the AMD package for an AMD system. Extract the full ZIP to a normal local folder and launch **Klystral.exe**. Do not run it from inside the ZIP, a cloud-placeholder folder, or a network share.
 5. Keep the corresponding-source ZIP and `SHA256SUMS.txt` with the build. The source archive is included for GPL corresponding-source obligations; the checksum file verifies the downloaded packages.
@@ -36,11 +36,11 @@ The public repository name and Ed25519 public key are compiled into updater-enab
 The stable workflow prepares an unpublished GitHub draft containing the standalone ZIP, NVIDIA update ZIP, source ZIP, checksums and rollback evidence. This keeps the new tag out of the updater's `releases/latest` response until its manifest has been signed. Download and extract the workflow artifact, extract its corresponding-source ZIP, and run the finalizer from this build-kit folder while `gh auth status` succeeds:
 
 ```powershell
-Expand-Archive .\artifact\Klystral-1.2.2-corresponding-source.zip .\source-1.2.2
+Expand-Archive .\artifact\Klystral-1.2.3-corresponding-source.zip .\source-1.2.3
 .\scripts\Publish-KlystralStableRelease.ps1 `
-  -Version 1.2.2 `
+  -Version 1.2.3 `
   -ArtifactDirectory .\artifact `
-  -PackageTool .\source-1.2.2\scripts\package-portable-update.py `
+  -PackageTool .\source-1.2.3\scripts\package-portable-update.py `
   -PrivateKeyPath 'C:\path\to\offline\Klystral-update-signing-key.pem'
 ```
 

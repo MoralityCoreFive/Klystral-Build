@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Add privacy-safe bulk backup and merge for custom preset libraries."""
+"""Add privacy-safe portable settings backup and custom preset library merge."""
 from __future__ import annotations
 
 import argparse
@@ -189,6 +189,94 @@ TRANSLATIONS = [
         "de": "Ein Namenskonflikt bei Voreinstellungen konnte nicht gelöst werden.",
         "pt-BR": "Não foi possível resolver um conflito de nomes de predefinição.", "ru": "Не удалось разрешить конфликт имен пресетов.",
     },
+    {
+        "zh": "导出便携设置", "src": "qml/Veyra/ManagePresetsDialog.qml",
+        "zh-TW": "匯出可攜式設定", "en": "Export portable settings", "ja": "ポータブル設定をエクスポート",
+        "ko": "휴대용 설정 내보내기", "es": "Exportar configuración portátil", "fr": "Exporter les paramètres portables",
+        "de": "Portable Einstellungen exportieren", "pt-BR": "Exportar configurações portáteis", "ru": "Экспортировать переносимые настройки",
+    },
+    {
+        "zh": "导入便携设置", "src": "qml/Veyra/ManagePresetsDialog.qml",
+        "zh-TW": "匯入可攜式設定", "en": "Import portable settings", "ja": "ポータブル設定をインポート",
+        "ko": "휴대용 설정 가져오기", "es": "Importar configuración portátil", "fr": "Importer les paramètres portables",
+        "de": "Portable Einstellungen importieren", "pt-BR": "Importar configurações portáteis", "ru": "Импортировать переносимые настройки",
+    },
+    {
+        "zh": "便携设置备份仅包含应用偏好设置，不包含预设、媒体、文件路径、设备标识、凭据或运行组件。",
+        "src": "qml/Veyra/ManagePresetsDialog.qml",
+        "zh-TW": "可攜式設定備份僅包含應用程式偏好設定，不包含預設、媒體、檔案路徑、裝置識別碼、憑據或執行元件。",
+        "en": "Portable settings backups contain app preferences only. They exclude presets, media, file paths, device IDs, credentials and runtime components.",
+        "ja": "ポータブル設定のバックアップにはアプリの設定のみが含まれます。プリセット、メディア、ファイルパス、デバイス ID、認証情報、ランタイムは含まれません。",
+        "ko": "휴대용 설정 백업에는 앱 환경설정만 포함됩니다. 프리셋, 미디어, 파일 경로, 장치 ID, 자격 증명 및 런타임 구성 요소는 제외됩니다.",
+        "es": "Las copias portátiles solo incluyen preferencias de la aplicación. Excluyen ajustes, medios, rutas, ID de dispositivos, credenciales y runtimes.",
+        "fr": "Les sauvegardes portables contiennent uniquement les préférences de l’application. Elles excluent préréglages, médias, chemins, identifiants d’appareil, identifiants de connexion et composants d’exécution.",
+        "de": "Portable Sicherungen enthalten nur App-Einstellungen. Voreinstellungen, Medien, Dateipfade, Geräte-IDs, Zugangsdaten und Laufzeitkomponenten sind ausgeschlossen.",
+        "pt-BR": "Backups portáteis incluem apenas preferências do app. Predefinições, mídia, caminhos, IDs de dispositivos, credenciais e runtimes são excluídos.",
+        "ru": "Переносимые резервные копии содержат только параметры приложения. Пресеты, медиа, пути, идентификаторы устройств, учетные данные и компоненты среды выполнения исключены.",
+    },
+    {
+        "zh": "此文件包含 %1 项兼容设置和 %2 项未知设置。导入会替换匹配的应用偏好设置；部分更改可能需要重新启动。展开详细信息可查看将应用的设置名称。要继续吗？",
+        "src": "src/ui/bridge/Preferences.cpp",
+        "zh-TW": "此檔案包含 %1 項相容設定和 %2 項未知設定。匯入會取代相符的應用程式偏好設定；部分變更可能需要重新啟動。展開詳細資訊可查看將套用的設定名稱。要繼續嗎？",
+        "en": "This file contains %1 compatible settings and %2 unknown settings. Import replaces matching app preferences; some changes may require a restart. Expand Details to review the setting names. Continue?",
+        "ja": "このファイルには互換設定が %1 件、未知の設定が %2 件含まれています。一致するアプリ設定が置き換わり、一部の変更には再起動が必要です。詳細を開いて設定名を確認してください。続行しますか？",
+        "ko": "이 파일에는 호환 설정 %1개와 알 수 없는 설정 %2개가 있습니다. 일치하는 앱 환경설정이 바뀌며 일부 변경은 재시작이 필요합니다. 세부 정보를 펼쳐 설정 이름을 확인하세요. 계속할까요?",
+        "es": "Este archivo contiene %1 ajustes compatibles y %2 desconocidos. Se reemplazarán las preferencias coincidentes; algunos cambios requieren reiniciar. Expande los detalles para revisar los nombres. ¿Continuar?",
+        "fr": "Ce fichier contient %1 paramètres compatibles et %2 inconnus. Les préférences correspondantes seront remplacées ; certains changements nécessitent un redémarrage. Développez les détails pour vérifier les noms. Continuer ?",
+        "de": "Diese Datei enthält %1 kompatible und %2 unbekannte Einstellungen. Übereinstimmende App-Einstellungen werden ersetzt; einige Änderungen erfordern einen Neustart. Klappen Sie die Details aus, um die Namen zu prüfen. Fortfahren?",
+        "pt-BR": "Este arquivo contém %1 configurações compatíveis e %2 desconhecidas. As preferências correspondentes serão substituídas; algumas alterações exigem reinicialização. Expanda os detalhes para revisar os nomes. Continuar?",
+        "ru": "Файл содержит совместимые настройки: %1, неизвестные настройки: %2. Соответствующие параметры будут заменены; некоторые изменения требуют перезапуска. Разверните подробности, чтобы проверить названия. Продолжить?",
+    },
+    {
+        "zh": "这不是有效的 Klystral 设置文件。", "src": "src/ui/bridge/Preferences.cpp",
+        "zh-TW": "這不是有效的 Klystral 設定檔。", "en": "This is not a valid Klystral settings file.",
+        "ja": "有効な Klystral 設定ファイルではありません。", "ko": "올바른 Klystral 설정 파일이 아닙니다.",
+        "es": "Este no es un archivo de configuración válido de Klystral.", "fr": "Ce fichier de paramètres Klystral n’est pas valide.",
+        "de": "Dies ist keine gültige Klystral-Einstellungsdatei.", "pt-BR": "Este não é um arquivo de configurações válido do Klystral.",
+        "ru": "Это недопустимый файл настроек Klystral.",
+    },
+    {
+        "zh": "不支持此设置文件版本。", "src": "src/ui/bridge/Preferences.cpp",
+        "zh-TW": "不支援此設定檔版本。", "en": "This settings file version is not supported.",
+        "ja": "この設定ファイルのバージョンはサポートされていません。", "ko": "이 설정 파일 버전은 지원되지 않습니다.",
+        "es": "Esta versión del archivo de configuración no es compatible.", "fr": "Cette version du fichier de paramètres n’est pas prise en charge.",
+        "de": "Diese Version der Einstellungsdatei wird nicht unterstützt.", "pt-BR": "Esta versão do arquivo de configurações não é compatível.",
+        "ru": "Эта версия файла настроек не поддерживается.",
+    },
+    {
+        "zh": "没有可导入的兼容设置。", "src": "src/ui/bridge/Preferences.cpp",
+        "zh-TW": "沒有可匯入的相容設定。", "en": "No compatible settings were found to import.",
+        "ja": "インポートできる互換設定が見つかりません。", "ko": "가져올 수 있는 호환 설정이 없습니다.",
+        "es": "No se encontraron ajustes compatibles para importar.", "fr": "Aucun paramètre compatible à importer n’a été trouvé.",
+        "de": "Es wurden keine kompatiblen Einstellungen zum Import gefunden.", "pt-BR": "Nenhuma configuração compatível foi encontrada para importar.",
+        "ru": "Не найдено совместимых настроек для импорта.",
+    },
+    {
+        "zh": "设置导入失败，已恢复原有偏好设置。", "src": "src/ui/bridge/Preferences.cpp",
+        "zh-TW": "設定匯入失敗，已還原原有偏好設定。", "en": "Settings import failed; the original preferences were restored.",
+        "ja": "設定のインポートに失敗したため、元の設定を復元しました。", "ko": "설정을 가져오지 못해 기존 환경설정을 복원했습니다.",
+        "es": "No se pudieron importar los ajustes; se restauraron las preferencias originales.",
+        "fr": "L’importation des paramètres a échoué ; les préférences d’origine ont été restaurées.",
+        "de": "Der Import ist fehlgeschlagen; die ursprünglichen Einstellungen wurden wiederhergestellt.",
+        "pt-BR": "Falha ao importar as configurações; as preferências originais foram restauradas.",
+        "ru": "Не удалось импортировать настройки; исходные параметры восстановлены.",
+    },
+    {
+        "zh": "便携设置已导出到：%1", "src": "src/ui/bridge/Preferences.cpp",
+        "zh-TW": "可攜式設定已匯出至：%1", "en": "Portable settings exported to: %1",
+        "ja": "ポータブル設定をエクスポートしました: %1", "ko": "휴대용 설정을 내보냈습니다: %1",
+        "es": "Configuración portátil exportada a: %1", "fr": "Paramètres portables exportés vers : %1",
+        "de": "Portable Einstellungen exportiert nach: %1", "pt-BR": "Configurações portáteis exportadas para: %1",
+        "ru": "Переносимые настройки экспортированы в: %1",
+    },
+    {
+        "zh": "便携设置导入完成。", "src": "src/ui/bridge/Preferences.cpp",
+        "zh-TW": "可攜式設定匯入完成。", "en": "Portable settings imported.",
+        "ja": "ポータブル設定をインポートしました。", "ko": "휴대용 설정을 가져왔습니다.",
+        "es": "Se importó la configuración portátil.", "fr": "Paramètres portables importés.",
+        "de": "Portable Einstellungen importiert.", "pt-BR": "Configurações portáteis importadas.",
+        "ru": "Переносимые настройки импортированы.",
+    },
 ]
 
 
@@ -319,6 +407,107 @@ bool PresetLibrary::loadExternalFile(const std::filesystem::path& source) {
 
 
 BRIDGE_CODE = r'''// KLYSTRAL_PRESET_LIBRARY_BACKUP_BRIDGE
+namespace {
+const QStringList& portableSettingsKeys() {
+    static const QStringList keys{
+        "accent", "autoNrBudgetPercent", "audioForceStereo", "backdrop", "captureAudioMonitor",
+        "captureHdmiPassthrough", "captureShowAllFrameRates", "computeOnMonitorGpu", "decode",
+        "deinterlace", "deinterlaceMode", "deinterlaceOutput", "deinterlaceParity", "dockPinned",
+        "effectVramCapMiB", "exclusionOverlay", "exportStopsPlayback", "fullscreenFrameStats",
+        "fullscreenFrameStatsCorner", "fullscreenMemoryProtection", "fullscreenVramGrowthLimitMiB",
+        "gpuPriority", "hdrFgCompatibility", "introAnimation", "introMusic", "language",
+        "liveSubtitleColor", "liveSubtitleLines", "liveSubtitlePosition", "liveSubtitleShadow",
+        "liveSubtitleSize", "liveSubtitleX", "liveSubtitleY", "magewellLowLatency", "networkAutoReconnect",
+        "networkBuffer", "networkCorrupt", "networkPrebuffer", "networkTimeshift", "nrCorrectionView",
+        "nrResidualView", "overlayCompat", "palette", "prewarmEnhancement", "recordAudio", "recordBitrateMbps",
+        "recordCfr", "recordFps", "recordHevc", "recordMic", "recordMicTrack", "recordMultipass",
+        "recordSplitMiB", "recordSplitSeconds", "replayEnabled", "replaySeconds", "seekStepSeconds",
+        "sliderKeyStep", "startFullscreen", "subtitleBackground", "subtitleEnabled", "subtitleFit",
+        "subtitleFont", "subtitleLines", "subtitleMargin", "subtitleOutline", "subtitleSecondLanguage",
+        "subtitleSize", "uiRenderer", "uiScale", "virtualCameraFps", "windowSize"
+    };
+    return keys;
+}
+}
+
+void QmlPlayerBridge::exportPortableSettingsDialog() {
+    QVariantMap settings;
+    for (const auto& key : portableSettingsKeys())
+        if (impl_->prefs.contains(key)) settings.insert(key, impl_->prefs.value(key));
+    const QString path = QFileDialog::getSaveFileName(nullptr, tr("导出便携设置"),
+        QStringLiteral("Klystral-settings.klystral-settings.json"), tr("Klystral portable settings (*.klystral-settings.json)"));
+    if (path.isEmpty()) return;
+    const QJsonObject payload{{QStringLiteral("format"), QStringLiteral("klystral-portable-settings")},
+                              {QStringLiteral("schemaVersion"), 1},
+                              {QStringLiteral("settings"), QJsonObject::fromVariantMap(settings)}};
+    QSaveFile file(path);
+    const auto bytes = QJsonDocument(payload).toJson(QJsonDocument::Indented);
+    if (!file.open(QIODevice::WriteOnly) || file.write(bytes) != bytes.size() || !file.commit()) {
+        emit notice(tr("导出文件无法写入"), true);
+        return;
+    }
+    emit notice(tr("便携设置已导出到：%1").arg(QDir::toNativeSeparators(path)), false);
+}
+
+void QmlPlayerBridge::importPortableSettingsDialog() {
+    const QString path = QFileDialog::getOpenFileName(nullptr, tr("导入便携设置"), QString(),
+        tr("Klystral portable settings (*.klystral-settings.json);;JSON files (*.json);;All files (*)"));
+    if (path.isEmpty()) return;
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly)) { emit notice(tr("这不是有效的 Klystral 设置文件。"), true); return; }
+    const QByteArray bytes = file.read(1024 * 1024 + 1);
+    if (bytes.size() > 1024 * 1024) { emit notice(tr("这不是有效的 Klystral 设置文件。"), true); return; }
+    QJsonParseError parseError{};
+    const auto document = QJsonDocument::fromJson(bytes, &parseError);
+    if (parseError.error != QJsonParseError::NoError || !document.isObject()) {
+        emit notice(tr("这不是有效的 Klystral 设置文件。"), true); return;
+    }
+    const auto object = document.object();
+    if (object.value(QStringLiteral("format")).toString() != QLatin1String("klystral-portable-settings")) {
+        emit notice(tr("这不是有效的 Klystral 设置文件。"), true); return;
+    }
+    if (object.value(QStringLiteral("schemaVersion")).toInt(-1) != 1) {
+        emit notice(tr("不支持此设置文件版本。"), true); return;
+    }
+    if (!object.value(QStringLiteral("settings")).isObject()) {
+        emit notice(tr("这不是有效的 Klystral 设置文件。"), true); return;
+    }
+    const auto incoming = object.value(QStringLiteral("settings")).toObject();
+    QVariantMap accepted;
+    int ignored = 0;
+    for (auto it = incoming.begin(); it != incoming.end(); ++it) {
+        if (portableSettingsKeys().contains(it.key())) accepted.insert(it.key(), it.value().toVariant());
+        else ++ignored;
+    }
+    if (accepted.isEmpty()) { emit notice(tr("没有可导入的兼容设置。"), true); return; }
+    QMessageBox preview(nullptr);
+    preview.setWindowTitle(tr("导入便携设置"));
+    preview.setText(tr("此文件包含 %1 项兼容设置和 %2 项未知设置。导入会替换匹配的应用偏好设置；部分更改可能需要重新启动。展开详细信息可查看将应用的设置名称。要继续吗？")
+        .arg(accepted.size()).arg(ignored));
+    QStringList previewKeys;
+    for (auto it = accepted.begin(); it != accepted.end(); ++it) previewKeys.push_back(it.key());
+    preview.setDetailedText(previewKeys.join(QLatin1Char('\n')));
+    preview.setStandardButtons(QMessageBox::Yes | QMessageBox::Cancel);
+    preview.setDefaultButton(QMessageBox::Cancel);
+    if (preview.exec() != QMessageBox::Yes) return;
+
+    const auto previous = impl_->prefs;
+    QStringList applied;
+    for (auto it = accepted.begin(); it != accepted.end(); ++it) {
+        if (!setPreference(it.key(), it.value())) {
+            impl_->prefs = previous;
+            impl_->savePrefs();
+            for (const auto& key : applied) applyPreference(key);
+            emit preferencesChanged();
+            emit notice(tr("设置导入失败，已恢复原有偏好设置。"), true);
+            return;
+        }
+        applied.push_back(it.key());
+    }
+    emit preferencesChanged();
+    emit notice(tr("便携设置导入完成。"), false);
+}
+
 void QmlPlayerBridge::exportPresetLibraryDialog() {
     auto& library = impl_->facade.presets();
     if (std::none_of(library.entries().begin(), library.entries().end(), [](const auto& entry) { return !entry.builtin; })) {
@@ -435,12 +624,16 @@ def apply(root: Path) -> None:
     patch_once(root, "include/veyra/ui/QmlPlayerBridge.h",
         "    Q_INVOKABLE bool exportPreset(int index, const QString& path);",
         "    Q_INVOKABLE bool exportPreset(int index, const QString& path);\n"
+        "    Q_INVOKABLE void exportPortableSettingsDialog();\n"
+        "    Q_INVOKABLE void importPortableSettingsDialog();\n"
         "    Q_INVOKABLE void exportPresetLibraryDialog();\n"
         "    Q_INVOKABLE void importPresetLibraryDialog();\n"
         "    // KLYSTRAL_PRESET_LIBRARY_BACKUP_BRIDGE_API",
         "KLYSTRAL_PRESET_LIBRARY_BACKUP_BRIDGE_API")
     patch_once(root, "src/ui/bridge/Preferences.cpp", "#include <QWindow>",
-        "#include <QWindow>\n#include <QMessageBox> // KLYSTRAL_PRESET_LIBRARY_BACKUP_MESSAGEBOX",
+        "#include <QWindow>\n#include <QMessageBox> // KLYSTRAL_PRESET_LIBRARY_BACKUP_MESSAGEBOX\n"
+        "#include <QJsonDocument>\n#include <QJsonObject>\n#include <QSaveFile>\n"
+        "#include <QJsonParseError>\n#include <QFile>\n#include <QFileDialog>\n#include <QDir>",
         "KLYSTRAL_PRESET_LIBRARY_BACKUP_MESSAGEBOX")
     patch_once(root, "src/ui/bridge/Preferences.cpp", "QString QmlPlayerBridge::liveOpeningText() const {",
         BRIDGE_CODE + "QString QmlPlayerBridge::liveOpeningText() const {", "KLYSTRAL_PRESET_LIBRARY_BACKUP_BRIDGE")
@@ -459,6 +652,20 @@ def apply(root: Path) -> None:
             Layout.fillWidth: true
             VButton { objectName: "preset-library-export"; text: qsTr("导出全部"); onClicked: veyra.exportPresetLibraryDialog() }
             VButton { objectName: "preset-library-import"; text: qsTr("导入预设库"); onClicked: veyra.importPresetLibraryDialog() }
+        }
+        Text {
+            // KLYSTRAL_PORTABLE_SETTINGS_BACKUP_UI
+            Layout.fillWidth: true
+            text: qsTr("便携设置备份仅包含应用偏好设置，不包含预设、媒体、文件路径、设备标识、凭据或运行组件。")
+            color: Theme.t3
+            font.family: Theme.fontUi
+            font.pixelSize: Theme.fsSmall
+            wrapMode: Text.WordWrap
+        }
+        RowLayout {
+            Layout.fillWidth: true
+            VButton { objectName: "portable-settings-export"; text: qsTr("导出便携设置"); onClicked: veyra.exportPortableSettingsDialog() }
+            VButton { objectName: "portable-settings-import"; text: qsTr("导入便携设置"); onClicked: veyra.importPortableSettingsDialog() }
         }
         Text {
             visible: presetRows.count === 0''',
@@ -487,6 +694,12 @@ def verify(root: Path) -> bool:
         "preset manager exposes backup and import actions":
             "preset-library-export" in qml and "preset-library-import" in qml and
             "veyra.exportPresetLibraryDialog()" in qml and "veyra.importPresetLibraryDialog()" in qml,
+        "portable preference backup is versioned, allowlisted, and previewed":
+            "portable-settings-export" in qml and "portable-settings-import" in qml and
+            "KLYSTRAL_PORTABLE_SETTINGS_BACKUP_UI" in qml and
+            "klystral-portable-settings" in bridge and "schemaVersion" in bridge and
+            "portableSettingsKeys()" in bridge and "QMessageBox::question" in bridge and
+            "impl_->prefs = previous;" in bridge,
         "all UI strings have full translations": all(
             item["zh"] in entries and all(entries[item["zh"]].get(lang) for lang in
                 ("zh-TW", "en", "ja", "ko", "es", "fr", "de", "pt-BR", "ru"))

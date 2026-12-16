@@ -95,6 +95,8 @@ jobs:
           python "$env:GITHUB_WORKSPACE\apply_klystral_manual_nvidia_runtime.py" --root $source --check
           python "$env:GITHUB_WORKSPACE\apply_klystral_english_capture_labels.py" --root $source --apply
           python "$env:GITHUB_WORKSPACE\apply_klystral_english_capture_labels.py" --root $source --check
+          python "$env:GITHUB_WORKSPACE\apply_klystral_medal_recording.py" --root $source --apply
+          python "$env:GITHUB_WORKSPACE\apply_klystral_medal_recording.py" --root $source --check
           python "$env:GITHUB_WORKSPACE\apply_klystral_runtime_readiness.py" --root $source --apply
           python "$env:GITHUB_WORKSPACE\apply_klystral_runtime_readiness.py" --root $source --check
           python "$env:GITHUB_WORKSPACE\apply_klystral_effect_activation.py" --root $source --apply

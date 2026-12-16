@@ -216,7 +216,9 @@ def verify(root: Path) -> bool:
     for item in [*CHANGES, *NEW_ENTRIES]:
         source = item["new"] if "old" in item else item["zh"]
         present = f'qsTr("{source}")' in qml
-        print(("PASS" if present else "FAIL") + f"  QML contains {source}")
+        # Keep CI logs safe on Windows runners using legacy console code pages.
+        display_source = source.encode("unicode_escape").decode("ascii")
+        print(("PASS" if present else "FAIL") + f"  QML contains {display_source}")
         okay = okay and present
     link_present = SUPPORT_URL in qml and 'objectName: "medal-recording-help"' in qml
     print(("PASS" if link_present else "FAIL") + "  Medal guide link and settings row are present")
@@ -230,7 +232,8 @@ def verify(root: Path) -> bool:
         passed = len(rows) == 1 and LANGUAGES.issubset(rows[0])
         if passed and "locales" in item:
             passed = all(rows[0].get(locale) == text for locale, text in item["locales"].items())
-        print(("PASS" if passed else "FAIL") + f"  translations exist for {source}")
+        display_source = source.encode("unicode_escape").decode("ascii")
+        print(("PASS" if passed else "FAIL") + f"  translations exist for {display_source}")
         okay = okay and passed
     return okay
 

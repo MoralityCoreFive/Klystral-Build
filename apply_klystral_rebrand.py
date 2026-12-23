@@ -206,7 +206,11 @@ def rebrand_virtual_camera_product(tree: Path) -> None:
                 value = read(path)
             except (UnicodeDecodeError, OSError):
                 continue
-            updated = value.replace("Veyra", "Klystral").replace("veyra::virtualcam", "klystral::virtualcam")
+            # Keep the upstream virtual-camera C++ namespace intact. The engine
+            # still links against veyra::virtualcam internally, so changing it
+            # here breaks registration at compile time. The product branding
+            # lives in the user-visible strings below.
+            updated = value.replace("Veyra", "Klystral")
             if updated != value:
                 write(path, updated)
 

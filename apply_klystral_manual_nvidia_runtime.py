@@ -21,11 +21,11 @@ def write(root: Path, relative: str, content: str) -> None:
     (root / relative).write_text(content, encoding="utf-8", newline="\n")
 
 
-HARDWARE_OLD = '''    add("nr3", H::NvidiaNr50, exists(nr / "nr-original/nvngx_dlssnr.dll"), QObject::tr("需要 NVIDIA RTX 50 / Blackwell"));'''
+HARDWARE_OLD = '''    add("nr3", H::NvidiaNr50, exists(nr / "nr-original/nvngx_dlssnr.dll"), QObject::tr("\u9700\u8981 NVIDIA RTX 50 / Blackwell"));'''
 HARDWARE_NEW = '''    // KLYSTRAL_NR_ROOT_RUNTIME_FALLBACK: use a flat NVIDIA NR DLL as the
     // NVIDIA-original runtime. A side-by-side nr-original folder takes precedence.
     const bool nrOriginalFiles = exists(nr / "nr-original/nvngx_dlssnr.dll") || exists(nr / "nvngx_dlssnr.dll");
-    add("nr3", H::NvidiaNr50, nrOriginalFiles, QObject::tr("需要 NVIDIA RTX 50 / Blackwell"));'''
+    add("nr3", H::NvidiaNr50, nrOriginalFiles, QObject::tr("\u9700\u8981 NVIDIA RTX 50 / Blackwell"));'''
 
 GRAPH_OLD = '''    auto nrDirectory=std::filesystem::path(desc_.runtimeAbsPath);
     if(selectedNr==engine::NrRuntime::Ampere)nrDirectory/=L"nr-ampere";

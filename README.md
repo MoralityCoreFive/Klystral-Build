@@ -11,7 +11,7 @@
 
 ![Klystral playback workspace with video preview, enhancement controls and live signal/performance panels](assets/screenshots/player-workspace.png)
 
-Klystral is an independent, open-source Windows video processing project based on `Likely7/Veyra-NRVideo` v2.2.2. It brings capture, playback, enhancement controls and performance diagnostics together in a dedicated desktop app with its own Tide visual style.
+Klystral is an independent, open-source Windows video-processing project with its own portable package, desktop interface, and update identity. Third-party origins and license terms are documented in the notices file.
 
 ## What you can do
 
@@ -36,7 +36,7 @@ The **1.2.3 stable release targets NVIDIA Windows x64**. The AMD package remains
 
 ## Windows build kit
 
-This public repository contains the reproducible build kit for an independent GPL-3.0 fork of `Likely7/Veyra-NRVideo` at `v2.2.2` (`52481824847b6ad20c9872af1fa3575ff8b74141`).
+This public repository contains Klystral’s reproducible Windows build kit. The workflow builds from a pinned public source revision, applies Klystral-specific patches, and includes source and license provenance in each release.
 
 **Build from source:** read [`KLYSTRAL_BUILD_README.md`](KLYSTRAL_BUILD_README.md), then run the `Klystral Windows build` workflow in Actions. Set `release_version` to the intended version and `release_channel` to `stable` for the NVIDIA portable, or `candidate` for NVIDIA and AMD QA packages. The workflow produces corresponding source, checksums and GitHub artifact attestations. The latest published scope is in [`KLYSTRAL_1.2.3_STABLE_RELEASE.md`](KLYSTRAL_1.2.3_STABLE_RELEASE.md).
 

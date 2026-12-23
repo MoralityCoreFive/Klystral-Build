@@ -13,12 +13,12 @@ SUPPORT_URL = "https://support.medal.tv/support/solutions/articles/48001159663"
 
 CHANGES = [
     {
-        "old": "界面绘制、OBS、监控软件兼容需重启；HDR 补帧兼容可在播放中切换。",
-        "new": "界面绘制、游戏采集与监控软件兼容需重启；HDR 补帧兼容可在播放中切换。",
+        "old": "\u754C\u9762\u7ED8\u5236、OBS、\u76D1\u63A7\u8F6F\u4EF6\u517C\u5BB9\u9700\u91CD\u542F；HDR \u8865\u5E27\u517C\u5BB9\u53EF\u5728\u64AD\u653E\u4E2D\u5207\u6362。",
+        "new": "\u754C\u9762\u7ED8\u5236、\u6E38\u620F\u91C7\u96C6\u4E0E\u76D1\u63A7\u8F6F\u4EF6\u517C\u5BB9\u9700\u91CD\u542F；HDR \u8865\u5E27\u517C\u5BB9\u53EF\u5728\u64AD\u653E\u4E2D\u5207\u6362。",
         "locales": {
-            "zh-TW": "介面繪製、遊戲擷取與監控軟體相容需重新啟動；HDR 補幀相容可在播放時切換。",
+            "zh-TW": "\u4ECB\u9762\u7E6A\u88FD、\u904A\u6232\u64F7\u53D6\u8207\u76E3\u63A7\u8EDF\u9AD4\u76F8\u5BB9\u9700\u91CD\u65B0\u555F\u52D5；HDR \u88DC\u5E40\u76F8\u5BB9\u53EF\u5728\u64AD\u653E\u6642\u5207\u63DB。",
             "en": "Interface rendering, game-capture and monitoring compatibility require a restart; HDR frame-generation compatibility can be changed during playback.",
-            "ja": "インターフェース描画、ゲームキャプチャ、監視ソフトの互換設定は再起動が必要です。HDR フレーム生成の互換設定は再生中に変更できます。",
+            "ja": "インターフェース\u63CF\u753B、ゲームキャプチャ、\u76E3\u8996ソフトの\u4E92\u63DB\u8A2D\u5B9Aは\u518D\u8D77\u52D5が\u5FC5\u8981です。HDR フレーム\u751F\u6210の\u4E92\u63DB\u8A2D\u5B9Aは\u518D\u751F\u4E2Dに\u5909\u66F4できます。",
             "ko": "인터페이스 렌더링, 게임 캡처 및 모니터링 호환성은 다시 시작해야 적용됩니다. HDR 프레임 생성 호환성은 재생 중 변경할 수 있습니다.",
             "es": "La compatibilidad de la interfaz, la captura de juegos y el monitoreo requiere reiniciar. La compatibilidad de generación de fotogramas HDR se puede cambiar durante la reproducción.",
             "fr": "La compatibilité du rendu de l’interface, de la capture de jeu et de la surveillance nécessite un redémarrage. La compatibilité de génération d’images HDR peut être modifiée pendant la lecture.",
@@ -28,12 +28,12 @@ CHANGES = [
         },
     },
     {
-        "old": "OBS 游戏采集兼容开启时，界面始终软件绘制",
-        "new": "游戏采集兼容开启时，界面始终软件绘制",
+        "old": "OBS \u6E38\u620F\u91C7\u96C6\u517C\u5BB9\u5F00\u542F\u65F6，\u754C\u9762\u59CB\u7EC8\u8F6F\u4EF6\u7ED8\u5236",
+        "new": "\u6E38\u620F\u91C7\u96C6\u517C\u5BB9\u5F00\u542F\u65F6，\u754C\u9762\u59CB\u7EC8\u8F6F\u4EF6\u7ED8\u5236",
         "locales": {
-            "zh-TW": "遊戲擷取相容開啟時，介面一律以軟體繪製",
+            "zh-TW": "\u904A\u6232\u64F7\u53D6\u76F8\u5BB9\u958B\u555F\u6642，\u4ECB\u9762\u4E00\u5F8B\u4EE5\u8EDF\u9AD4\u7E6A\u88FD",
             "en": "With game-capture compatibility on, the interface is always rendered in software.",
-            "ja": "ゲームキャプチャ互換を有効にすると、インターフェースは常にソフトウェアで描画されます。",
+            "ja": "ゲームキャプチャ\u4E92\u63DBを\u6709\u52B9にすると、インターフェースは\u5E38にソフトウェアで\u63CF\u753Bされます。",
             "ko": "게임 캡처 호환성을 켜면 인터페이스가 항상 소프트웨어로 렌더링됩니다.",
             "es": "Con la compatibilidad de captura de juegos activada, la interfaz siempre se renderiza por software.",
             "fr": "Lorsque la compatibilité de capture de jeu est activée, l’interface est toujours rendue par logiciel.",
@@ -43,12 +43,12 @@ CHANGES = [
         },
     },
     {
-        "old": "OBS 游戏采集兼容已让界面软件绘制，小飞机 OSD 只显示在视频上",
-        "new": "游戏采集兼容已让界面软件绘制，小飞机 OSD 只显示在视频上",
+        "old": "OBS \u6E38\u620F\u91C7\u96C6\u517C\u5BB9\u5DF2\u8BA9\u754C\u9762\u8F6F\u4EF6\u7ED8\u5236，\u5C0F\u98DE\u673A OSD \u53EA\u663E\u793A\u5728\u89C6\u9891\u4E0A",
+        "new": "\u6E38\u620F\u91C7\u96C6\u517C\u5BB9\u5DF2\u8BA9\u754C\u9762\u8F6F\u4EF6\u7ED8\u5236，\u5C0F\u98DE\u673A OSD \u53EA\u663E\u793A\u5728\u89C6\u9891\u4E0A",
         "locales": {
-            "zh-TW": "遊戲擷取相容已讓介面以軟體繪製，小飛機 OSD 只顯示在影片上",
+            "zh-TW": "\u904A\u6232\u64F7\u53D6\u76F8\u5BB9\u5DF2\u8B93\u4ECB\u9762\u4EE5\u8EDF\u9AD4\u7E6A\u88FD，\u5C0F\u98DB\u6A5F OSD \u53EA\u986F\u793A\u5728\u5F71\u7247\u4E0A",
             "en": "Game-capture compatibility renders the interface in software, so the RTSS OSD appears only on the video.",
-            "ja": "ゲームキャプチャ互換ではインターフェースをソフトウェア描画するため、RTSS の OSD は映像のみに表示されます。",
+            "ja": "ゲームキャプチャ\u4E92\u63DBではインターフェースをソフトウェア\u63CF\u753Bするため、RTSS の OSD は\u6620\u50CFのみに\u8868\u793Aされます。",
             "ko": "게임 캡처 호환성은 인터페이스를 소프트웨어로 렌더링하므로 RTSS OSD가 영상에만 표시됩니다.",
             "es": "La compatibilidad de captura de juegos renderiza la interfaz por software, por lo que el OSD de RTSS solo aparece en el vídeo.",
             "fr": "La compatibilité de capture de jeu rend l’interface par logiciel, l’OSD RTSS apparaît donc uniquement sur la vidéo.",
@@ -58,12 +58,12 @@ CHANGES = [
         },
     },
     {
-        "old": "OBS 游戏采集兼容",
-        "new": "OBS / Medal 游戏采集兼容",
+        "old": "OBS \u6E38\u620F\u91C7\u96C6\u517C\u5BB9",
+        "new": "OBS / Medal \u6E38\u620F\u91C7\u96C6\u517C\u5BB9",
         "locales": {
-            "zh-TW": "OBS / Medal 遊戲擷取相容",
+            "zh-TW": "OBS / Medal \u904A\u6232\u64F7\u53D6\u76F8\u5BB9",
             "en": "Game capture compatibility (OBS / Medal)",
-            "ja": "OBS / Medal ゲームキャプチャ互換",
+            "ja": "OBS / Medal ゲームキャプチャ\u4E92\u63DB",
             "ko": "OBS / Medal 게임 캡처 호환성",
             "es": "Compatibilidad de captura de juegos (OBS / Medal)",
             "fr": "Compatibilité de capture de jeu (OBS / Medal)",
@@ -73,12 +73,12 @@ CHANGES = [
         },
     },
     {
-        "old": "仅采集视频；界面软件绘制，部分阴影与模糊简化",
-        "new": "Medal 或 OBS 无法采集视频时启用；界面软件绘制，部分阴影与模糊简化",
+        "old": "\u4EC5\u91C7\u96C6\u89C6\u9891；\u754C\u9762\u8F6F\u4EF6\u7ED8\u5236，\u90E8\u5206\u9634\u5F71\u4E0E\u6A21\u7CCA\u7B80\u5316",
+        "new": "Medal \u6216 OBS \u65E0\u6CD5\u91C7\u96C6\u89C6\u9891\u65F6\u542F\u7528；\u754C\u9762\u8F6F\u4EF6\u7ED8\u5236，\u90E8\u5206\u9634\u5F71\u4E0E\u6A21\u7CCA\u7B80\u5316",
         "locales": {
-            "zh-TW": "Medal 或 OBS 無法擷取影片時啟用；介面以軟體繪製，部分陰影與模糊效果會簡化",
+            "zh-TW": "Medal \u6216 OBS \u7121\u6CD5\u64F7\u53D6\u5F71\u7247\u6642\u555F\u7528；\u4ECB\u9762\u4EE5\u8EDF\u9AD4\u7E6A\u88FD，\u90E8\u5206\u9670\u5F71\u8207\u6A21\u7CCA\u6548\u679C\u6703\u7C21\u5316",
             "en": "Enable this if Medal or OBS cannot capture the video. The interface uses software rendering, with some shadows and blur simplified.",
-            "ja": "Medal または OBS で映像をキャプチャできない場合に有効にしてください。インターフェースはソフトウェア描画になり、一部の影とぼかしが簡略化されます。",
+            "ja": "Medal または OBS で\u6620\u50CFをキャプチャできない\u5834\u5408に\u6709\u52B9にしてください。インターフェースはソフトウェア\u63CF\u753Bになり、\u4E00\u90E8の\u5F71とぼかしが\u7C21\u7565\u5316されます。",
             "ko": "Medal 또는 OBS가 영상을 캡처하지 못할 때 켜세요. 인터페이스는 소프트웨어로 렌더링되며 일부 그림자와 흐림 효과가 단순화됩니다.",
             "es": "Actívalo si Medal u OBS no pueden capturar el vídeo. La interfaz usa renderizado por software y simplifica algunas sombras y desenfoques.",
             "fr": "Activez cette option si Medal ou OBS ne capture pas la vidéo. L’interface est rendue par logiciel et certaines ombres et flous sont simplifiés.",
@@ -91,11 +91,11 @@ CHANGES = [
 
 NEW_ENTRIES = [
     {
-        "zh": "Medal 录制设置",
+        "zh": "Medal \u5F55\u5236\u8BBE\u7F6E",
         "locales": {
-            "zh-TW": "Medal 錄製設定",
+            "zh-TW": "Medal \u9304\u88FD\u8A2D\u5B9A",
             "en": "Medal recording setup",
-            "ja": "Medal 録画の設定",
+            "ja": "Medal \u9332\u753Bの\u8A2D\u5B9A",
             "ko": "Medal 녹화 설정",
             "es": "Configuración de grabación de Medal",
             "fr": "Configuration de l’enregistrement Medal",
@@ -105,11 +105,11 @@ NEW_ENTRIES = [
         },
     },
     {
-        "zh": "保持 Klystral 播放窗口打开。在 Medal 的 Settings > Recorder Settings > Game Detection > Add New Game 中按提示添加 Klystral。进程名称为 Klystral.Player.exe。若 Medal 无法挂接视频，请开启上方兼容选项并重启，也可使用 Desktop Capture。",
+        "zh": "\u4FDD\u6301 Klystral \u64AD\u653E\u7A97\u53E3\u6253\u5F00。\u5728 Medal \u7684 Settings > Recorder Settings > Game Detection > Add New Game \u4E2D\u6309\u63D0\u793A\u6DFB\u52A0 Klystral。\u8FDB\u7A0B\u540D\u79F0\u4E3A Klystral.Player.exe。\u82E5 Medal \u65E0\u6CD5\u6302\u63A5\u89C6\u9891，\u8BF7\u5F00\u542F\u4E0A\u65B9\u517C\u5BB9\u9009\u9879\u5E76\u91CD\u542F，\u4E5F\u53EF\u4F7F\u7528 Desktop Capture。",
         "locales": {
-            "zh-TW": "保持 Klystral 播放視窗開啟。在 Medal 的 Settings > Recorder Settings > Game Detection > Add New Game 中依提示新增 Klystral。程序名稱為 Klystral.Player.exe。若 Medal 無法掛接影片，請開啟上方相容選項並重新啟動，也可使用 Desktop Capture。",
+            "zh-TW": "\u4FDD\u6301 Klystral \u64AD\u653E\u8996\u7A97\u958B\u555F。\u5728 Medal \u7684 Settings > Recorder Settings > Game Detection > Add New Game \u4E2D\u4F9D\u63D0\u793A\u65B0\u589E Klystral。\u7A0B\u5E8F\u540D\u7A31\u70BA Klystral.Player.exe。\u82E5 Medal \u7121\u6CD5\u639B\u63A5\u5F71\u7247，\u8ACB\u958B\u555F\u4E0A\u65B9\u76F8\u5BB9\u9078\u9805\u4E26\u91CD\u65B0\u555F\u52D5，\u4E5F\u53EF\u4F7F\u7528 Desktop Capture。",
             "en": "Keep the Klystral player window open. In Medal, go to Settings > Recorder Settings > Game Detection > Add New Game and follow the prompts. The player process is Klystral.Player.exe. If Medal cannot hook the video, enable the compatibility option above and restart, or use Desktop Capture.",
-            "ja": "Klystral のプレーヤーウィンドウを開いたままにします。Medal で Settings > Recorder Settings > Game Detection > Add New Game を開き、手順に従ってください。プレーヤーのプロセス名は Klystral.Player.exe です。Medal が映像をフックできない場合は、上の互換オプションを有効にして再起動するか、Desktop Capture を使用してください。",
+            "ja": "Klystral のプレーヤーウィンドウを\u958Bいたままにします。Medal で Settings > Recorder Settings > Game Detection > Add New Game を\u958Bき、\u624B\u9806に\u5F93ってください。プレーヤーのプロセス\u540Dは Klystral.Player.exe です。Medal が\u6620\u50CFをフックできない\u5834\u5408は、\u4E0Aの\u4E92\u63DBオプションを\u6709\u52B9にして\u518D\u8D77\u52D5するか、Desktop Capture を\u4F7F\u7528してください。",
             "ko": "Klystral 플레이어 창을 열어 둡니다. Medal에서 Settings > Recorder Settings > Game Detection > Add New Game으로 이동해 안내를 따르세요. 플레이어 프로세스 이름은 Klystral.Player.exe입니다. Medal이 영상을 후킹하지 못하면 위 호환 옵션을 켜고 다시 시작하거나 Desktop Capture를 사용하세요.",
             "es": "Mantén abierta la ventana del reproductor Klystral. En Medal, ve a Settings > Recorder Settings > Game Detection > Add New Game y sigue las instrucciones. El proceso del reproductor es Klystral.Player.exe. Si Medal no puede enganchar el vídeo, activa la opción de compatibilidad de arriba y reinicia, o usa Desktop Capture.",
             "fr": "Laissez la fenêtre du lecteur Klystral ouverte. Dans Medal, accédez à Settings > Recorder Settings > Game Detection > Add New Game et suivez les instructions. Le processus du lecteur est Klystral.Player.exe. Si Medal ne parvient pas à accrocher la vidéo, activez l’option de compatibilité ci-dessus et redémarrez, ou utilisez Desktop Capture.",
@@ -119,11 +119,11 @@ NEW_ENTRIES = [
         },
     },
     {
-        "zh": "打开 Medal 指南",
+        "zh": "\u6253\u5F00 Medal \u6307\u5357",
         "locales": {
-            "zh-TW": "開啟 Medal 指南",
+            "zh-TW": "\u958B\u555F Medal \u6307\u5357",
             "en": "Open Medal guide",
-            "ja": "Medal ガイドを開く",
+            "ja": "Medal ガイドを\u958Bく",
             "ko": "Medal 가이드 열기",
             "es": "Abrir la guía de Medal",
             "fr": "Ouvrir le guide Medal",
@@ -160,7 +160,7 @@ def update_qml(root: Path) -> None:
         qml = replace_once(qml, old, new, change["old"])
 
     anchor = '''                        DialogNote {
-                            text: qsTr("直播建议开启 Klystral 虚拟摄像机，在 OBS 中添加「视频采集设备」，选择 Klystral Virtual Camera。")
+                            text: qsTr("\u76F4\u64AD\u5EFA\u8BAE\u5F00\u542F Klystral \u865A\u62DF\u6444\u50CF\u673A，\u5728 OBS \u4E2D\u6DFB\u52A0「\u89C6\u9891\u91C7\u96C6\u8BBE\u5907」，\u9009\u62E9 Klystral Virtual Camera。")
                         }
 '''
     row = f'''                        VRow {{

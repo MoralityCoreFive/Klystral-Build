@@ -29,7 +29,7 @@ on:
       - '!scripts/ci/Setup-MsvcEnvironment.ps1'
       - 'README.md'
       - 'Klystral-Doctor.ps1'
-      - 'Import-Veyra-Runtimes.ps1'
+      - 'Import-Nvidia-Runtimes.ps1'
       - 'Install-Rife-Runtime.ps1'
       - 'NVIDIA-RUNTIME-INSTALL.txt'
       - 'KLYSTRAL-UPDATE-PUBLIC-KEY.txt'
@@ -139,13 +139,15 @@ jobs:
           python "$env:GITHUB_WORKSPACE\apply_klystral_diagnostics.py" --root $source --check
           python "$env:GITHUB_WORKSPACE\apply_klystral_portable_path_compat.py" --root $source --apply
           python "$env:GITHUB_WORKSPACE\apply_klystral_portable_path_compat.py" --root $source --check
+          python "$env:GITHUB_WORKSPACE\apply_klystral_iptv_playlist.py" --root $source --apply
+          python "$env:GITHUB_WORKSPACE\apply_klystral_iptv_playlist.py" --root $source --check
           New-Item -ItemType Directory -Force "$source\klystral-patches" | Out-Null
           Copy-Item "$env:GITHUB_WORKSPACE\apply_klystral_*.py" "$source\klystral-patches\"
           Copy-Item "$env:GITHUB_WORKSPACE\assets" "$source\klystral-patches\assets" -Recurse
           Copy-Item "$env:GITHUB_WORKSPACE\scripts" "$source\klystral-patches\scripts" -Recurse
           Copy-Item "$env:GITHUB_WORKSPACE\KLYSTRAL_*.md" "$source\klystral-patches\" -ErrorAction SilentlyContinue
           Copy-Item "$env:GITHUB_WORKSPACE\NVIDIA-RUNTIME-INSTALL.txt" "$source\klystral-patches\NVIDIA-RUNTIME-INSTALL.txt"
-          Copy-Item "$env:GITHUB_WORKSPACE\Import-Veyra-Runtimes.ps1" "$source\klystral-patches\Import-Veyra-Runtimes.ps1"
+          Copy-Item "$env:GITHUB_WORKSPACE\Import-Nvidia-Runtimes.ps1" "$source\klystral-patches\Import-Nvidia-Runtimes.ps1"
           Copy-Item "$env:GITHUB_WORKSPACE\Install-Rife-Runtime.ps1" "$source\klystral-patches\Install-Rife-Runtime.ps1"
           Copy-Item "$env:GITHUB_WORKSPACE\README.md" "$source\klystral-patches\README.md"
           Copy-Item "$env:GITHUB_WORKSPACE\Klystral-Doctor.ps1" "$source\klystral-patches\Klystral-Doctor.ps1"
@@ -422,16 +424,16 @@ jobs:
           @'
           KLYSTRAL 0.3.0 — WINDOWS X64 PORTABLE BASELINE
 
-          Launch Klystral.exe. This is a standalone portable package; Veyra does not need to be installed.
+          Launch Klystral.exe. This is a standalone portable package; No separate player installation is required.
           Extract the entire ZIP into a normal local folder before launching. Do not run it from inside the ZIP,
           a cloud placeholder folder, or a network share. Windows 11 x64 and a compatible DirectX 12 GPU are required.
           The playback engine follows the selected compute adapter or Windows' high-performance adapter order,
           supporting NVIDIA RTX GPUs on hybrid systems.
 
-          This baseline build does not include proprietary vendor runtime DLLs. For the Veyra 2.2.2 NVIDIA
-          runtime set, install and verify the official Veyra release, then run Import-Veyra-Runtimes.ps1 from
+          This baseline build does not include proprietary vendor runtime DLLs. For the verified upstream 2.2.2 NVIDIA
+          runtime set, obtain and verify the official upstream package, then run Import-Nvidia-Runtimes.ps1 from
           this package root. It checks the package manifest and every runtime payload hash before copying.
-          To add or replace NVIDIA runtime files manually, use runtime_local\nvidia and read the README.txt there. DLSS-G also requires Klystral's persistent runtime_local\config\ngx-local.json identity, which this package creates. The importer never copies Veyra's app identity.
+          To add or replace NVIDIA runtime files manually, use runtime_local\nvidia and read the README.txt there. DLSS-G also requires Klystral's persistent runtime_local\config\ngx-local.json identity, which this package creates. The importer excludes the source package's app-specific identity.
           Klystral's own signed update channel is not configured yet, so automatic updates are disabled.
 
           Use Start-Klystral-Doctor.cmd to produce a local hardware/package diagnostic report.
@@ -445,7 +447,7 @@ jobs:
           }
           [IO.File]::WriteAllText($startHerePath, $startHereText, [Text.UTF8Encoding]::new($false))
           Copy-Item "$env:GITHUB_WORKSPACE\Klystral-Doctor.ps1" $stage
-          Copy-Item "$env:GITHUB_WORKSPACE\Import-Veyra-Runtimes.ps1" $stage
+          Copy-Item "$env:GITHUB_WORKSPACE\Import-Nvidia-Runtimes.ps1" $stage
           Copy-Item "$env:GITHUB_WORKSPACE\Start-Klystral-Doctor.cmd" $stage
           Copy-Item "$env:GITHUB_WORKSPACE\Klystral-Runtime-Inventory.ps1" $stage
           Copy-Item "$env:GITHUB_WORKSPACE\Start-Klystral-Runtime-Inventory.cmd" $stage

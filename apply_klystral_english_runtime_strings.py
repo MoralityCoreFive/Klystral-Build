@@ -11,38 +11,38 @@ from pathlib import Path
 
 REWRITES = {
     "include/veyra/base/LauncherDiagnostics.h": [
-        ("请将 Veyra 放在普通的本地文件夹中。", "请将 Klystral 放在普通的本地文件夹中。"),
-        ("请检查 Veyra 文件夹的访问权限。", "请检查 Klystral 文件夹的访问权限。"),
+        ("\u8BF7\u5C06 Veyra \u653E\u5728\u666E\u901A\u7684\u672C\u5730\u6587\u4EF6\u5939\u4E2D。", "\u8BF7\u5C06 Klystral \u653E\u5728\u666E\u901A\u7684\u672C\u5730\u6587\u4EF6\u5939\u4E2D。"),
+        ("\u8BF7\u68C0\u67E5 Veyra \u6587\u4EF6\u5939\u7684\u8BBF\u95EE\u6743\u9650。", "\u8BF7\u68C0\u67E5 Klystral \u6587\u4EF6\u5939\u7684\u8BBF\u95EE\u6743\u9650。"),
     ],
     "src/base/Log.cpp": [
-        ("Veyra 本地诊断（复制前脱敏预览；不会上传）", "Klystral 本地诊断（复制前脱敏预览；不会上传）"),
+        ("Veyra \u672C\u5730\u8BCA\u65AD（\u590D\u5236\u524D\u8131\u654F\u9884\u89C8；\u4E0D\u4F1A\u4E0A\u4F20）", "Klystral \u672C\u5730\u8BCA\u65AD（\u590D\u5236\u524D\u8131\u654F\u9884\u89C8；\u4E0D\u4F1A\u4E0A\u4F20）"),
     ],
     "src/engine/EngineController.cpp": [
-        ("重启 Veyra 后重试。", "重启 Klystral 后重试。"),
+        ("\u91CD\u542F Veyra \u540E\u91CD\u8BD5。", "\u91CD\u542F Klystral \u540E\u91CD\u8BD5。"),
     ],
     "src/engine/MicrophoneCapture.cpp": [
-        ("Windows 不允许 Veyra 使用麦克风", "Windows 不允许 Klystral 使用麦克风"),
+        ("Windows \u4E0D\u5141\u8BB8 Veyra \u4F7F\u7528\u9EA6\u514B\u98CE", "Windows \u4E0D\u5141\u8BB8 Klystral \u4F7F\u7528\u9EA6\u514B\u98CE"),
     ],
     "src/engine/PresetLibrary.cpp": [
-        ("不是 Veyra 预设文件", "不是 Klystral 预设文件"),
+        ("\u4E0D\u662F Veyra \u9884\u8BBE\u6587\u4EF6", "\u4E0D\u662F Klystral \u9884\u8BBE\u6587\u4EF6"),
     ],
     "src/engine/VirtualCamera.cpp": [
-        ("完整解压Veyra软件包", "完整解压Klystral软件包"),
-        ("另一个Veyra实例已启用虚拟摄像机", "另一个Klystral实例已启用虚拟摄像机"),
+        ("\u5B8C\u6574\u89E3\u538BVeyra\u8F6F\u4EF6\u5305", "\u5B8C\u6574\u89E3\u538BKlystral\u8F6F\u4EF6\u5305"),
+        ("\u53E6\u4E00\u4E2AVeyra\u5B9E\u4F8B\u5DF2\u542F\u7528\u865A\u62DF\u6444\u50CF\u673A", "\u53E6\u4E00\u4E2AKlystral\u5B9E\u4F8B\u5DF2\u542F\u7528\u865A\u62DF\u6444\u50CF\u673A"),
     ],
     "src/source/CaptureCardSource.cpp": [
-        ("另一个 Veyra（PID {}）可能正在使用采集卡", "另一个 Klystral（PID {}）可能正在使用采集卡"),
-        ("另一个 Veyra 采集会话正在使用此设备。", "另一个 Klystral 采集会话正在使用此设备。"),
+        ("\u53E6\u4E00\u4E2A Veyra（PID {}）\u53EF\u80FD\u6B63\u5728\u4F7F\u7528\u91C7\u96C6\u5361", "\u53E6\u4E00\u4E2A Klystral（PID {}）\u53EF\u80FD\u6B63\u5728\u4F7F\u7528\u91C7\u96C6\u5361"),
+        ("\u53E6\u4E00\u4E2A Veyra \u91C7\u96C6\u4F1A\u8BDD\u6B63\u5728\u4F7F\u7528\u6B64\u8BBE\u5907。", "\u53E6\u4E00\u4E2A Klystral \u91C7\u96C6\u4F1A\u8BDD\u6B63\u5728\u4F7F\u7528\u6B64\u8BBE\u5907。"),
     ],
     "src/source/RemotePlaySessionSource.cpp": [
-        ("请检查主机系统和 Veyra 版本。", "请检查主机系统和 Klystral 版本。"),
+        ("\u8BF7\u68C0\u67E5\u4E3B\u673A\u7CFB\u7EDF\u548C Veyra \u7248\u672C。", "\u8BF7\u68C0\u67E5\u4E3B\u673A\u7CFB\u7EDF\u548C Klystral \u7248\u672C。"),
     ],
     "src/source/ScreenCaptureSource.cpp": [
-        ("窗口已关闭或属于 Veyra", "窗口已关闭或属于 Klystral"),
+        ("\u7A97\u53E3\u5DF2\u5173\u95ED\u6216\u5C5E\u4E8E Veyra", "\u7A97\u53E3\u5DF2\u5173\u95ED\u6216\u5C5E\u4E8E Klystral"),
     ],
     "src/ui/QmlPlayerBridge_p.h": [
-        ("注入了 Veyra。", "注入了 Klystral。"),
-        ("重启 Veyra：界面改用兼容绘制", "重启 Klystral：界面改用兼容绘制"),
+        ("\u6CE8\u5165\u4E86 Veyra。", "\u6CE8\u5165\u4E86 Klystral。"),
+        ("\u91CD\u542F Veyra：\u754C\u9762\u6539\u7528\u517C\u5BB9\u7ED8\u5236", "\u91CD\u542F Klystral：\u754C\u9762\u6539\u7528\u517C\u5BB9\u7ED8\u5236"),
     ],
     "src/ui/QmlPlayerBridge.cpp": [
         ("veyra_qml_ui.exe", "Klystral.Player.exe"),
@@ -84,8 +84,8 @@ REWRITES = {
          "            detailText = QStringLiteral(\"Additional details are available in the diagnostic log.\");\n"
          "        message += L\"\\n\\n\" + detailText.toStdWString();\n"
          "}"),
-        ("if (!logPath.empty()) message += /* i18n: bilingual */ L\"\\n\\n日志文件 / Log file:\\n\" + logPath.wstring();",
-         "if (!logPath.empty()) message += L\"\\n\\n\" + ui::i18n::text(QStringLiteral(\"诊断文件\")).toStdWString() + L\":\\n\" + logPath.wstring();"),
+        ("if (!logPath.empty()) message += /* i18n: bilingual */ L\"\\n\\n\u65E5\u5FD7\u6587\u4EF6 / Log file:\\n\" + logPath.wstring();",
+         "if (!logPath.empty()) message += L\"\\n\\n\" + ui::i18n::text(QStringLiteral(\"\u8BCA\u65AD\u6587\u4EF6\")).toStdWString() + L\":\\n\" + logPath.wstring();"),
         ("#include \"veyra/base/PortableLayout.h\"", "#include \"veyra/base/PortableFiles.h\""),
         ("ui::i18n::apply(ui::i18n::resolve(saved.value(QStringLiteral(\"language\")).toString()));",
          "const auto interfaceLanguage = ui::i18n::resolve(saved.value(QStringLiteral(\"language\")).toString());\n"
@@ -101,19 +101,19 @@ REWRITES = {
          "                    if (args[i] == QStringLiteral(\"--data-dir\")) dataDirectory = args[i + 1].toStdWString();\n"
          "                gEnglishUi = portable::englishUiPreference(dataDirectory);\n"
          "                const auto launcherPath = root / portable::launcherName;"),
-        ("                const std::wstring message = /* i18n: bilingual */ L\"无法启动根目录的 Klystral.exe，可能已被删除或被安全软件拦截。\\n请检查 Windows 安全中心的保护历史记录，或使用官方安装包修复。\\n\\n\"\n"
+        ("                const std::wstring message = /* i18n: bilingual */ L\"\u65E0\u6CD5\u542F\u52A8\u6839\u76EE\u5F55\u7684 Klystral.exe，\u53EF\u80FD\u5DF2\u88AB\u5220\u9664\u6216\u88AB\u5B89\u5168\u8F6F\u4EF6\u62E6\u622A。\\n\u8BF7\u68C0\u67E5 Windows \u5B89\u5168\u4E2D\u5FC3\u7684\u4FDD\u62A4\u5386\u53F2\u8BB0\u5F55，\u6216\u4F7F\u7528\u5B98\u65B9\u5B89\u88C5\u5305\u4FEE\u590D。\\n\\n\"\n"
          "                    L\"Could not start Klystral.exe. It may be missing or blocked by security software. Check Protection history or repair with the official installer.\\n\\n\"\n"
          "                    + launcherPath.wstring();",
          "                const std::wstring message = gEnglishUi\n"
          "                    ? L\"Could not start Klystral.exe. It may be missing or blocked by security software. Check Protection history or repair with the official installer.\\n\\n\"\n"
-         "                    : /* i18n: bilingual */ L\"无法启动根目录的 Klystral.exe，可能已被删除或被安全软件拦截。\\n请检查 Windows 安全中心的保护历史记录，或使用官方安装包修复。\\n\\n\"\n"
+         "                    : /* i18n: bilingual */ L\"\u65E0\u6CD5\u542F\u52A8\u6839\u76EE\u5F55\u7684 Klystral.exe，\u53EF\u80FD\u5DF2\u88AB\u5220\u9664\u6216\u88AB\u5B89\u5168\u8F6F\u4EF6\u62E6\u622A。\\n\u8BF7\u68C0\u67E5 Windows \u5B89\u5168\u4E2D\u5FC3\u7684\u4FDD\u62A4\u5386\u53F2\u8BB0\u5F55，\u6216\u4F7F\u7528\u5B98\u65B9\u5B89\u88C5\u5305\u4FEE\u590D。\\n\\n\"\n"
          "                      L\"Could not start Klystral.exe. It may be missing or blocked by security software. Check Protection history or repair with the official installer.\\n\\n\"\n"
          "                    + launcherPath.wstring();"),
-        ("    MessageBoxW(nullptr, L\"设置已保存，但自动重启失败。请重新打开软件。\\nSettings saved. Automatic restart failed; please reopen Klystral.\",\n"
+        ("    MessageBoxW(nullptr, L\"\u8BBE\u7F6E\u5DF2\u4FDD\u5B58，\u4F46\u81EA\u52A8\u91CD\u542F\u5931\u8D25。\u8BF7\u91CD\u65B0\u6253\u5F00\u8F6F\u4EF6。\\nSettings saved. Automatic restart failed; please reopen Klystral.\",\n"
          "                L\"Klystral\", MB_OK | MB_ICONERROR | MB_SETFOREGROUND | MB_TOPMOST);",
          "    const wchar_t* message = gEnglishUi\n"
          "        ? L\"Settings saved. Automatic restart failed; please reopen Klystral.\"\n"
-         "        : L\"设置已保存，但自动重启失败。请重新打开软件。\\nSettings saved. Automatic restart failed; please reopen Klystral.\";\n"
+         "        : L\"\u8BBE\u7F6E\u5DF2\u4FDD\u5B58，\u4F46\u81EA\u52A8\u91CD\u542F\u5931\u8D25。\u8BF7\u91CD\u65B0\u6253\u5F00\u8F6F\u4EF6。\\nSettings saved. Automatic restart failed; please reopen Klystral.\";\n"
          "    MessageBoxW(nullptr, message, L\"Klystral\", MB_OK | MB_ICONERROR | MB_SETFOREGROUND | MB_TOPMOST);"),
     ],
     "apps/veyra-portable/Launcher.cpp": [
@@ -138,106 +138,117 @@ REWRITES = {
         ("    if (!diagnostic.empty()) message += L\"\\n\\n\" + std::wstring(launcherText::logPath) + L\" / Diagnostic log\\n\" + diagnostic.native();",
          "    if (!diagnostic.empty()) message += gEnglishUi ? L\"\\n\\nDiagnostic log:\\n\" + diagnostic.native()\n"
          "        : L\"\\n\\n\" + std::wstring(launcherText::logPath) + L\" / Diagnostic log\\n\" + diagnostic.native();"),
-        ("    if (!dump.empty()) message += L\"\\n\\n反馈时请附上以下转储文件。\\nAttach this dump when reporting the issue.\\n\" + dump.wstring();",
+        ("    if (!dump.empty()) message += L\"\\n\\n\u53CD\u9988\u65F6\u8BF7\u9644\u4E0A\u4EE5\u4E0B\u8F6C\u50A8\u6587\u4EF6。\\nAttach this dump when reporting the issue.\\n\" + dump.wstring();",
          "    if (!dump.empty()) message += gEnglishUi ? L\"\\n\\nAttach this dump when reporting the issue.\\n\" + dump.wstring()\n"
-         "        : L\"\\n\\n反馈时请附上以下转储文件。\\nAttach this dump when reporting the issue.\\n\" + dump.wstring();"),
+         "        : L\"\\n\\n\u53CD\u9988\u65F6\u8BF7\u9644\u4E0A\u4EE5\u4E0B\u8F6C\u50A8\u6587\u4EF6。\\nAttach this dump when reporting the issue.\\n\" + dump.wstring();"),
         ("        message = identifier\n"
-         "            + L\" 仍未退出，Windows 可能还在等待设备操作结束。如果使用 USB 采集卡，请重新插拔后再打开；必要时请在任务管理器中检查并结束该进程，问题仍在时请重启电脑。\\n\\n\"\n"
+         "            + L\" \u4ECD\u672A\u9000\u51FA，Windows \u53EF\u80FD\u8FD8\u5728\u7B49\u5F85\u8BBE\u5907\u64CD\u4F5C\u7ED3\u675F。\u5982\u679C\u4F7F\u7528 USB \u91C7\u96C6\u5361，\u8BF7\u91CD\u65B0\u63D2\u62D4\u540E\u518D\u6253\u5F00；\u5FC5\u8981\u65F6\u8BF7\u5728\u4EFB\u52A1\u7BA1\u7406\u5668\u4E2D\u68C0\u67E5\u5E76\u7ED3\u675F\u8BE5\u8FDB\u7A0B，\u95EE\u9898\u4ECD\u5728\u65F6\u8BF7\u91CD\u542F\u7535\u8111。\\n\\n\"\n"
          "            + identifier + L\" has not exited. Windows may still be waiting for a device operation. \"\n"
          "              L\"If you use a USB capture card, reconnect it and open Klystral again; otherwise check and end this process in Task Manager, or restart Windows if the problem persists.\";",
          "        message = localizedPair(\n"
-         "            identifier + L\" 仍未退出，Windows 可能还在等待设备操作结束。如果使用 USB 采集卡，请重新插拔后再打开；必要时请在任务管理器中检查并结束该进程，问题仍在时请重启电脑。\",\n"
+         "            identifier + L\" \u4ECD\u672A\u9000\u51FA，Windows \u53EF\u80FD\u8FD8\u5728\u7B49\u5F85\u8BBE\u5907\u64CD\u4F5C\u7ED3\u675F。\u5982\u679C\u4F7F\u7528 USB \u91C7\u96C6\u5361，\u8BF7\u91CD\u65B0\u63D2\u62D4\u540E\u518D\u6253\u5F00；\u5FC5\u8981\u65F6\u8BF7\u5728\u4EFB\u52A1\u7BA1\u7406\u5668\u4E2D\u68C0\u67E5\u5E76\u7ED3\u675F\u8BE5\u8FDB\u7A0B，\u95EE\u9898\u4ECD\u5728\u65F6\u8BF7\u91CD\u542F\u7535\u8111。\",\n"
          "            identifier + L\" has not exited. Windows may still be waiting for a device operation. If you use a USB capture card, reconnect it and open Klystral again; otherwise check and end this process in Task Manager, or restart Windows if the problem persists.\");"),
         ("        message = identifier\n"
-         "            + L\" 未响应。请在任务管理器中检查并结束该进程，然后重新打开 Klystral。\\n\\n\"\n"
+         "            + L\" \u672A\u54CD\u5E94。\u8BF7\u5728\u4EFB\u52A1\u7BA1\u7406\u5668\u4E2D\u68C0\u67E5\u5E76\u7ED3\u675F\u8BE5\u8FDB\u7A0B，\u7136\u540E\u91CD\u65B0\u6253\u5F00 Klystral。\\n\\n\"\n"
          "            + identifier + L\" is not responding. Check and end this process in Task Manager, then open Klystral again.\";",
          "        message = localizedPair(\n"
-         "            identifier + L\" 未响应。请在任务管理器中检查并结束该进程，然后重新打开 Klystral。\",\n"
+         "            identifier + L\" \u672A\u54CD\u5E94。\u8BF7\u5728\u4EFB\u52A1\u7BA1\u7406\u5668\u4E2D\u68C0\u67E5\u5E76\u7ED3\u675F\u8BE5\u8FDB\u7A0B，\u7136\u540E\u91CD\u65B0\u6253\u5F00 Klystral。\",\n"
          "            identifier + L\" is not responding. Check and end this process in Task Manager, then open Klystral again.\");"),
-        ("        message = L\"Klystral 正在打开或退出。请稍候再试。\\nKlystral is starting or closing. Wait a moment and try again.\";",
-         "        message = localizedPair(L\"Klystral 正在打开或退出。请稍候再试。\", L\"Klystral is starting or closing. Wait a moment and try again.\");"),
-        ("        message = L\"Klystral 已经打开。请切换到原窗口继续使用。\\nKlystral is already open. Switch to its window to continue.\";",
-         "        message = localizedPair(L\"Klystral 已经打开。请切换到原窗口继续使用。\", L\"Klystral is already open. Switch to its window to continue.\");"),
+        ("        message = L\"Klystral \u6B63\u5728\u6253\u5F00\u6216\u9000\u51FA。\u8BF7\u7A0D\u5019\u518D\u8BD5。\\nKlystral is starting or closing. Wait a moment and try again.\";",
+         "        message = localizedPair(L\"Klystral \u6B63\u5728\u6253\u5F00\u6216\u9000\u51FA。\u8BF7\u7A0D\u5019\u518D\u8BD5。\", L\"Klystral is starting or closing. Wait a moment and try again.\");"),
+        ("        message = L\"Klystral \u5DF2\u7ECF\u6253\u5F00。\u8BF7\u5207\u6362\u5230\u539F\u7A97\u53E3\u7EE7\u7EED\u4F7F\u7528。\\nKlystral is already open. Switch to its window to continue.\";",
+         "        message = localizedPair(L\"Klystral \u5DF2\u7ECF\u6253\u5F00。\u8BF7\u5207\u6362\u5230\u539F\u7A97\u53E3\u7EE7\u7EED\u4F7F\u7528。\", L\"Klystral is already open. Switch to its window to continue.\");"),
         ("    if (packageFlavor(root).empty() || !plainPath(root / versionState, false))\n"
-         "        return showError(L\"便携包文件不完整，请重新解压。\\nExtract the complete Klystral portable ZIP.\");",
+         "        return showError(L\"\u4FBF\u643A\u5305\u6587\u4EF6\u4E0D\u5B8C\u6574，\u8BF7\u91CD\u65B0\u89E3\u538B。\\nExtract the complete Klystral portable ZIP.\");",
          "    gEnglishUi = englishUiPreference(root / L\"runtime_local\" / L\"user-data-2.0.0\");\n"
          "    if (packageFlavor(root).empty() || !plainPath(root / versionState, false))\n"
-         "        return showError(localizedPair(L\"便携包文件不完整，请重新解压。\", L\"Extract the complete Klystral portable ZIP.\").c_str());"),
+         "        return showError(localizedPair(L\"\u4FBF\u643A\u5305\u6587\u4EF6\u4E0D\u5B8C\u6574，\u8BF7\u91CD\u65B0\u89E3\u538B。\", L\"Extract the complete Klystral portable ZIP.\").c_str());"),
         ("    const auto profile = resolveProfile(root, versions, initialArgs);",
          "    const auto profile = resolveProfile(root, versions, initialArgs);\n"
          "    gEnglishUi = englishUiPreference(profile);"),
         ("    if (lockError == ERROR_SHARING_VIOLATION)\n"
-         "        return showError(L\"这份 Klystral 正在运行或更新。\\nThis copy of Klystral is running or updating.\");",
+         "        return showError(L\"\u8FD9\u4EFD Klystral \u6B63\u5728\u8FD0\u884C\u6216\u66F4\u65B0。\\nThis copy of Klystral is running or updating.\");",
          "    if (lockError == ERROR_SHARING_VIOLATION)\n"
-         "        return showError(localizedPair(L\"这份 Klystral 正在运行或更新。\", L\"This copy of Klystral is running or updating.\").c_str());"),
-        ("    if (state.current.empty()) return showError(L\"便携包版本记录损坏。\\nInvalid Klystral version record.\");",
-         "    if (state.current.empty()) return showError(localizedPair(L\"便携包版本记录损坏。\", L\"Invalid Klystral version record.\").c_str());"),
-        ("        return showError(L\"没有可恢复的版本。\\nNo previous version is available.\");",
-         "        return showError(localizedPair(L\"没有可恢复的版本。\", L\"No previous version is available.\").c_str());"),
+         "        return showError(localizedPair(L\"\u8FD9\u4EFD Klystral \u6B63\u5728\u8FD0\u884C\u6216\u66F4\u65B0。\", L\"This copy of Klystral is running or updating.\").c_str());"),
+        ("    if (state.current.empty()) return showError(L\"\u4FBF\u643A\u5305\u7248\u672C\u8BB0\u5F55\u635F\u574F。\\nInvalid Klystral version record.\");",
+         "    if (state.current.empty()) return showError(localizedPair(L\"\u4FBF\u643A\u5305\u7248\u672C\u8BB0\u5F55\u635F\u574F。\", L\"Invalid Klystral version record.\").c_str());"),
+        ("        return showError(L\"\u6CA1\u6709\u53EF\u6062\u590D\u7684\u7248\u672C。\\nNo previous version is available.\");",
+         "        return showError(localizedPair(L\"\u6CA1\u6709\u53EF\u6062\u590D\u7684\u7248\u672C。\", L\"No previous version is available.\").c_str());"),
     ],
     "apps/veyra-portable/UpdateWorker.cpp": [
-        ("    MessageBoxW(nullptr, L\"Klystral 未能自动重启，请再次打开 Klystral。\\nKlystral could not restart. Please open Klystral again.\",\n"
+        ("    MessageBoxW(nullptr, L\"Klystral \u672A\u80FD\u81EA\u52A8\u91CD\u542F，\u8BF7\u518D\u6B21\u6253\u5F00 Klystral。\\nKlystral could not restart. Please open Klystral again.\",\n"
          "                L\"Klystral\", MB_OK | MB_ICONWARNING);",
          "    auto profile = root / L\"runtime_local\" / L\"user-data-2.0.0\";\n"
          "    for (qsizetype i = 0; i + 1 < arguments.size(); ++i)\n"
          "        if (arguments[i] == QStringLiteral(\"--data-dir\")) profile = arguments[i + 1].toStdWString();\n"
          "    const wchar_t* message = englishUiPreference(profile)\n"
          "        ? L\"Klystral could not restart automatically. Please open Klystral again.\"\n"
-         "        : L\"Klystral 未能自动重启，请再次打开 Klystral。\\nKlystral could not restart. Please open Klystral again.\";\n"
+         "        : L\"Klystral \u672A\u80FD\u81EA\u52A8\u91CD\u542F，\u8BF7\u518D\u6B21\u6253\u5F00 Klystral。\\nKlystral could not restart. Please open Klystral again.\";\n"
          "    MessageBoxW(nullptr, message, L\"Klystral\", MB_OK | MB_ICONWARNING);"),
     ],
 }
 
 ENGLISH = {
-    "主程序路径包含链接或云端占位文件。请将 Klystral 放在普通的本地文件夹中。":
+    "\u4E3B\u7A0B\u5E8F\u8DEF\u5F84\u5305\u542B\u94FE\u63A5\u6216\u4E91\u7AEF\u5360\u4F4D\u6587\u4EF6。\u8BF7\u5C06 Klystral \u653E\u5728\u666E\u901A\u7684\u672C\u5730\u6587\u4EF6\u5939\u4E2D。":
         "The app path uses a link or cloud placeholder. Move Klystral to a regular local folder.",
-    "Windows 无法锁定安装目录。请检查 Klystral 文件夹的访问权限。":
+    "Windows \u65E0\u6CD5\u9501\u5B9A\u5B89\u88C5\u76EE\u5F55。\u8BF7\u68C0\u67E5 Klystral \u6587\u4EF6\u5939\u7684\u8BBF\u95EE\u6743\u9650。":
         "Windows could not lock the install folder. Check the Klystral folder permissions.",
-    "Klystral 本地诊断（复制前脱敏预览；不会上传）\n":
+    "Klystral \u672C\u5730\u8BCA\u65AD（\u590D\u5236\u524D\u8131\u654F\u9884\u89C8；\u4E0D\u4F1A\u4E0A\u4F20）\n":
         "Klystral local diagnostics (redacted preview before copying; nothing is uploaded)\n",
-    "重新打开采集设备后仍没有画面。请重新插拔采集卡或重启 Klystral 后重试。":
+    "\u91CD\u65B0\u6253\u5F00\u91C7\u96C6\u8BBE\u5907\u540E\u4ECD\u6CA1\u6709\u753B\u9762。\u8BF7\u91CD\u65B0\u63D2\u62D4\u91C7\u96C6\u5361\u6216\u91CD\u542F Klystral \u540E\u91CD\u8BD5。":
         "No video appeared after reopening the capture device. Reconnect the capture card or restart Klystral, then try again.",
-    "Windows 不允许 Klystral 使用麦克风，请在 设置 → 隐私和安全性 → 麦克风 中允许桌面应用访问":
+    "Windows \u4E0D\u5141\u8BB8 Klystral \u4F7F\u7528\u9EA6\u514B\u98CE，\u8BF7\u5728 \u8BBE\u7F6E → \u9690\u79C1\u548C\u5B89\u5168\u6027 → \u9EA6\u514B\u98CE \u4E2D\u5141\u8BB8\u684C\u9762\u5E94\u7528\u8BBF\u95EE":
         "Windows is blocking microphone access for Klystral. Allow desktop apps under Settings → Privacy & security → Microphone.",
-    "不是 Klystral 预设文件": "This is not a Klystral preset file.",
-    "虚拟摄像机组件不完整，请完整解压Klystral软件包":
+    "\u4E0D\u662F Klystral \u9884\u8BBE\u6587\u4EF6": "This is not a Klystral preset file.",
+    "\u865A\u62DF\u6444\u50CF\u673A\u7EC4\u4EF6\u4E0D\u5B8C\u6574，\u8BF7\u5B8C\u6574\u89E3\u538BKlystral\u8F6F\u4EF6\u5305":
         "Virtual camera files are incomplete. Extract the full Klystral package.",
-    "另一个Klystral实例已启用虚拟摄像机":
+    "\u53E6\u4E00\u4E2AKlystral\u5B9E\u4F8B\u5DF2\u542F\u7528\u865A\u62DF\u6444\u50CF\u673A":
         "Another Klystral instance has enabled the virtual camera.",
-    "驱动报告系统资源不足。另一个 Klystral（PID {}）可能正在使用采集卡，请关闭后重试。":
+    "\u9A71\u52A8\u62A5\u544A\u7CFB\u7EDF\u8D44\u6E90\u4E0D\u8DB3。\u53E6\u4E00\u4E2A Klystral（PID {}）\u53EF\u80FD\u6B63\u5728\u4F7F\u7528\u91C7\u96C6\u5361，\u8BF7\u5173\u95ED\u540E\u91CD\u8BD5。":
         "The driver reported insufficient system resources. Another Klystral instance (PID {}) may be using the capture card. Close it and try again.",
-    "设备当前忙。另一个 Klystral（PID {}）可能正在使用采集卡，请关闭后重试。":
+    "\u8BBE\u5907\u5F53\u524D\u5FD9。\u53E6\u4E00\u4E2A Klystral（PID {}）\u53EF\u80FD\u6B63\u5728\u4F7F\u7528\u91C7\u96C6\u5361，\u8BF7\u5173\u95ED\u540E\u91CD\u8BD5。":
         "The device is busy. Another Klystral instance (PID {}) may be using the capture card. Close it and try again.",
-    "另一个 Klystral 采集会话正在使用此设备。请停止原会话中的采集后重试。":
+    "\u53E6\u4E00\u4E2A Klystral \u91C7\u96C6\u4F1A\u8BDD\u6B63\u5728\u4F7F\u7528\u6B64\u8BBE\u5907。\u8BF7\u505C\u6B62\u539F\u4F1A\u8BDD\u4E2D\u7684\u91C7\u96C6\u540E\u91CD\u8BD5。":
         "Another Klystral capture session is using this device. Stop capture in that session and try again.",
-    "主机报告远程游玩协议版本不匹配，请检查主机系统和 Klystral 版本。":
+    "\u4E3B\u673A\u62A5\u544A\u8FDC\u7A0B\u6E38\u73A9\u534F\u8BAE\u7248\u672C\u4E0D\u5339\u914D，\u8BF7\u68C0\u67E5\u4E3B\u673A\u7CFB\u7EDF\u548C Klystral \u7248\u672C。":
         "The host reported a Remote Play protocol version mismatch. Check the host system and Klystral versions.",
-    "窗口已关闭或属于 Klystral": "The window has closed or belongs to Klystral.",
-    "未找到分析器（Klystral.FrameAnalyzer.exe），结束后只保存原始数据。":
+    "\u7A97\u53E3\u5DF2\u5173\u95ED\u6216\u5C5E\u4E8E Klystral": "The window has closed or belongs to Klystral.",
+    "\u672A\u627E\u5230\u5206\u6790\u5668（Klystral.FrameAnalyzer.exe），\u7ED3\u675F\u540E\u53EA\u4FDD\u5B58\u539F\u59CB\u6570\u636E。":
         "The Klystral.FrameAnalyzer.exe analyzer was not found. Only the raw recording will be saved when it finishes.",
-    "检测到可能导致画面撕裂的送显时序。如果看到了撕裂，请在 NVIDIA 控制面板的程序设置中，将 Klystral.Player.exe 的垂直同步设为“使用 3D 应用程序设置。”":
+    "\u68C0\u6D4B\u5230\u53EF\u80FD\u5BFC\u81F4\u753B\u9762\u6495\u88C2\u7684\u9001\u663E\u65F6\u5E8F。\u5982\u679C\u770B\u5230\u4E86\u6495\u88C2，\u8BF7\u5728 NVIDIA \u63A7\u5236\u9762\u677F\u7684\u7A0B\u5E8F\u8BBE\u7F6E\u4E2D，\u5C06 Klystral.Player.exe \u7684\u5782\u76F4\u540C\u6B65\u8BBE\u4E3A“\u4F7F\u7528 3D \u5E94\u7528\u7A0B\u5E8F\u8BBE\u7F6E。”":
         "Presentation timing suggests possible screen tearing. If you see tearing, open NVIDIA Control Panel → Program Settings and set Vertical sync for Klystral.Player.exe to “Use the 3D application setting”.",
-    "检测到 RivaTuner（小飞机 OSD）注入了 Klystral。请把 设置 → 监控软件兼容 设为“自动”并在小飞机运行时重启 Klystral：界面改用兼容绘制，OSD 只显示在视频上":
+    "\u68C0\u6D4B\u5230\u53EF\u80FD\u5BFC\u81F4\u753B\u9762\u6495\u88C2\u7684\u9001\u663E\u65F6\u5E8F。\u5982\u679C\u770B\u5230\u4E86\u6495\u88C2，\u8BF7\u5728 NVIDIA \u63A7\u5236\u9762\u677F\u7684\u7A0B\u5E8F\u8BBE\u7F6E\u4E2D，\u5C06 Klystral.Player.exe \u7684\u5782\u76F4\u540C\u6B65\u8BBE\u4E3A“\u4F7F\u7528 3D \u5E94\u7528\u7A0B\u5E8F\u8BBE\u7F6E”。":
+        "Presentation timing suggests possible screen tearing. If you see tearing, open NVIDIA Control Panel → Program Settings and set Vertical sync for Klystral.Player.exe to “Use the 3D application setting”.",
+    "\u68C0\u6D4B\u5230 RivaTuner（\u5C0F\u98DE\u673A OSD）\u6CE8\u5165\u4E86 Klystral。\u8BF7\u628A \u8BBE\u7F6E → \u76D1\u63A7\u8F6F\u4EF6\u517C\u5BB9 \u8BBE\u4E3A“\u81EA\u52A8”\u5E76\u5728\u5C0F\u98DE\u673A\u8FD0\u884C\u65F6\u91CD\u542F Klystral：\u754C\u9762\u6539\u7528\u517C\u5BB9\u7ED8\u5236，OSD \u53EA\u663E\u793A\u5728\u89C6\u9891\u4E0A":
         "RivaTuner (MSI Afterburner OSD) was detected in Klystral. Set Settings → Overlay compatibility to Auto, then restart Klystral with Afterburner running. Klystral will use compatible interface rendering, while the OSD stays on the video.",
-    "Windows HDR 状态": "Windows HDR status",
-    "正在检测当前播放显示器的 Windows HDR 状态…":
+    "Windows HDR \u72B6\u6001": "Windows HDR status",
+    "\u6B63\u5728\u68C0\u6D4B\u5F53\u524D\u64AD\u653E\u663E\u793A\u5668\u7684 Windows HDR \u72B6\u6001…":
         "Checking Windows HDR status for the display used by the player…",
-    "已启用：HDR 视频与帧生成可以使用 HDR 输出。":
+    "\u5DF2\u542F\u7528：HDR \u89C6\u9891\u4E0E\u5E27\u751F\u6210\u53EF\u4EE5\u4F7F\u7528 HDR \u8F93\u51FA。":
         "On: HDR video and frame generation can use HDR output.",
-    "已关闭：HDR 视频会映射为 SDR。请在 Windows 设置 → 系统 → 显示中启用“使用 HDR”。":
+    "\u5DF2\u5173\u95ED：HDR \u89C6\u9891\u4F1A\u6620\u5C04\u4E3A SDR。\u8BF7\u5728 Windows \u8BBE\u7F6E → \u7CFB\u7EDF → \u663E\u793A\u4E2D\u542F\u7528“\u4F7F\u7528 HDR”。":
         "Off: HDR video is tone-mapped to SDR. Turn on Use HDR in Windows Settings → System → Display.",
-    "检测中": "Checking",
-    "刷新状态": "Refresh status",
-    "打开 Windows 显示设置": "Open Windows display settings",
-    "Klystral诊断_%1": "Klystral-Diagnostics_%1",
-    "Klystral诊断_%1-%2": "Klystral-Diagnostics_%1-%2",
-    "日本語": "Japanese",
-    "直播伴侣.exe": "Douyin Live Companion.exe",
-    "简": "Simplified",
-    "简体中文": "Chinese (Simplified)",
-    "繁": "Traditional",
-    "繁體中文": "Chinese (Traditional)",
-    "诊断": "Diagnostics",
+    "\u68C0\u6D4B\u4E2D": "Checking",
+    "\u5237\u65B0\u72B6\u6001": "Refresh status",
+    "\u6253\u5F00 Windows \u663E\u793A\u8BBE\u7F6E": "Open Windows display settings",
+    "Klystral\u8BCA\u65AD_%1": "Klystral-Diagnostics_%1",
+    "Klystral\u8BCA\u65AD_%1-%2": "Klystral-Diagnostics_%1-%2",
+    "Veyra\u8BCA\u65AD_%1": "Klystral-Diagnostics_%1",
+    "Veyra\u8BCA\u65AD_%1-%2": "Klystral-Diagnostics_%1-%2",
+    "\u65E5\u672C\u8A9E": "Japanese",
+    "\u76F4\u64AD\u4F34\u4FA3.exe": "Douyin Live Companion.exe",
+    "\u7B80": "Simplified",
+    "\u7B80\u4F53\u4E2D\u6587": "Chinese (Simplified)",
+    "\u7E41": "Traditional",
+    "\u7E41\u9AD4\u4E2D\u6587": "Chinese (Traditional)",
+    "\u8BCA\u65AD": "Diagnostics",
+    "\u5F53\u524D\u64AD\u653E\u5668\u4E0D\u652F\u6301": "Unsupported by this player",
+    "\u8303\u56F4\u5019\u9009（\u8FDE\u63A5\u65F6\u9A8C\u8BC1）": "Range candidate (verified on connection)",
+    "\u6821\u51C6\u4E2D": "calibrating",
+    " · \u9A71\u52A8\u9ED8\u8BA4": " · Driver default",
+    " · \u5F53\u524D\u64AD\u653E\u5668\u4E0D\u652F\u6301": " · Unsupported by this player",
+    " · \u8303\u56F4\u5019\u9009（\u8FDE\u63A5\u65F6\u9A8C\u8BC1）": " · Range candidate (verified on connection)",
+    " · \u6821\u51C6\u4E2D": " · calibrating",
 }
 
 

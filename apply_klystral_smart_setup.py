@@ -184,7 +184,7 @@ void QmlPlayerBridge::enqueueExportFile(const QString& input,const QString& outp
     ],
     "qml/Veyra/SettingsPage.qml": [
         (
-            '                    VGroup {\n                        VRow {\n                            label: qsTr("GPU 优先级")',
+            '                    VGroup {\n                        VRow {\n                            label: qsTr("GPU \u4F18\u5148\u7EA7")',
             '''                    VGroup {
                         VH2 { text: qsTr("Smart Setup") }
                         Text {
@@ -226,7 +226,7 @@ void QmlPlayerBridge::enqueueExportFile(const QString& input,const QString& outp
                     }
                     VGroup {
                         VRow {
-                            label: qsTr("GPU 优先级")''',
+                            label: qsTr("GPU \u4F18\u5148\u7EA7")''',
             "KLYSTRAL_SMART_SETUP_UI",
         ),
         (
@@ -245,8 +245,8 @@ void QmlPlayerBridge::enqueueExportFile(const QString& input,const QString& outp
             "KLYSTRAL_SMART_SETUP_MODEL",
         ),
         (
-            '                    visible: root.section === "perf"\n                    VH1 { text: qsTr("性能") }',
-            '                    visible: root.section === "perf"\n                    onVisibleChanged: if (visible) root.refreshSmartSetup()\n                    VH1 { text: qsTr("性能") }',
+            '                    visible: root.section === "perf"\n                    VH1 { text: qsTr("\u6027\u80FD") }',
+            '                    visible: root.section === "perf"\n                    onVisibleChanged: if (visible) root.refreshSmartSetup()\n                    VH1 { text: qsTr("\u6027\u80FD") }',
             "KLYSTRAL_SMART_SETUP_REFRESH",
         ),
         (

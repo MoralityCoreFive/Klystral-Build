@@ -420,13 +420,13 @@ bool QmlPlayerBridge::saveQualityComparisonReport() {
             "KLYSTRAL_QUALITY_LAB_COLUMN",
         ),
         (
-            '{ id: "perf",   label: qsTr("性能"), icon: "gauge" },',
-            '{ id: "perf",   label: qsTr("性能"), icon: "gauge" },\n'
+            '{ id: "perf",   label: qsTr("\u6027\u80FD"), icon: "gauge" },',
+            '{ id: "perf",   label: qsTr("\u6027\u80FD"), icon: "gauge" },\n'
             '        { id: "quality", label: qsTr("Quality Lab"), icon: "monitor" },',
             "KLYSTRAL_QUALITY_LAB_NAV",
         ),
         (
-            '                // --- 兼容 ---',
+            '                // --- \u517C\u5BB9 ---',
             '''                // --- Quality Lab ---
                 ColumnLayout {
                     id: secQuality
@@ -551,7 +551,7 @@ bool QmlPlayerBridge::saveQualityComparisonReport() {
                     }
                 }
 
-                // --- 兼容 ---''',
+                // --- \u517C\u5BB9 ---''',
             "KLYSTRAL_QUALITY_LAB_UI",
         ),
     ],

@@ -228,11 +228,11 @@ struct DeinterlaceOptions {
     # Route user choice into the source open description. Explicit CPU/GPU choices
     # override the generic decode selector for this file only.
     replace_once(root, "src/engine/EngineController.cpp",
-                 """const auto& si=activeSource->info();if(si.deinterlaced)snapshot_.sourceNotice+=std::format(L"{}去隔行：{} · {:.3f}i → {:.3f}p",snapshot_.sourceNotice.empty()?L"":L" · ",si.deinterlacePath=="d3d12-video-processor"?L"GPU":L"兼容软解",si.averageFps*0.5,si.averageFps);} """.lstrip().rstrip(),
+                 """const auto& si=activeSource->info();if(si.deinterlaced)snapshot_.sourceNotice+=std::format(L"{}\u53BB\u9694\u884C：{} · {:.3f}i → {:.3f}p",snapshot_.sourceNotice.empty()?L"":L" · ",si.deinterlacePath=="d3d12-video-processor"?L"GPU":L"\u517C\u5BB9\u8F6F\u89E3",si.averageFps*0.5,si.averageFps);} """.lstrip().rstrip(),
                  """const auto& si=activeSource->info();if(si.deinterlaced){
                       const bool film=si.deinterlacePath=="bwdif-software"&&options.deinterlaceOptions.output==media::DeinterlaceOutput::Film;
                       const double inputFps=film?si.averageFps:si.averageFps*0.5;
-                      snapshot_.sourceNotice+=std::format(L"{}去隔行：{} · {:.3f}i → {:.3f}p",snapshot_.sourceNotice.empty()?L"":L" · ",si.deinterlacePath=="d3d12-video-processor"?L"GPU":L"兼容软解",inputFps,si.averageFps);
+                      snapshot_.sourceNotice+=std::format(L"{}\u53BB\u9694\u884C：{} · {:.3f}i → {:.3f}p",snapshot_.sourceNotice.empty()?L"":L" · ",si.deinterlacePath=="d3d12-video-processor"?L"GPU":L"\u517C\u5BB9\u8F6F\u89E3",inputFps,si.averageFps);
                   }}""")
     replace_once(root, "src/engine/EngineController.cpp",
                  "                od.deinterlace=options.deinterlace;\n",
@@ -265,26 +265,26 @@ struct DeinterlaceOptions {
 
     # Replace the opaque toggle with transparent backend/cadence controls.
     old_qml = '''                        VRow {
-                            label: qsTr("自动去隔行")
-                            hint: veyra.deinterlaceAvailable ? qsTr("只处理标记为隔行的视频，优先使用 GPU；软解使用兼容算法。下次打开视频生效。") : qsTr("当前软件包未包含去隔行组件")
+                            label: qsTr("\u81EA\u52A8\u53BB\u9694\u884C")
+                            hint: veyra.deinterlaceAvailable ? qsTr("\u53EA\u5904\u7406\u6807\u8BB0\u4E3A\u9694\u884C\u7684\u89C6\u9891，\u4F18\u5148\u4F7F\u7528 GPU；\u8F6F\u89E3\u4F7F\u7528\u517C\u5BB9\u7B97\u6CD5。\u4E0B\u6B21\u6253\u5F00\u89C6\u9891\u751F\u6548。") : qsTr("\u5F53\u524D\u8F6F\u4EF6\u5305\u672A\u5305\u542B\u53BB\u9694\u884C\u7EC4\u4EF6")
                             VSwitch { enabled: veyra.deinterlaceAvailable; checked: veyra.preferences.deinterlace !== false; onToggled: checked => veyra.setPreference("deinterlace",checked) }
                         }
 '''
     new_qml = '''                        // Klystral 0.2.0: visible backend choice, using only compiled filters.
                         VRow {
-                            label: qsTr("隔行处理方式")
+                            label: qsTr("\u9694\u884C\u5904\u7406\u65B9\u5F0F")
                             hint: veyra.deinterlaceAvailable
-                                  ? qsTr("只处理被标记为隔行的视频。自动保留原有硬件优先策略；GPU 强制使用 D3D12 视频处理器；CPU 使用 BWDIF。下次打开视频生效。")
-                                  : qsTr("当前软件包没有可用的去隔行滤镜模块")
+                                  ? qsTr("\u53EA\u5904\u7406\u88AB\u6807\u8BB0\u4E3A\u9694\u884C\u7684\u89C6\u9891。\u81EA\u52A8\u4FDD\u7559\u539F\u6709\u786C\u4EF6\u4F18\u5148\u7B56\u7565；GPU \u5F3A\u5236\u4F7F\u7528 D3D12 \u89C6\u9891\u5904\u7406\u5668；CPU \u4F7F\u7528 BWDIF。\u4E0B\u6B21\u6253\u5F00\u89C6\u9891\u751F\u6548。")
+                                  : qsTr("\u5F53\u524D\u8F6F\u4EF6\u5305\u6CA1\u6709\u53EF\u7528\u7684\u53BB\u9694\u884C\u6EE4\u955C\u6A21\u5757")
                             VSelect {
                                 objectName: "set-deinterlace-mode"
                                 enabled: veyra.deinterlaceAvailable
                                 implicitWidth: 210
                                 options: [
-                                    { id: "0", label: qsTr("自动（推荐）") },
+                                    { id: "0", label: qsTr("\u81EA\u52A8（\u63A8\u8350）") },
                                     { id: "1", label: qsTr("GPU · D3D12") },
                                     { id: "2", label: qsTr("CPU · BWDIF") },
-                                    { id: "3", label: qsTr("关闭") }
+                                    { id: "3", label: qsTr("\u5173\u95ED") }
                                 ]
                                 value: (options.find(o => o.id === String(veyra.preferences.deinterlaceMode === undefined
                                     ? (veyra.preferences.deinterlace === false ? 3 : 0)
@@ -296,11 +296,11 @@ struct DeinterlaceOptions {
                             visible: Number(veyra.preferences.deinterlaceMode === undefined
                                 ? (veyra.preferences.deinterlace === false ? 3 : 0)
                                 : veyra.preferences.deinterlaceMode) === 0 || Number(veyra.preferences.deinterlaceMode) === 2
-                            label: qsTr("BWDIF 输出帧率")
-                            hint: qsTr("仅用于 CPU BWDIF（包括自动模式回退到软解时）：电影模式保留 25p/30p；视频模式输出 50p/60p。D3D12 路径固定为场率输出。")
+                            label: qsTr("BWDIF \u8F93\u51FA\u5E27\u7387")
+                            hint: qsTr("\u4EC5\u7528\u4E8E CPU BWDIF（\u5305\u62EC\u81EA\u52A8\u6A21\u5F0F\u56DE\u9000\u5230\u8F6F\u89E3\u65F6）：\u7535\u5F71\u6A21\u5F0F\u4FDD\u7559 25p/30p；\u89C6\u9891\u6A21\u5F0F\u8F93\u51FA 50p/60p。D3D12 \u8DEF\u5F84\u56FA\u5B9A\u4E3A\u573A\u7387\u8F93\u51FA。")
                             VSeg {
                                 objectName: "set-deinterlace-output"
-                                options: [{ id: "0", label: qsTr("电影 25p/30p") }, { id: "1", label: qsTr("视频 50p/60p") }]
+                                options: [{ id: "0", label: qsTr("\u7535\u5F71 25p/30p") }, { id: "1", label: qsTr("\u89C6\u9891 50p/60p") }]
                                 current: String(veyra.preferences.deinterlaceOutput === undefined ? 1 : veyra.preferences.deinterlaceOutput)
                                 onPicked: id => veyra.setPreference("deinterlaceOutput", Number(id))
                             }
@@ -309,11 +309,11 @@ struct DeinterlaceOptions {
                             visible: Number(veyra.preferences.deinterlaceMode === undefined
                                 ? (veyra.preferences.deinterlace === false ? 3 : 0)
                                 : veyra.preferences.deinterlaceMode) === 0 || Number(veyra.preferences.deinterlaceMode) === 2
-                            label: qsTr("BWDIF 场顺序")
-                            hint: qsTr("自动检测适用于大多数素材；只有画面出现梳齿或抖动时才手动指定。")
+                            label: qsTr("BWDIF \u573A\u987A\u5E8F")
+                            hint: qsTr("\u81EA\u52A8\u68C0\u6D4B\u9002\u7528\u4E8E\u5927\u591A\u6570\u7D20\u6750；\u53EA\u6709\u753B\u9762\u51FA\u73B0\u68B3\u9F7F\u6216\u6296\u52A8\u65F6\u624D\u624B\u52A8\u6307\u5B9A。")
                             VSeg {
                                 objectName: "set-deinterlace-parity"
-                                options: [{ id: "0", label: qsTr("自动") }, { id: "1", label: qsTr("上场优先") }, { id: "2", label: qsTr("下场优先") }]
+                                options: [{ id: "0", label: qsTr("\u81EA\u52A8") }, { id: "1", label: qsTr("\u4E0A\u573A\u4F18\u5148") }, { id: "2", label: qsTr("\u4E0B\u573A\u4F18\u5148") }]
                                 current: String(veyra.preferences.deinterlaceParity === undefined ? 0 : veyra.preferences.deinterlaceParity)
                                 onPicked: id => veyra.setPreference("deinterlaceParity", Number(id))
                             }

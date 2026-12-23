@@ -49,7 +49,7 @@ Acceptance: interrupted jobs can resume or explain why they cannot; model/runtim
 ## 1.0 — Signed, hardware-specific releases
 
 - Create Klystral-owned NVIDIA and AMD runtime stages only after the relevant SDK/model/runtime redistribution terms are reviewed.
-- Create Klystral's own Ed25519 signing key and update repository. Never reuse Veyra's signing key, update manifest or endpoints.
+- Create Klystral's own Ed25519 signing key and update repository. Never reuse another product’s signing key, update manifest, or endpoints.
 - Run physical-device test matrices for NVIDIA, AMD and Intel where backends are actually supported; publish the exact tested drivers and hardware.
 
 Acceptance: each release has a complete SBOM/licence audit, source archive, SHA-256 list, signed provenance, rollback path and per-GPU regression evidence.

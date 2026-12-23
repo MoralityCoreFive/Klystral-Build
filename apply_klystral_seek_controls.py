@@ -9,11 +9,11 @@ from pathlib import Path
 
 TRANSLATIONS = [
     {
-        "zh": "键盘跳转步长",
+        "zh": "\u952E\u76D8\u8DF3\u8F6C\u6B65\u957F",
         "src": "qml/Veyra/SettingsPage.qml",
-        "zh-TW": "鍵盤跳轉間隔",
+        "zh-TW": "\u9375\u76E4\u8DF3\u8F49\u9593\u9694",
         "en": "Keyboard seek step",
-        "ja": "キーボードシーク間隔",
+        "ja": "キーボードシーク\u9593\u9694",
         "ko": "키보드 탐색 간격",
         "es": "Intervalo de salto del teclado",
         "fr": "Intervalle de saut au clavier",
@@ -22,11 +22,11 @@ TRANSLATIONS = [
         "ru": "Шаг перемотки с клавиатуры",
     },
     {
-        "zh": "方向键按所选时长跳转；Shift+方向键固定跳转 30 秒。",
+        "zh": "\u65B9\u5411\u952E\u6309\u6240\u9009\u65F6\u957F\u8DF3\u8F6C；Shift+\u65B9\u5411\u952E\u56FA\u5B9A\u8DF3\u8F6C 30 \u79D2。",
         "src": "qml/Veyra/SettingsPage.qml",
-        "zh-TW": "方向鍵依所選時間跳轉；Shift+方向鍵固定跳轉 30 秒。",
+        "zh-TW": "\u65B9\u5411\u9375\u4F9D\u6240\u9078\u6642\u9593\u8DF3\u8F49；Shift+\u65B9\u5411\u9375\u56FA\u5B9A\u8DF3\u8F49 30 \u79D2。",
         "en": "Arrow keys use the selected interval; Shift+Arrow always skips 30 seconds.",
-        "ja": "矢印キーは選択した間隔で移動します。Shift+矢印キーは常に30秒移動します。",
+        "ja": "\u77E2\u5370キーは\u9078\u629Eした\u9593\u9694で\u79FB\u52D5します。Shift+\u77E2\u5370キーは\u5E38に30\u79D2\u79FB\u52D5します。",
         "ko": "화살표 키는 선택한 간격만큼 이동하고, Shift+화살표 키는 항상 30초 이동합니다.",
         "es": "Las flechas usan el intervalo elegido; Mayús+flecha salta siempre 30 segundos.",
         "fr": "Les flèches utilisent l’intervalle choisi ; Maj+flèche avance toujours de 30 secondes.",
@@ -35,11 +35,11 @@ TRANSLATIONS = [
         "ru": "Стрелки используют выбранный интервал; Shift+стрелка всегда перематывает на 30 секунд.",
     },
     {
-        "zh": "%1 秒",
+        "zh": "%1 \u79D2",
         "src": "qml/Veyra/SettingsPage.qml",
-        "zh-TW": "%1 秒",
+        "zh-TW": "%1 \u79D2",
         "en": "%1 sec",
-        "ja": "%1 秒",
+        "ja": "%1 \u79D2",
         "ko": "%1초",
         "es": "%1 s",
         "fr": "%1 s",
@@ -54,17 +54,17 @@ SEEK_ROW = '''                    VGroup {
                         // KLYSTRAL_SEEK_CONTROLS_UI
                         VRow {
                             objectName: "set-seek-step"
-                            label: qsTr("键盘跳转步长")
-                            hint: qsTr("方向键按所选时长跳转；Shift+方向键固定跳转 30 秒。")
+                            label: qsTr("\u952E\u76D8\u8DF3\u8F6C\u6B65\u957F")
+                            hint: qsTr("\u65B9\u5411\u952E\u6309\u6240\u9009\u65F6\u957F\u8DF3\u8F6C；Shift+\u65B9\u5411\u952E\u56FA\u5B9A\u8DF3\u8F6C 30 \u79D2。")
                             VSelect {
                                 objectName: "set-seek-step-select"
-                                options: [5, 10, 15, 30].map(seconds => ({ id: String(seconds), label: qsTr("%1 秒").arg(seconds) }))
+                                options: [5, 10, 15, 30].map(seconds => ({ id: String(seconds), label: qsTr("%1 \u79D2").arg(seconds) }))
                                 value: (options.find(option => option.id === String(veyra.preferences.seekStepSeconds || 5)) || options[0]).label
                                 onPicked: id => veyra.setPreference("seekStepSeconds", Number(id))
                             }
                         }
                         VRow {
-                            label: qsTr("解码")'''
+                            label: qsTr("\u89E3\u7801")'''
 
 
 def read(root: Path, relative: str) -> str:
@@ -133,7 +133,7 @@ def apply(root: Path) -> None:
     patch_once(
         root,
         "qml/Veyra/SettingsPage.qml",
-        '                    VGroup {\n                        VRow {\n                            label: qsTr("解码")',
+        '                    VGroup {\n                        VRow {\n                            label: qsTr("\u89E3\u7801")',
         SEEK_ROW,
         "KLYSTRAL_SEEK_CONTROLS_UI",
     )

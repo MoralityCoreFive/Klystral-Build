@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apply the Klystral 0.1.0 fork identity to an untouched Veyra v2.2.2 source tree.
+"""Apply the Klystral 0.1.0 product identity to the pinned upstream source tree.
 
 The engine's internal C++ namespace, QML module name, target names and third-party
 identifiers intentionally remain stable. Only product-facing identity and
@@ -21,43 +21,43 @@ BASE = "project(veyra VERSION 2.2.2 LANGUAGES C CXX)"
 # UI strings that were missing English catalog entries. Keep these source keys
 # aligned with the strings after the rebrand pass below.
 ENGLISH_UI_TRANSLATIONS = {
-    "Klystral 是独立开源分支，欢迎了解项目 →": "Klystral is an independent open-source fork. Learn about the project →",
-    "运行组件均为实验运行时，非 NVIDIA 官方合作或认证。详细哈希见 release-runtime-manifest.json。": "Runtime components are experimental. Klystral is not an official NVIDIA partner or NVIDIA-certified.",
-    "项目说明": "About the project",
-    "隔行处理方式": "Deinterlace mode",
-    "只处理被标记为隔行的视频。自动保留原有硬件优先策略；GPU 强制使用 D3D12 视频处理器；CPU 使用 BWDIF。下次打开视频生效。": "Only deinterlace videos marked as interlaced. Automatic mode keeps the existing hardware-first strategy; GPU mode forces the D3D12 video processor; CPU mode uses BWDIF. Changes take effect the next time you open a video.",
-    "当前软件包没有可用的去隔行滤镜模块": "This package does not include an available deinterlacing filter module.",
-    "自动（推荐）": "Auto (Recommended)",
-    "BWDIF 输出帧率": "BWDIF output frame rate",
-    "仅用于 CPU BWDIF（包括自动模式回退到软解时）：电影模式保留 25p/30p；视频模式输出 50p/60p。D3D12 路径固定为场率输出。": "Applies only to CPU BWDIF (including automatic fallback to software decoding): Film mode preserves 25p/30p; Video mode outputs 50p/60p. The D3D12 path always outputs at the field rate.",
-    "电影 25p/30p": "Film 25p/30p",
-    "视频 50p/60p": "Video 50p/60p",
-    "BWDIF 场顺序": "BWDIF field order",
-    "自动检测适用于大多数素材；只有画面出现梳齿或抖动时才手动指定。": "Auto-detect works for most footage. Specify the field order manually only if you see combing or judder.",
-    "上场优先": "Top field first",
-    "下场优先": "Bottom field first",
-    "正在识别 Klystral 音频…": "Recognizing Klystral audio…",
-    "NVIDIA Smooth Motion 正作用于 Klystral": "NVIDIA Smooth Motion is active for Klystral",
-    "在 NVIDIA App → 图形 → 程序设置里对 Klystral（Klystral.Player.exe）关闭 Smooth Motion。": "In NVIDIA App → Graphics → Program Settings, turn off Smooth Motion for Klystral (Klystral.Player.exe).",
-    "%1 注入了 Klystral": "%1 injected into Klystral",
-    "显示器的可变刷新正在跟随 Klystral": "The display's variable refresh rate is following Klystral",
-    "若画面闪烁或有果冻感：在 NVIDIA 控制面板对 Klystral 设“显示器技术：固定刷新”，或在 Klystral 里开启可变刷新。": "If the picture flickers or looks wobbly, set “Monitor Technology” to “Fixed Refresh” for Klystral in NVIDIA Control Panel, or enable variable refresh in Klystral.",
-    "无法重启 Klystral，请重试": "Could not restart Klystral. Please try again.",
-    "全屏期间显存持续增长了 %1 GB，已退出全屏保护播放；当前会话使用窗口播放。增强设置保留。": "Video memory kept increasing by %1 GB in fullscreen, so fullscreen was closed to protect playback. This session is now using windowed playback. Enhanced settings are unchanged.",
-    "检测到 OBS 游戏采集和小飞机（RTSS）同时注入 Klystral。两者默认的挂钩方式冲突，OBS 游戏采集可能抓不到画面（任何 D3D12 程序都一样）。": "OBS Game Capture and MSI Afterburner (RTSS) are both hooked into Klystral. Their default hooks conflict, so OBS may fail to capture the video. This can affect any D3D12 app.",
-    "上次 Klystral 异常退出（崩溃在 %1）": "Klystral did not shut down correctly last time (crashed at %1)",
-    "此键用于系统或 Klystral 快捷键，请换一个键。": "This key is reserved by Windows or a Klystral shortcut. Choose another key.",
-    "另一个 Klystral 窗口正在下载模型": "Another Klystral window is downloading a model",
-    "Klystral 虚拟扬声器 · %1": "Klystral Virtual Speaker · %1",
-    "采集设备查询超时。请关闭占用采集卡的软件。如果驱动一直未返回，请重启 Klystral。": "The capture device query timed out. Close any software using the capture card. If the driver does not respond, restart Klystral.",
-    "Klystral 颜色预设 (*.vpcolor);;所有文件 (*.*)": "Klystral color presets (*.vpcolor);;All files (*.*)",
-    "Klystral 颜色预设 (*.vpcolor)": "Klystral color preset (*.vpcolor)",
-    "采集卡驱动响应缓慢（已等待 %1 秒）。可以停止采集或退出 Klystral。": "The capture card driver is responding slowly (waited %1 seconds). You can stop capture or exit Klystral.",
-    "Klystral 启动项已指向其他位置。请先移除原来的启动项。": "The Klystral startup entry points to a different location. Remove the old startup entry first.",
-    "Klystral 预设 (*.vpreset);;所有文件 (*)": "Klystral presets (*.vpreset);;All files (*)",
-    "Klystral 预设 (*.vpreset)": "Klystral preset (*.vpreset)",
-    "虚拟摄像机已启用，在直播软件中选择 Klystral Virtual Camera": "The virtual camera is enabled. Select Klystral Virtual Camera in your streaming software.",
-    "已卸载当前用户的 Klystral 虚拟摄像机": "The Klystral virtual camera has been uninstalled for the current user.",
+    "Klystral \u662F\u72EC\u7ACB\u5F00\u6E90\u5206\u652F，\u6B22\u8FCE\u4E86\u89E3\u9879\u76EE →": "Klystral is an independent open-source fork. Learn about the project →",
+    "\u8FD0\u884C\u7EC4\u4EF6\u5747\u4E3A\u5B9E\u9A8C\u8FD0\u884C\u65F6，\u975E NVIDIA \u5B98\u65B9\u5408\u4F5C\u6216\u8BA4\u8BC1。\u8BE6\u7EC6\u54C8\u5E0C\u89C1 release-runtime-manifest.json。": "Runtime components are experimental. Klystral is not an official NVIDIA partner or NVIDIA-certified.",
+    "\u9879\u76EE\u8BF4\u660E": "About the project",
+    "\u9694\u884C\u5904\u7406\u65B9\u5F0F": "Deinterlace mode",
+    "\u53EA\u5904\u7406\u88AB\u6807\u8BB0\u4E3A\u9694\u884C\u7684\u89C6\u9891。\u81EA\u52A8\u4FDD\u7559\u539F\u6709\u786C\u4EF6\u4F18\u5148\u7B56\u7565；GPU \u5F3A\u5236\u4F7F\u7528 D3D12 \u89C6\u9891\u5904\u7406\u5668；CPU \u4F7F\u7528 BWDIF。\u4E0B\u6B21\u6253\u5F00\u89C6\u9891\u751F\u6548。": "Only deinterlace videos marked as interlaced. Automatic mode keeps the existing hardware-first strategy; GPU mode forces the D3D12 video processor; CPU mode uses BWDIF. Changes take effect the next time you open a video.",
+    "\u5F53\u524D\u8F6F\u4EF6\u5305\u6CA1\u6709\u53EF\u7528\u7684\u53BB\u9694\u884C\u6EE4\u955C\u6A21\u5757": "This package does not include an available deinterlacing filter module.",
+    "\u81EA\u52A8（\u63A8\u8350）": "Auto (Recommended)",
+    "BWDIF \u8F93\u51FA\u5E27\u7387": "BWDIF output frame rate",
+    "\u4EC5\u7528\u4E8E CPU BWDIF（\u5305\u62EC\u81EA\u52A8\u6A21\u5F0F\u56DE\u9000\u5230\u8F6F\u89E3\u65F6）：\u7535\u5F71\u6A21\u5F0F\u4FDD\u7559 25p/30p；\u89C6\u9891\u6A21\u5F0F\u8F93\u51FA 50p/60p。D3D12 \u8DEF\u5F84\u56FA\u5B9A\u4E3A\u573A\u7387\u8F93\u51FA。": "Applies only to CPU BWDIF (including automatic fallback to software decoding): Film mode preserves 25p/30p; Video mode outputs 50p/60p. The D3D12 path always outputs at the field rate.",
+    "\u7535\u5F71 25p/30p": "Film 25p/30p",
+    "\u89C6\u9891 50p/60p": "Video 50p/60p",
+    "BWDIF \u573A\u987A\u5E8F": "BWDIF field order",
+    "\u81EA\u52A8\u68C0\u6D4B\u9002\u7528\u4E8E\u5927\u591A\u6570\u7D20\u6750；\u53EA\u6709\u753B\u9762\u51FA\u73B0\u68B3\u9F7F\u6216\u6296\u52A8\u65F6\u624D\u624B\u52A8\u6307\u5B9A。": "Auto-detect works for most footage. Specify the field order manually only if you see combing or judder.",
+    "\u4E0A\u573A\u4F18\u5148": "Top field first",
+    "\u4E0B\u573A\u4F18\u5148": "Bottom field first",
+    "\u6B63\u5728\u8BC6\u522B Klystral \u97F3\u9891…": "Recognizing Klystral audio…",
+    "NVIDIA Smooth Motion \u6B63\u4F5C\u7528\u4E8E Klystral": "NVIDIA Smooth Motion is active for Klystral",
+    "\u5728 NVIDIA App → \u56FE\u5F62 → \u7A0B\u5E8F\u8BBE\u7F6E\u91CC\u5BF9 Klystral（Klystral.Player.exe）\u5173\u95ED Smooth Motion。": "In NVIDIA App → Graphics → Program Settings, turn off Smooth Motion for Klystral (Klystral.Player.exe).",
+    "%1 \u6CE8\u5165\u4E86 Klystral": "%1 injected into Klystral",
+    "\u663E\u793A\u5668\u7684\u53EF\u53D8\u5237\u65B0\u6B63\u5728\u8DDF\u968F Klystral": "The display's variable refresh rate is following Klystral",
+    "\u82E5\u753B\u9762\u95EA\u70C1\u6216\u6709\u679C\u51BB\u611F：\u5728 NVIDIA \u63A7\u5236\u9762\u677F\u5BF9 Klystral \u8BBE“\u663E\u793A\u5668\u6280\u672F：\u56FA\u5B9A\u5237\u65B0”，\u6216\u5728 Klystral \u91CC\u5F00\u542F\u53EF\u53D8\u5237\u65B0。": "If the picture flickers or looks wobbly, set “Monitor Technology” to “Fixed Refresh” for Klystral in NVIDIA Control Panel, or enable variable refresh in Klystral.",
+    "\u65E0\u6CD5\u91CD\u542F Klystral，\u8BF7\u91CD\u8BD5": "Could not restart Klystral. Please try again.",
+    "\u5168\u5C4F\u671F\u95F4\u663E\u5B58\u6301\u7EED\u589E\u957F\u4E86 %1 GB，\u5DF2\u9000\u51FA\u5168\u5C4F\u4FDD\u62A4\u64AD\u653E；\u5F53\u524D\u4F1A\u8BDD\u4F7F\u7528\u7A97\u53E3\u64AD\u653E。\u589E\u5F3A\u8BBE\u7F6E\u4FDD\u7559。": "Video memory kept increasing by %1 GB in fullscreen, so fullscreen was closed to protect playback. This session is now using windowed playback. Enhanced settings are unchanged.",
+    "\u68C0\u6D4B\u5230 OBS \u6E38\u620F\u91C7\u96C6\u548C\u5C0F\u98DE\u673A（RTSS）\u540C\u65F6\u6CE8\u5165 Klystral。\u4E24\u8005\u9ED8\u8BA4\u7684\u6302\u94A9\u65B9\u5F0F\u51B2\u7A81，OBS \u6E38\u620F\u91C7\u96C6\u53EF\u80FD\u6293\u4E0D\u5230\u753B\u9762（\u4EFB\u4F55 D3D12 \u7A0B\u5E8F\u90FD\u4E00\u6837）。": "OBS Game Capture and MSI Afterburner (RTSS) are both hooked into Klystral. Their default hooks conflict, so OBS may fail to capture the video. This can affect any D3D12 app.",
+    "\u4E0A\u6B21 Klystral \u5F02\u5E38\u9000\u51FA（\u5D29\u6E83\u5728 %1）": "Klystral did not shut down correctly last time (crashed at %1)",
+    "\u6B64\u952E\u7528\u4E8E\u7CFB\u7EDF\u6216 Klystral \u5FEB\u6377\u952E，\u8BF7\u6362\u4E00\u4E2A\u952E。": "This key is reserved by Windows or a Klystral shortcut. Choose another key.",
+    "\u53E6\u4E00\u4E2A Klystral \u7A97\u53E3\u6B63\u5728\u4E0B\u8F7D\u6A21\u578B": "Another Klystral window is downloading a model",
+    "Klystral \u865A\u62DF\u626C\u58F0\u5668 · %1": "Klystral Virtual Speaker · %1",
+    "\u91C7\u96C6\u8BBE\u5907\u67E5\u8BE2\u8D85\u65F6。\u8BF7\u5173\u95ED\u5360\u7528\u91C7\u96C6\u5361\u7684\u8F6F\u4EF6。\u5982\u679C\u9A71\u52A8\u4E00\u76F4\u672A\u8FD4\u56DE，\u8BF7\u91CD\u542F Klystral。": "The capture device query timed out. Close any software using the capture card. If the driver does not respond, restart Klystral.",
+    "Klystral \u989C\u8272\u9884\u8BBE (*.vpcolor);;\u6240\u6709\u6587\u4EF6 (*.*)": "Klystral color presets (*.vpcolor);;All files (*.*)",
+    "Klystral \u989C\u8272\u9884\u8BBE (*.vpcolor)": "Klystral color preset (*.vpcolor)",
+    "\u91C7\u96C6\u5361\u9A71\u52A8\u54CD\u5E94\u7F13\u6162（\u5DF2\u7B49\u5F85 %1 \u79D2）。\u53EF\u4EE5\u505C\u6B62\u91C7\u96C6\u6216\u9000\u51FA Klystral。": "The capture card driver is responding slowly (waited %1 seconds). You can stop capture or exit Klystral.",
+    "Klystral \u542F\u52A8\u9879\u5DF2\u6307\u5411\u5176\u4ED6\u4F4D\u7F6E。\u8BF7\u5148\u79FB\u9664\u539F\u6765\u7684\u542F\u52A8\u9879。": "The Klystral startup entry points to a different location. Remove the old startup entry first.",
+    "Klystral \u9884\u8BBE (*.vpreset);;\u6240\u6709\u6587\u4EF6 (*)": "Klystral presets (*.vpreset);;All files (*)",
+    "Klystral \u9884\u8BBE (*.vpreset)": "Klystral preset (*.vpreset)",
+    "\u865A\u62DF\u6444\u50CF\u673A\u5DF2\u542F\u7528，\u5728\u76F4\u64AD\u8F6F\u4EF6\u4E2D\u9009\u62E9 Klystral Virtual Camera": "The virtual camera is enabled. Select Klystral Virtual Camera in your streaming software.",
+    "\u5DF2\u5378\u8F7D\u5F53\u524D\u7528\u6237\u7684 Klystral \u865A\u62DF\u6444\u50CF\u673A": "The Klystral virtual camera has been uninstalled for the current user.",
 }
 
 
@@ -191,6 +191,67 @@ def rebrand_qml_tree(tree: Path) -> None:
             else:
                 updated.append(line.replace("Veyra", "Klystral"))
         write(path, "".join(updated))
+
+
+def rebrand_virtual_camera_product(tree: Path) -> None:
+    """Give the shipped camera its Klystral display identity while preserving source manifests."""
+    roots = (tree / "src/virtualcam", tree / "third_party/obs_virtualcam")
+    for folder in roots:
+        if not folder.is_dir():
+            continue
+        for path in folder.rglob("*"):
+            if not path.is_file() or path.name == "UPSTREAM.json":
+                continue
+            try:
+                value = read(path)
+            except (UnicodeDecodeError, OSError):
+                continue
+            updated = value.replace("Veyra", "Klystral").replace("veyra::virtualcam", "klystral::virtualcam")
+            if updated != value:
+                write(path, updated)
+
+
+def rebrand_integration_notes(tree: Path) -> None:
+    renamed = {
+        "third_party/gpu-dis/VEYRA_INTEGRATION.md": "third_party/gpu-dis/KLYSTRAL_INTEGRATION.md",
+        "third_party/lmxxf/VEYRA_ORIGIN.md": "third_party/lmxxf/KLYSTRAL_ORIGIN.md",
+        "third_party/lmxxf/veyra-model-isolation.patch": "third_party/lmxxf/klystral-model-isolation.patch",
+        "third_party/redduke/VEYRA_ORIGIN.md": "third_party/redduke/KLYSTRAL_ORIGIN.md",
+        "third_party/soundtouch/VEYRA_ORIGIN.md": "third_party/soundtouch/KLYSTRAL_ORIGIN.md",
+    }
+    for old_rel, new_rel in renamed.items():
+        old, new = tree / old_rel, tree / new_rel
+        if old.is_file():
+            if new.exists():
+                raise RuntimeError(f"Both upstream and Klystral integration files exist: {old_rel}")
+            old.rename(new)
+    for folder in (tree / "third_party/gpu-dis", tree / "third_party/lmxxf",
+                   tree / "third_party/redduke", tree / "third_party/soundtouch"):
+        if not folder.is_dir():
+            continue
+        for path in folder.rglob("*"):
+            if not path.is_file() or path.suffix.lower() not in {".md", ".txt", ".cmake"}:
+                continue
+            try:
+                value = read(path)
+            except (UnicodeDecodeError, OSError):
+                continue
+            updated = value.replace("Veyra", "Klystral").replace("veyra", "klystral")
+            if updated != value:
+                write(path, updated)
+    upstream_manifest = tree / "third_party/obs_virtualcam/UPSTREAM.json"
+    if upstream_manifest.is_file():
+        data = json.loads(read(upstream_manifest))
+        adaptations = data.pop("veyraAdaptations", None)
+        if adaptations is not None:
+            for item in adaptations.get("modifiedFiles", []):
+                item["adaptation"] = item.get("adaptation", "").replace("Veyra", "Klystral")
+            data["klystralAdaptations"] = adaptations
+            write(upstream_manifest, json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+    notices = tree / "THIRD_PARTY_NOTICES.md"
+    if notices.is_file():
+        replace_text(notices, [(old, new) for old, new in renamed.items()])
+        replace_text(notices, [("UPSTREAM.json.veyraAdaptations", "UPSTREAM.json.klystralAdaptations")])
 
 
 def replace_sponsor_panel(path: Path) -> None:
@@ -490,6 +551,8 @@ def main() -> int:
         (".veyra-update", ".klystral-update"),
     ])
     replace_text(update_worker, [("Veyra", "Klystral")])
+    rebrand_virtual_camera_product(ROOT_TREE)
+    rebrand_integration_notes(ROOT_TREE)
 
     # Remove creator-owned donation destinations and upstream issue/release routing.
     preferences = ROOT_TREE / "src/ui/bridge/Preferences.cpp"
@@ -679,7 +742,7 @@ QObject* QmlPlayerBridge::updates() const'''
                     'QUrl assetUrl(const QString& version, const QString& asset, DownloadRoute route) {\n    if (QStringLiteral(KLYSTRAL_RELEASE_REPOSITORY).isEmpty()) return {};\n')
     write(manifest_cpp, mc)
     portable_update = ROOT_TREE / "src/ui/PortableUpdate.cpp"
-    pu = read(portable_update).replace('"Veyra-Portable-Update"', '"Klystral-Portable-Update"').replace("Veyra 已更新", "Klystral 已更新")
+    pu = read(portable_update).replace('"Veyra-Portable-Update"', '"Klystral-Portable-Update"').replace("Veyra \u5DF2\u66F4\u65B0", "Klystral \u5DF2\u66F4\u65B0")
     write(portable_update, pu)
 
     # Portable package and installer names/markers become unique to this fork.
@@ -720,7 +783,7 @@ QObject* QmlPlayerBridge::updates() const'''
     pw = read(pack_win)
     pw = pw.replace('"""Build a Windows Setup EXE from one audited Veyra GPU stage."""',
                     '"""Build a Windows Setup EXE from one audited Klystral GPU stage."""')
-    pw = pw.replace('ARTIFACTS = Path("E:/项目/Veyra")',
+    pw = pw.replace('ARTIFACTS = Path("E:/\u9879\u76EE/Veyra")',
                     'ARTIFACTS = Path(os.environ.get("KLYSTRAL_ARTIFACTS", ROOT / "artifacts")).resolve()')
     pw = pw.replace('Veyra-', 'Klystral-').replace('VEYRA_PORTABLE_V1', 'KLYSTRAL_PORTABLE_V1')
     pw = pw.replace('Veyra.Win64.', 'Klystral.Win64.').replace('Veyra.exe', 'Klystral.exe')
@@ -738,17 +801,17 @@ QObject* QmlPlayerBridge::updates() const'''
     patch_theme(theme)
     settings = ROOT_TREE / "qml/Veyra/SettingsPage.qml"
     st = read(settings)
-    st = st.replace('hint: qsTr("日落：深靛紫底、日落渐变强调色；经典：原来的黑灰配色")',
+    st = st.replace('hint: qsTr("\u65E5\u843D：\u6DF1\u975B\u7D2B\u5E95、\u65E5\u843D\u6E10\u53D8\u5F3A\u8C03\u8272；\u7ECF\u5178：\u539F\u6765\u7684\u9ED1\u7070\u914D\u8272")',
                     'hint: qsTr("Tide: deep slate surfaces with sea-glass highlights; Classic: neutral dark surfaces")')
-    st = st.replace('{ id: "dusk", label: qsTr("日落") }', '{ id: "dusk", label: qsTr("Tide") }')
-    st = st.replace('qsTr("日落配色下打开软件时播放，单击或按任意键可跳过")',
+    st = st.replace('{ id: "dusk", label: qsTr("\u65E5\u843D") }', '{ id: "dusk", label: qsTr("Tide") }')
+    st = st.replace('qsTr("\u65E5\u843D\u914D\u8272\u4E0B\u6253\u5F00\u8F6F\u4EF6\u65F6\u64AD\u653E，\u5355\u51FB\u6216\u6309\u4EFB\u610F\u952E\u53EF\u8DF3\u8FC7")',
                     'qsTr("Plays on launch with the Tide palette; click or press any key to skip")')
-    st = st.replace('{ id: "orange", c: "#FF8A3D", tip: qsTr("橙色"), duskTip: qsTr("日落渐变") }',
+    st = st.replace('{ id: "orange", c: "#FF8A3D", tip: qsTr("\u6A59\u8272"), duskTip: qsTr("\u65E5\u843D\u6E10\u53D8") }',
                     '{ id: "cyan", c: "#4FD8BB", tip: qsTr("Sea glass"), duskTip: qsTr("Sea glass to indigo") }')
     st = st.replace('(veyra.preferences.accent || "orange") === modelData.id',
                     '(veyra.preferences.accent === "white" ? "white" : "cyan") === modelData.id')
     st = st.replace('modelData.id === "orange"', 'modelData.id === "cyan"')
-    st = st.replace('qsTr("橙色")', 'qsTr("Sea glass")').replace('qsTr("日落渐变")', 'qsTr("Sea glass to indigo")')
+    st = st.replace('qsTr("\u6A59\u8272")', 'qsTr("Sea glass")').replace('qsTr("\u65E5\u843D\u6E10\u53D8")', 'qsTr("Sea glass to indigo")')
     write(settings, st)
     intro = ROOT_TREE / "qml/Veyra/DuskIntro.qml"
     patch_intro(intro)
@@ -775,8 +838,8 @@ QObject* QmlPlayerBridge::updates() const'''
     write(intro, intro_text)
     home = ROOT_TREE / "qml/Veyra/HomePage.qml"
     home_text = read(home).replace('1164 / 969', '1697 / 856')
-    home_text = home_text.replace('qsTr("本软件开源免费，如果对你有帮助，你可以 →")', 'qsTr("Klystral 是独立开源分支，欢迎了解项目 →")')
-    home_text = home_text.replace('qsTr("请作者喝杯咖啡")', 'qsTr("项目说明")')
+    home_text = home_text.replace('qsTr("\u672C\u8F6F\u4EF6\u5F00\u6E90\u514D\u8D39，\u5982\u679C\u5BF9\u4F60\u6709\u5E2E\u52A9，\u4F60\u53EF\u4EE5 →")', 'qsTr("Klystral \u662F\u72EC\u7ACB\u5F00\u6E90\u5206\u652F，\u6B22\u8FCE\u4E86\u89E3\u9879\u76EE →")')
+    home_text = home_text.replace('qsTr("\u8BF7\u4F5C\u8005\u559D\u676F\u5496\u5561")', 'qsTr("\u9879\u76EE\u8BF4\u660E")')
     home_text = home_text.replace('name: "coffee"', 'name: "info"')
     write(home, home_text)
     rebrand_qml_tree(ROOT_TREE / "qml/Veyra")
@@ -833,45 +896,42 @@ QObject* QmlPlayerBridge::updates() const'''
     if checker.is_file():
         shutil.copy2(checker, ROOT_TREE / "scripts/klystral-rebrand-check.py")
 
-    # Product docs replace the upstream README surfaces; historical docs and licences remain intact.
-    write(ROOT_TREE / "README.md", '''# Klystral
+    # Product documentation uses Klystral identity. Origin and license details stay in the notices.
+    write(ROOT_TREE / "README.md", """# Klystral
 
-**Independent open-source video playback and enhancement fork**
+Klystral is a Windows-native portable video player and processing workspace. It combines media playback with optional GPU-accelerated picture processing, capture, recording, subtitles, audio controls, and export tools.
 
-Klystral begins from the public Veyra NR Video source at `v2.2.2` (28 November 2026). It keeps the upstream C++20, Qt 6 / QML, Direct3D 12 and FFmpeg architecture while establishing a separate product identity, artwork, application profile, portable package identity and installer.
+## Downloads
 
-## What it does
+Get portable builds from the [Klystral GitHub releases](https://github.com/MoralityCoreFive/Klystral-Build/releases). Review the release notes and any published checksum file before running a package.
 
-- Video and image playback with GPU-accelerated processing.
-- Noise reduction, super-resolution, anti-aliasing, colour tools and HDR paths where the required hardware and runtimes are available.
-- Frame generation and cadence controls through supported backends.
-- Capture-card, screen, remote-play and streaming inputs enabled by the build configuration.
-- Recording, snapshots, subtitles and video export.
+## Features
 
-Feature availability depends on GPU, driver, SDK, runtime and build options. The upstream hardware-validation history is not a Klystral test result.
+- Media playback with audio, subtitle, playlist, and playback-rate controls.
+- Optional real-time scaling, noise reduction, frame generation, colour, and HDR processing.
+- Capture, recording, screenshots, virtual camera, and export workflows.
+- Hardware and runtime readiness reporting for supported GPU effects.
+- Portable profiles and in-app updates for signed releases.
+
+Effect availability depends on the GPU, driver, runtime files, and build configuration. Proprietary vendor runtimes and model files may be excluded from portable packages.
 
 ## Build status
 
-This source fork is **Klystral 0.1.0**. It is not yet a signed Windows release. Follow `docs/KLYSTRAL_FORK.md` before building or packaging. The inherited updater is intentionally disabled until the fork has its own public repository and Ed25519 release key; it must never install Veyra releases into Klystral.
+Klystral is built from pinned upstream source revisions and packaged for Windows x64. Runtime availability and hardware-specific playback quality depend on local components and device testing.
 
-The original CMake target names, C++ namespace `veyra`, internal QML module `Veyra`, and some filenames remain as compatibility implementation details. They are not the product name. This avoids an unsafe mass rename across the rendering, Qt resource and shader build graph.
+## Build and licensing
 
-## Licensing and attribution
-
-Klystral is a fork of [Likely7/Veyra-NRVideo](https://github.com/Likely7/Veyra-NRVideo), based on tag `v2.2.2`. The upstream `LICENSE` and `THIRD_PARTY_NOTICES.md` are retained. The main program remains GPL-3.0; optional/combined components retain their respective upstream licences and notices. Do not remove copyright headers, third-party notices or required corresponding source when redistributing.
-
-Klystral does not claim to be the original Veyra project and is not endorsed by its maintainers.
-''')
-    write(ROOT_TREE / "README_EN.md", "# Klystral\n\nSee [README.md](README.md) for the project overview, build notes, attribution and licensing.\n")
-    write(ROOT_TREE / "README_CN.md", "# Klystral\n\nKlystral 是基于 Likely7/Veyra-NRVideo `v2.2.2` 的独立开源分支。请阅读 [README.md](README.md) 与 [docs/KLYSTRAL_FORK.md](docs/KLYSTRAL_FORK.md) 了解功能、构建限制、上游归属与许可。\n")
+See [development notes](docs/DEVELOPMENT.md), the [GPL-3.0 license](LICENSE), and [third-party notices](THIRD_PARTY_NOTICES.md).
+""")
+    write(ROOT_TREE / "README_EN.md", "# English README\n\nSee the current [Klystral README](README.md).\n")
+    write(ROOT_TREE / "README_CN.md", "# English README\n\nThis legacy filename is kept for compatibility with older package manifests. See the current [Klystral README](README.md).\n")
     write(ROOT_TREE / "AGENTS.md", """# Klystral contributor notes
 
-- Treat this as an independent GPL-3.0 fork of Likely7/Veyra-NRVideo v2.2.2.
-- Preserve upstream copyright headers, `LICENSE`, `THIRD_PARTY_NOTICES.md`, third-party licences and source-offer obligations.
-- Do not copy proprietary SDKs, models, driver DLLs, user data, credentials or machine-specific paths into commits or packages.
-- Keep the D3D12 render path, frame scheduling, timestamps, colour metadata, audio synchronisation and export semantics intact unless a targeted test proves a change safe.
-- Do not claim performance, GPU support or image-quality improvements without repeatable measurements on named hardware and drivers.
-- Klystral's online updater is disabled until the fork owns both its release repository and Ed25519 signing key. Never use Veyra's signing key or release endpoints.
+- Preserve upstream copyright headers, `LICENSE`, `THIRD_PARTY_NOTICES.md`, third-party licenses, and corresponding-source obligations.
+- Do not copy proprietary SDKs, models, driver DLLs, user data, credentials, or machine-specific paths into commits or packages.
+- Keep the D3D12 render path, frame scheduling, timestamps, colour metadata, audio synchronization, and export behavior intact unless a targeted test proves a change safe.
+- Do not claim performance, GPU support, or image-quality improvements without repeatable measurements on named hardware and drivers.
+- Configure the Klystral release repository and a new Ed25519 signing key before enabling signed updates. Keep the private key offline.
 - Build and test in local task-specific directories. Avoid touching installed virtual-camera drivers or other system components without explicit operator approval.
 """)
     write(ROOT_TREE / "docs/DEVELOPMENT.md", """# Klystral development
@@ -885,7 +945,7 @@ cmake -S . -B out/build/klystral -G Ninja -DCMAKE_BUILD_TYPE=Release -DKLYSTRAL_
 cmake --build out/build/klystral --target veyra_qml_ui
 ```
 
-The target name and some internal source paths retain the upstream `veyra` prefix for compatibility. They do not change the product identity. Add SDK roots and optional feature switches only when those dependencies have been installed and licensed locally.
+The build target and some internal source paths retain established compatibility identifiers. They do not change the product identity. Add SDK roots and optional feature switches only when those dependencies have been installed and licensed locally.
 
 Do not package a release until both GPU-specific stages and every runtime/redistribution licence have been audited. Update checks are intentionally unavailable until a Klystral repository and new Ed25519 public key have been configured.
 """)
@@ -893,7 +953,7 @@ Do not package a release until both GPU-specific stages and every runtime/redist
 
 ## Source baseline
 
-- Upstream: `Likely7/Veyra-NRVideo`
+- Source baseline: pinned upstream revision
 - Base tag: `v2.2.2`
 - Base commit: `52481824847b6ad20c9872af1fa3575ff8b74141`
 - Fork product version: `0.1.0`
@@ -902,9 +962,9 @@ Do not package a release until both GPU-specific stages and every runtime/redist
 
 ## Important boundaries
 
-1. The upstream C++ namespace, internal QML module, CMake target names and many source filenames are intentionally retained. Renaming those globally would touch generated Qt resources, plugin imports, shaders, tests and dozens of build scripts without improving the user's experience.
-2. The product profile, single-instance identity, screenshot folder, portable launcher, portable marker, installer identity and visible artwork are Klystral-specific. Install Klystral in a separate folder from Veyra.
-3. Automatic release checks and signed portable updates are inactive in generic builds. Signed Klystral release builds must configure `KLYSTRAL_RELEASE_REPOSITORY=owner/name` and the matching Klystral Ed25519 public key; keep the private key offline and never reuse the upstream Veyra key.
+1. Some upstream namespaces, internal QML module identifiers, CMake target names and source filenames remain for build compatibility. Renaming those globally would touch generated Qt resources, plugin imports, shaders, tests and build scripts.
+2. The product profile, single-instance identity, screenshot folder, portable launcher, portable marker, installer identity and visible artwork are Klystral-specific. Install Klystral in a dedicated folder.
+3. Automatic release checks and signed portable updates are inactive in generic builds. Signed Klystral release builds must configure `KLYSTRAL_RELEASE_REPOSITORY=owner/name` and the matching Klystral Ed25519 public key. Keep the private key offline and do not reuse upstream signing material.
 4. Creator sponsorship destinations and upstream issue/release routing are removed from the product UI. Configure Klystral's own support pages only after the fork has its own maintainer and repository.
 5. Third-party source, proprietary SDKs, models, driver runtimes and redistribution permissions must be audited separately. A successful compile is not evidence that a distributable package is legally or technically complete.
 

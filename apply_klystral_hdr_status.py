@@ -8,27 +8,27 @@ from pathlib import Path
 
 HDR_OUTPUT_ROW = (
     '                        VRow {\n'
-    '                            label: qsTr("HDR 输出格式")\n'
-    '                            hint: qsTr("HDR10 默认；补帧固定 HDR10，需要 Windows HDR 开启")\n'
-    '                            VSeg { options: [{id:"0",label:"HDR10"},{id:"1",label:qsTr("scRGB 浮点")}]; current: String(veyra.hdrOutputMode); onPicked: id => veyra.hdrOutputMode = Number(id) }\n'
+    '                            label: qsTr("HDR \u8F93\u51FA\u683C\u5F0F")\n'
+    '                            hint: qsTr("HDR10 \u9ED8\u8BA4；\u8865\u5E27\u56FA\u5B9A HDR10，\u9700\u8981 Windows HDR \u5F00\u542F")\n'
+    '                            VSeg { options: [{id:"0",label:"HDR10"},{id:"1",label:qsTr("scRGB \u6D6E\u70B9")}]; current: String(veyra.hdrOutputMode); onPicked: id => veyra.hdrOutputMode = Number(id) }\n'
     '                        }'
 )
 
 HDR_STATUS_ROW = (
     '                        VRow {\n'
     '                            objectName: "settings-windows-hdr-status"\n'
-    '                            label: qsTr("Windows HDR 状态")\n'
+    '                            label: qsTr("Windows HDR \u72B6\u6001")\n'
     '                            hint: !veyra.hdrDisplayInfo.hdrStatusKnown\n'
-    '                                ? qsTr("正在检测当前播放显示器的 Windows HDR 状态…")\n'
+    '                                ? qsTr("\u6B63\u5728\u68C0\u6D4B\u5F53\u524D\u64AD\u653E\u663E\u793A\u5668\u7684 Windows HDR \u72B6\u6001…")\n'
     '                                : veyra.hdrDisplayInfo.hdrActive\n'
-    '                                    ? qsTr("已启用：HDR 视频与帧生成可以使用 HDR 输出。")\n'
-    '                                    : qsTr("已关闭：HDR 视频会映射为 SDR。请在 Windows 设置 → 系统 → 显示中启用“使用 HDR”。")\n'
-    '                            value: !veyra.hdrDisplayInfo.hdrStatusKnown ? qsTr("检测中")\n'
-    '                                : veyra.hdrDisplayInfo.hdrActive ? qsTr("已启用") : qsTr("已关闭")\n'
+    '                                    ? qsTr("\u5DF2\u542F\u7528：HDR \u89C6\u9891\u4E0E\u5E27\u751F\u6210\u53EF\u4EE5\u4F7F\u7528 HDR \u8F93\u51FA。")\n'
+    '                                    : qsTr("\u5DF2\u5173\u95ED：HDR \u89C6\u9891\u4F1A\u6620\u5C04\u4E3A SDR。\u8BF7\u5728 Windows \u8BBE\u7F6E → \u7CFB\u7EDF → \u663E\u793A\u4E2D\u542F\u7528“\u4F7F\u7528 HDR”。")\n'
+    '                            value: !veyra.hdrDisplayInfo.hdrStatusKnown ? qsTr("\u68C0\u6D4B\u4E2D")\n'
+    '                                : veyra.hdrDisplayInfo.hdrActive ? qsTr("\u5DF2\u542F\u7528") : qsTr("\u5DF2\u5173\u95ED")\n'
     '                            RowLayout {\n'
     '                                spacing: 6\n'
-    '                                VButton { text: qsTr("刷新状态"); onClicked: veyra.recheckDisplay() }\n'
-    '                                VButton { text: qsTr("打开 Windows 显示设置"); onClicked: Qt.openUrlExternally("ms-settings:display") }\n'
+    '                                VButton { text: qsTr("\u5237\u65B0\u72B6\u6001"); onClicked: veyra.recheckDisplay() }\n'
+    '                                VButton { text: qsTr("\u6253\u5F00 Windows \u663E\u793A\u8BBE\u7F6E"); onClicked: Qt.openUrlExternally("ms-settings:display") }\n'
     '                            }\n'
     '                        }'
 )

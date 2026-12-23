@@ -9,10 +9,10 @@ from pathlib import Path
 
 CATALOG = Path("i18n/catalog.json")
 FIXES = {
-    ("src/source/CaptureCardSource.cpp", " · 范围候选（连接时验证）"): "Range candidate (verified on connection)",
-    ("include/veyra/source/CaptureFormatSelection.h", " · 驱动默认"): "Driver default",
-    ("include/veyra/source/CaptureFormatSelection.h", " · 当前播放器不支持"): "Unsupported by this player",
-    ("src/ui/bridge/RemotePlay.cpp", " · 校准中"): "calibrating",
+    ("src/source/CaptureCardSource.cpp", " · \u8303\u56F4\u5019\u9009（\u8FDE\u63A5\u65F6\u9A8C\u8BC1）"): "Range candidate (verified on connection)",
+    ("include/veyra/source/CaptureFormatSelection.h", " · \u9A71\u52A8\u9ED8\u8BA4"): "Driver default",
+    ("include/veyra/source/CaptureFormatSelection.h", " · \u5F53\u524D\u64AD\u653E\u5668\u4E0D\u652F\u6301"): "Unsupported by this player",
+    ("src/ui/bridge/RemotePlay.cpp", " · \u6821\u51C6\u4E2D"): "calibrating",
 }
 
 

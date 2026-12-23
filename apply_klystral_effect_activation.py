@@ -11,11 +11,11 @@ PATCHES = {
         (
             "    if(s.running&&!engine::videoSrAvailableForSource(engine::kVideoSrXess,s.image,s.capture))\n"
             "        caps[\"sr\"+QString::number(engine::kVideoSrXess)]=QVariantMap{\n"
-            "            {\"available\",false},{\"reason\",tr(\"Intel XeSS 超分当前仅用于视频播放\")}};\n"
+            "            {\"available\",false},{\"reason\",tr(\"Intel XeSS \u8D85\u5206\u5F53\u524D\u4EC5\u7528\u4E8E\u89C6\u9891\u64AD\u653E\")}};\n"
             "    return caps;",
             '''    if(s.running&&!engine::videoSrAvailableForSource(engine::kVideoSrXess,s.image,s.capture))
         caps["sr"+QString::number(engine::kVideoSrXess)]=QVariantMap{
-            {"available",false},{"reason",tr("Intel XeSS 超分当前仅用于视频播放")}};
+            {"available",false},{"reason",tr("Intel XeSS \u8D85\u5206\u5F53\u524D\u4EC5\u7528\u4E8E\u89C6\u9891\u64AD\u653E")}};
 
     // A file/adapter scan is only a preflight. "working" requires the live
     // graph to have measured an effect stage and presented its result.
@@ -72,7 +72,7 @@ PATCHES = {
         (
             '                                hint: capability.reason || ""\n'
             '                                VTag {\n'
-            '                                    text: runtimeReadinessRow.capability.available ? qsTr("可用") : qsTr("不可用")\n'
+            '                                    text: runtimeReadinessRow.capability.available ? qsTr("\u53EF\u7528") : qsTr("\u4E0D\u53EF\u7528")\n'
             '                                    kind: runtimeReadinessRow.capability.available ? "ok" : "warn"\n'
             '                                }',
             '''                                hint: capability.reason || capability.stateDetail || ""

@@ -13,7 +13,7 @@ if ([string]::IsNullOrWhiteSpace($OutputPath)) {
 }
 
 $provenance = @{}
-$importPath = Join-Path $root 'KLYSTRAL-VEYRA-RUNTIME-IMPORT.json'
+$importPath = Join-Path $root 'KLYSTRAL-NVIDIA-RUNTIME-IMPORT.json'
 if (Test-Path -LiteralPath $importPath -PathType Leaf) {
     try {
         $manifest = Get-Content -LiteralPath $importPath -Raw | ConvertFrom-Json
@@ -22,7 +22,7 @@ if (Test-Path -LiteralPath $importPath -PathType Leaf) {
         foreach ($item in @($manifest.includedFiles)) {
             if ($item.destination -and $item.sha256) {
                 $provenance[[string]$item.destination.Replace('\', '/')] = [ordered]@{
-                    source = "Veyra $($manifest.sourceRelease)"
+                    source = "Upstream package $($manifest.sourceRelease)"
                     sourceUrl = "$releaseBase/releases/tag/$($manifest.sourceRelease)"
                     version = [string]$manifest.sourceRelease
                     sha256 = ([string]$item.sha256).ToLowerInvariant()

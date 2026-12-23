@@ -108,8 +108,8 @@ PATCHES = {
     "qml/Veyra/SettingsPage.qml": [
         (
             '                        VRow {\n'
-            '                            label: qsTr("全屏显存增长保护")\n'
-            '                            hint: qsTr("检测异常增长时自动退出全屏；默认关闭")\n'
+            '                            label: qsTr("\u5168\u5C4F\u663E\u5B58\u589E\u957F\u4FDD\u62A4")\n'
+            '                            hint: qsTr("\u68C0\u6D4B\u5F02\u5E38\u589E\u957F\u65F6\u81EA\u52A8\u9000\u51FA\u5168\u5C4F；\u9ED8\u8BA4\u5173\u95ED")\n'
             '                            VSwitch {\n'
             '                                objectName: "set-fullscreen-memory-protection"\n'
             '                                checked: !!veyra.preferences.fullscreenMemoryProtection\n'

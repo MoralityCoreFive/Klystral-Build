@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)]
-    [string]$VeyraVersionDirectory,
+    [string]$PackageVersionDirectory,
 
     [Parameter(Mandatory = $true)]
     [string]$KlystralPackageRoot
@@ -10,7 +10,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-$sourceRoot = (Resolve-Path -LiteralPath $VeyraVersionDirectory).Path
+$sourceRoot = (Resolve-Path -LiteralPath $PackageVersionDirectory).Path
 $packageRoot = (Resolve-Path -LiteralPath $KlystralPackageRoot).Path
 $versionFile = Join-Path $packageRoot 'current-version.txt'
 if (-not (Test-Path -LiteralPath $versionFile -PathType Leaf)) { throw 'Klystral portable version state is missing.' }
@@ -31,7 +31,7 @@ foreach ($required in @(
 
 $manifestHash = (Get-FileHash -LiteralPath $packageManifestPath -Algorithm SHA256).Hash.ToLowerInvariant()
 if ($manifestHash -ne '82027c97c5d14fb7a221e530c90f9fd4a6a445683f0f53e3989da11c60abed85') {
-    throw 'This importer only accepts the package manifest from the verified Veyra 2.2.2 NVIDIA release.'
+    throw 'This importer only accepts the package manifest from the verified upstream package 2.2.2 NVIDIA release.'
 }
 
 $manifest = Get-Content -LiteralPath $packageManifestPath -Raw | ConvertFrom-Json
@@ -41,21 +41,21 @@ if ($manifest.version -ne '2.2.2' -or
     $manifest.releaseUrl -ne 'https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.2' -or
     -not $manifest.releaseReady -or
     -not $manifest.releaseAuthorized) {
-    throw 'The source folder is not the authorized Veyra 2.2.2 NVIDIA package.'
+    throw 'The source folder is not the authorized upstream package 2.2.2 NVIDIA package.'
 }
 
 $manifestFiles = @{}
 $runtimeRecords = @($manifest.files | Where-Object { $_.path -match '^(runtime|runtime_local)/' })
 if ($runtimeRecords.Count -ne 54) {
-    throw "Unexpected Veyra runtime manifest file count: $($runtimeRecords.Count)"
+    throw "Unexpected upstream package runtime manifest file count: $($runtimeRecords.Count)"
 }
 $licenseRecords = @($manifest.files | Where-Object { $_.path -match '^licenses/' })
 if ($licenseRecords.Count -ne 103) {
-    throw "Unexpected Veyra runtime-license manifest file count: $($licenseRecords.Count)"
+    throw "Unexpected upstream package runtime-license manifest file count: $($licenseRecords.Count)"
 }
 $vfgManifestRecords = @($manifest.files | Where-Object { $_.path -eq 'vfg-runtime-manifest.json' })
 if ($vfgManifestRecords.Count -ne 1) {
-    throw 'Veyra VFG runtime manifest is missing from the package manifest.'
+    throw 'upstream package VFG runtime manifest is missing from the package manifest.'
 }
 
 # Validate every runtime payload before copying any file. The manifest hash above
@@ -64,19 +64,19 @@ if ($vfgManifestRecords.Count -ne 1) {
 foreach ($record in @($runtimeRecords) + @($licenseRecords) + @($vfgManifestRecords)) {
     $relative = [string]$record.path
     if ($relative -match '(^|/)\.\.(/|$)' -or [IO.Path]::IsPathRooted($relative)) {
-        throw "Unsafe path in Veyra package manifest: $relative"
+        throw "Unsafe path in pinned package manifest: $relative"
     }
     $sourceFile = Join-Path $sourceRoot ($relative -replace '/', '\')
     if (-not (Test-Path -LiteralPath $sourceFile -PathType Leaf)) {
-        throw "Veyra runtime payload missing: $relative"
+        throw "upstream package runtime payload missing: $relative"
     }
     $item = Get-Item -LiteralPath $sourceFile
     if ($item.Length -ne [long]$record.size) {
-        throw "Veyra runtime size mismatch: $relative"
+        throw "upstream package runtime size mismatch: $relative"
     }
     $actualHash = (Get-FileHash -LiteralPath $sourceFile -Algorithm SHA256).Hash.ToLowerInvariant()
     if ($actualHash -ne ([string]$record.sha256).ToLowerInvariant()) {
-        throw "Veyra runtime SHA-256 mismatch: $relative"
+        throw "upstream package runtime SHA-256 mismatch: $relative"
     }
     $manifestFiles[$relative] = $record
 }
@@ -96,7 +96,7 @@ $importedBytes = [long]0
 foreach ($mapping in $mappings) {
     $sourceDirectory = Join-Path $sourceRoot ($mapping.Source -replace '/', '\')
     if (-not (Test-Path -LiteralPath $sourceDirectory -PathType Container)) {
-        throw "Expected Veyra runtime directory missing: $($mapping.Source)"
+        throw "Expected upstream package runtime directory missing: $($mapping.Source)"
     }
     $destinationDirectory = Join-Path $packageRoot ($mapping.Destination -replace '/', '\')
     New-Item -ItemType Directory -Force -Path $destinationDirectory | Out-Null
@@ -109,7 +109,7 @@ foreach ($mapping in $mappings) {
             if ($sourceRelative -eq 'licenses/INNO-SETUP.txt') {
                 continue
             }
-            throw "Runtime file is not covered by the pinned Veyra manifest: $sourceRelative"
+            throw "Runtime file is not covered by the pinned upstream package manifest: $sourceRelative"
         }
         if (-not $sourceRelative.StartsWith($sourcePrefix, [StringComparison]::OrdinalIgnoreCase)) {
             throw "Runtime file escaped its expected source directory: $sourceRelative"
@@ -134,14 +134,14 @@ foreach ($mapping in $mappings) {
 }
 
 # NGX needs a project identity. It belongs to Klystral, so preserve an existing
-# Klystral identity or create one locally; never copy Veyra's app-specific ID.
+# Klystral identity or create one locally; never copy upstream package's app-specific ID.
 $ngxConfigDirectory = Join-Path $packageRoot 'runtime_local\config'
 $ngxIdentityPath = Join-Path $ngxConfigDirectory 'ngx-local.json'
-$veyraIdentityPath = Join-Path $sourceRoot 'runtime\config\ngx-local.json'
-$veyraProjectId = ''
-if (Test-Path -LiteralPath $veyraIdentityPath -PathType Leaf) {
-    $veyraIdentity = Get-Content -LiteralPath $veyraIdentityPath -Raw | ConvertFrom-Json
-    $veyraProjectId = [string]$veyraIdentity.ngxProjectId
+$sourceIdentityPath = Join-Path $sourceRoot 'runtime\config\ngx-local.json'
+$sourceProjectId = ''
+if (Test-Path -LiteralPath $sourceIdentityPath -PathType Leaf) {
+    $sourceIdentity = Get-Content -LiteralPath $sourceIdentityPath -Raw | ConvertFrom-Json
+    $sourceProjectId = [string]$sourceIdentity.ngxProjectId
 }
 New-Item -ItemType Directory -Force -Path $ngxConfigDirectory | Out-Null
 if (Test-Path -LiteralPath $ngxIdentityPath -PathType Leaf) {
@@ -154,12 +154,12 @@ if (Test-Path -LiteralPath $ngxIdentityPath -PathType Leaf) {
 } else {
     $parsedProjectId = [guid]::Empty
 }
-$isVeyraIdentity = $false
-$parsedVeyraProjectId = [guid]::Empty
-if ($veyraProjectId -and [guid]::TryParse($veyraProjectId, [ref]$parsedVeyraProjectId)) {
-    $isVeyraIdentity = $parsedProjectId -eq $parsedVeyraProjectId
+$isSourceIdentity = $false
+$parsedSourceProjectId = [guid]::Empty
+if ($sourceProjectId -and [guid]::TryParse($sourceProjectId, [ref]$parsedSourceProjectId)) {
+    $isSourceIdentity = $parsedProjectId -eq $parsedSourceProjectId
 }
-if (-not (Test-Path -LiteralPath $ngxIdentityPath -PathType Leaf) -or $isVeyraIdentity) {
+if (-not (Test-Path -LiteralPath $ngxIdentityPath -PathType Leaf) -or $isSourceIdentity) {
     $ngxIdentity = [ordered]@{
         ngxProjectId = [guid]::NewGuid().ToString()
         engineType = 'custom'
@@ -168,15 +168,15 @@ if (-not (Test-Path -LiteralPath $ngxIdentityPath -PathType Leaf) -or $isVeyraId
     [IO.File]::WriteAllText($ngxIdentityPath, ($ngxIdentity | ConvertTo-Json) + "`n", [Text.UTF8Encoding]::new($false))
 }
 
-# Keep Veyra's NVIDIA VFG dependency manifest beside the Klystral package
-# manifest. KLYSTRAL-VEYRA-RUNTIME-IMPORT.json records the mapped file paths.
+# Keep upstream package's NVIDIA VFG dependency manifest beside the Klystral package
+# manifest. KLYSTRAL-NVIDIA-RUNTIME-IMPORT.json records the mapped file paths.
 $vfgManifestSource = Join-Path $sourceRoot 'vfg-runtime-manifest.json'
 $vfgManifestDestination = Join-Path $versionRoot 'vfg-runtime-manifest.json'
 $vfgManifestRecord = $manifestFiles['vfg-runtime-manifest.json']
 Copy-Item -LiteralPath $vfgManifestSource -Destination $vfgManifestDestination -Force
 $vfgManifestHash = (Get-FileHash -LiteralPath $vfgManifestDestination -Algorithm SHA256).Hash.ToLowerInvariant()
 if ($vfgManifestHash -ne ([string]$vfgManifestRecord.sha256).ToLowerInvariant()) {
-    throw 'Copied Veyra VFG runtime manifest did not match its pinned SHA-256.'
+    throw 'Copied upstream package VFG runtime manifest did not match its pinned SHA-256.'
 }
 $importedRuntimeCount = $imported.Count - $licenseRecords.Count
 $importedBytes += [long]$vfgManifestRecord.size
@@ -187,14 +187,14 @@ $imported.Add([ordered]@{
     sha256 = ([string]$vfgManifestRecord.sha256).ToLowerInvariant()
 })
 
-# Veyra's NGX identity file is app-specific, not a vendor runtime. Leave it out
+# upstream package's NGX identity file is app-specific, not a vendor runtime. Leave it out
 # so the Klystral package keeps its own identity and settings.
 $buildInfoPath = Join-Path $packageRoot 'KLYSTRAL-BUILD-INFO.json'
 if (Test-Path -LiteralPath $buildInfoPath -PathType Leaf) {
     $buildInfo = Get-Content -LiteralPath $buildInfoPath -Raw | ConvertFrom-Json
-    $buildInfo.packageFlavor = 'NVIDIA-VEYRA-2.2.2-RUNTIME-OVERLAY'
+    $buildInfo.packageFlavor = 'NVIDIA-RUNTIME-2.2.2-OVERLAY'
     $runtimeImportInfo = [ordered]@{
-        repository = 'Likely7/Veyra-NRVideo'
+        repository = 'Likely7/upstream package-NRVideo'
         release = 'v2.2.2'
         upstreamCommit = '52481824847b6ad20c9872af1fa3575ff8b74141'
         packageManifestSha256 = $manifestHash
@@ -203,7 +203,7 @@ if (Test-Path -LiteralPath $buildInfoPath -PathType Leaf) {
         licenseFiles = $licenseRecords.Count
         supportingManifestFiles = 1
         bytes = $importedBytes
-        sourcePath = 'local verified Veyra installation'
+        sourcePath = 'local verified upstream package installation'
     }
     if ($buildInfo.PSObject.Properties['runtimeImport']) {
         $buildInfo.runtimeImport = $runtimeImportInfo
@@ -212,8 +212,8 @@ if (Test-Path -LiteralPath $buildInfoPath -PathType Leaf) {
         $buildInfo | Add-Member -MemberType NoteProperty -Name runtimeImport -Value $runtimeImportInfo
     }
     $buildInfo.omitted = @(
-        'Veyra app-specific runtime/config/ngx-local.json identity',
-        'AMD-only runtime payloads excluded from Veyra NVIDIA package',
+        'upstream package app-specific runtime/config/ngx-local.json identity',
+        'AMD-only runtime payloads excluded from upstream package NVIDIA package',
         'RIFE and ANR runtime/model downloads'
     )
     [IO.File]::WriteAllText($buildInfoPath, ($buildInfo | ConvertTo-Json -Depth 24) + "`n", [Text.UTF8Encoding]::new($false))
@@ -221,15 +221,15 @@ if (Test-Path -LiteralPath $buildInfoPath -PathType Leaf) {
 
 $startHerePath = Join-Path $packageRoot 'KLYSTRAL-START-HERE.txt'
 $startHere = @"
-KLYSTRAL $version — WINDOWS X64 PORTABLE WITH VEYRA 2.2.2 NVIDIA RUNTIMES
+KLYSTRAL $version — WINDOWS X64 PORTABLE WITH VERIFIED NVIDIA RUNTIMES
 
 Launch Klystral.exe. Extract this complete ZIP into a normal writable folder
-before launching. Klystral does not need Veyra installed after runtime import.
+before launching. Klystral does not need upstream package installed after runtime import.
 Windows 11 x64 and a compatible DirectX 12 GPU are required.
 
-The Veyra 2.2.2 NVIDIA runtime set was copied locally after its package manifest
+The verified NVIDIA runtime set was copied locally after its package manifest
 and payload hashes were verified. Runtime imports and file hashes are recorded
-in KLYSTRAL-VEYRA-RUNTIME-IMPORT.json. Some NR and frame-generation variants
+in KLYSTRAL-NVIDIA-RUNTIME-IMPORT.json. Some NR and frame-generation variants
 are experimental. Klystral keeps its own user settings identity.
 
 Use Start-Klystral-Doctor.cmd for a local hardware/package diagnostic report.
@@ -248,13 +248,13 @@ $importManifest = [ordered]@{
     sourceCommit = '52481824847b6ad20c9872af1fa3575ff8b74141'
     sourceGpuPackage = 'NVIDIA'
     sourcePackageManifestSha256 = $manifestHash
-    klystralNgxIdentity = 'persistent Klystral identity; Veyra app identity excluded'
+    klystralNgxIdentity = 'persistent Klystral identity; upstream package app identity excluded'
     includedFiles = $imported
     includedBytes = $importedBytes
-    excluded = @('runtime/config/ngx-local.json: Veyra-specific NGX application identity')
+    excluded = @('runtime/config/ngx-local.json: upstream package-specific NGX application identity')
 }
-$importManifestPath = Join-Path $packageRoot 'KLYSTRAL-VEYRA-RUNTIME-IMPORT.json'
+$importManifestPath = Join-Path $packageRoot 'KLYSTRAL-NVIDIA-RUNTIME-IMPORT.json'
 [IO.File]::WriteAllText($importManifestPath, ($importManifest | ConvertTo-Json -Depth 8) + "`n", [Text.UTF8Encoding]::new($false))
 
-Write-Host ("Imported {0} verified Veyra package files ({1:N0} bytes) into Klystral." -f $imported.Count, $importedBytes)
+Write-Host ("Imported {0} verified upstream package package files ({1:N0} bytes) into Klystral." -f $imported.Count, $importedBytes)
 Write-Host "Runtime roots: runtime_local\nvidia, runtime_local\nvidia-vfg, versions\$version\runtime, versions\$version\runtime_local"

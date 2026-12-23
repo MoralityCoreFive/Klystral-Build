@@ -1,19 +1,14 @@
 KLYSTRAL — NVIDIA runtime setup
 
-To import the NVIDIA runtime set from the official Veyra 2.2.2 package into an
-extracted Klystral portable package, use Import-Veyra-Runtimes.ps1 from the
-package root. It checks the official Veyra package-manifest identity and hashes
-each runtime file before copying. See KLYSTRAL_BUILD_README.md for the command line.
+The clean portable package does not include proprietary runtime DLLs or model
+weights. Add only runtime files you are authorized to use and that match the
+supported GPU and driver.
 
-Public GitHub packages omit proprietary NVIDIA/AMD runtime DLLs and model
-weights. Runtime files are imported locally from a separately verified Veyra
-installation or copied in by the user.
-
-For manual runtime replacement or additions, place the NVIDIA files here:
+Place compatible NVIDIA runtime files here:
 
   <Klystral portable folder>\runtime_local\nvidia\
 
-Directly recognized NVIDIA runtime DLLs include:
+Recognized runtime DLLs include:
 
   nvngx_dlssg.dll      DLSS Frame Generation
   nvngx_dlss.dll       DLSS Super Resolution
@@ -21,41 +16,25 @@ Directly recognized NVIDIA runtime DLLs include:
   nvngx_vsr.dll        RTX Video Super Resolution
   nvngx_dlssnr.dll     NVIDIA-original Neural Rendering on supported RTX 50 GPUs
 
-For side-by-side NR runtime variants, preserve these folders instead:
+For side-by-side NR variants, preserve these subfolders:
 
-  nr-original\nvngx_dlssnr.dll   NVIDIA-original runtime; preferred over the root DLL
+  nr-original\nvngx_dlssnr.dll   NVIDIA-original runtime
   nr-ampere\nvngx_dlssnr.dll     Ampere-compatible runtime variant
 
-This build loads DLSS NR through the direct NGX runtime DLL. A Streamline header,
-feature ID, or plugin by itself is not a substitute for nvngx_dlssnr.dll. Keep any
-companion runtime DLLs and model files from the same authorized package together;
-do not mix files from different runtime releases. Restart Klystral after adding or
-replacing files so its capability scan is refreshed.
+Keep companion DLLs and model files from the same authorized runtime package
+ together. Do not mix files from different runtime releases. Restart Klystral after
+adding or replacing files so the capability scan refreshes.
 
-The imported runtime set also places VFG dependencies in runtime_local\nvidia-vfg,
-AMD FSR and Intel XeSS in versions\<current-version>\runtime_local, and capture/model files
-under versions\<current-version>\runtime. The importer excludes Veyra's app-specific NGX
-identity file; Klystral retains its own settings identity.
+DLSS Frame Generation and NVIDIA NR also require a compatible application NGX
+identity at `runtime_local\config\ngx-local.json`. Keep the Klystral identity
+provided with the portable package. Do not copy an application identity from
+another product. The app checks local file presence and confirms compatibility
+when an effect is enabled.
 
-The Windows build compiles native NVIDIA VFG and RTX Video SR high-bitrate / streaming
-support using CUDA Driver API headers extracted from a hash-pinned NVIDIA PyPI wheel.
-Those headers are build-only: no CUDA Toolkit is installed on your PC, and the wheel
-is not copied into the portable app. The Veyra NVIDIA runtime overlay supplies the
-matching Video Effects DLLs. The build also stages hash-verified ONNX Runtime and
-DirectML headers for the optional RIFE backend; those SDK archives are not copied into
-the portable app. Restart Klystral after importing or installing runtime files.
+The app does not download or redistribute proprietary NVIDIA files. A detected
+DLL does not guarantee that it will initialize on every driver or GPU.
 
-RIFE is a separate optional DirectML runtime and model set; it is not part of the
-Veyra NVIDIA payload. After extracting the portable package, run
-`Install-Rife-Runtime.ps1 -PackageRoot <portable-folder>` from this build kit. It
-downloads hash-verified ONNX Runtime, DirectML and MIT model sources, converts both
-FP16 models, and places the files in versions\<current-version>\runtime\rife. RIFE can be much
-slower than NVIDIA VFG for 4K live game capture, so the app leaves it as an opt-in
-choice. AMD FRC and
-AMD VideoSR require an AMD adapter with the AMF driver runtime; FSR 4 requires an
-RX 9000-series adapter. Copying DLLs cannot remove those hardware/driver gates.
-
-Veyra's package includes experimental/community runtime files. The importer
-copies those files byte-for-byte from the locally installed release and records
-their hashes. Runtime files stay out of Klystral source GitHub artifacts; do not
-redistribute an imported package unless you have the rights for every payload.
+Optional RIFE interpolation uses a separate DirectML runtime and model set. Use
+`Install-Rife-Runtime.ps1 -PackageRoot <portable-folder>` from this build kit to
+install that separately verified option. AMD FRC, AMD VideoSR and FSR 4 require
+their compatible AMD hardware and driver components.

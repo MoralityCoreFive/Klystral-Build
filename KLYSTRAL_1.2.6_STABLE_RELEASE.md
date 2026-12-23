@@ -12,6 +12,7 @@ Klystral 1.2.6 is a Windows x64 NVIDIA-channel portable release.
 ## Compatibility and limits
 
 - Windows x64 portable package; NVIDIA stable channel.
+- This release rotates the updater verification key. Users on 1.2.5 or earlier must install 1.2.6 manually once. Later updates can use the new signed feed.
 - AMD packages remain candidate-only pending physical-device validation.
 - DLSS and other vendor effects require compatible hardware, drivers and user-supplied runtime files.
 - Japanese and other non-Chinese locales remain available.

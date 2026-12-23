@@ -230,7 +230,10 @@ def rebrand_integration_notes(tree: Path) -> None:
         if not folder.is_dir():
             continue
         for path in folder.rglob("*"):
-            if not path.is_file() or path.suffix.lower() not in {".md", ".txt", ".cmake"}:
+            # Rebrand integration documentation only. CMakeLists.txt also has a
+            # .txt suffix, and rewriting its internal target names can sever
+            # transitive include paths from linked third-party targets.
+            if not path.is_file() or path.suffix.lower() != ".md":
                 continue
             try:
                 value = read(path)

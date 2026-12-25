@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Translate all active Chinese UI/runtime strings and rebrand visible Veyra traces."""
+"""Keep the shipped interface and portable launcher English-only."""
 from __future__ import annotations
 
 import argparse
 import importlib.util
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -49,27 +50,59 @@ REWRITES = {
     ],
     "include/veyra/base/PortableFiles.h": [
         ("inline HANDLE openRunLock(const std::filesystem::path& root) {",
-         "inline bool englishUiPreference(const std::filesystem::path& profile) {\n"
-         "    const auto preferences = profile / L\"qml-preferences.v1.json\";\n"
-         "    if (plainPath(preferences, false)) {\n"
-         "        const auto data = readSmallFile(preferences, 64 * 1024);\n"
-         "        const auto key = data.find(\"\\\"language\\\"\");\n"
-         "        if (key != std::string::npos) {\n"
-         "            const auto colon = data.find(':', key + 10);\n"
-         "            const auto start = colon == std::string::npos ? colon : data.find('\\\"', colon + 1);\n"
-         "            const auto end = start == std::string::npos ? start : data.find('\\\"', start + 1);\n"
-         "            if (end != std::string::npos) {\n"
-         "                const auto language = data.substr(start + 1, end - start - 1);\n"
-         "                if (language.rfind(\"en\", 0) == 0) return true;\n"
-         "                if (!language.empty() && language != \"auto\") return false;\n"
-         "            }\n"
-         "        }\n"
-         "    }\n"
-         "    wchar_t locale[LOCALE_NAME_MAX_LENGTH]{};\n"
-         "    return GetUserDefaultLocaleName(locale, LOCALE_NAME_MAX_LENGTH)\n"
-         "        && locale[0] == L'e' && locale[1] == L'n' && (locale[2] == L'-' || locale[2] == L'\\0');\n"
-         "}\n\n"
+         "inline bool englishUiPreference(const std::filesystem::path&) { return true; }\n\n"
          "inline HANDLE openRunLock(const std::filesystem::path& root) {"),
+    ],
+    "qml/Veyra/SettingsPage.qml": [
+        ("                        VRow {\n"
+         "                            label: qsTr(\"界面语言\")\n"
+         "                            hint: qsTr(\"立即生效；日志保持中文，方便反馈问题\")\n"
+         "                            VSelect {\n"
+         "                                objectName: \"set-language\"\n"
+         "                                implicitWidth: 170\n"
+         "                                // Each language is named in itself, so it can be found from any of them.\n"
+         "                                options: [\n"
+         "                                    { id: \"auto\", label: qsTr(\"跟随系统\") },\n"
+         "                                    { id: \"zh-CN\", label: qsTr(\"简体中文\") },\n"
+         "                                    { id: \"zh-TW\", label: qsTr(\"繁體中文\") },\n"
+         "                                    { id: \"en\", label: \"English\" },\n"
+         "                                    { id: \"ja\", label: qsTr(\"日本語\") },\n"
+         "                                    { id: \"ko\", label: \"한국어\" },\n"
+         "                                    { id: \"es\", label: \"Español\" },\n"
+         "                                    { id: \"fr\", label: \"Français\" },\n"
+         "                                    { id: \"de\", label: \"Deutsch\" },\n"
+         "                                    { id: \"pt-BR\", label: \"Português (Brasil)\" },\n"
+         "                                    { id: \"ru\", label: \"Русский\" }\n"
+         "                                ]\n"
+         "                                value: (options.find(o => o.id === (veyra.preferences.language || \"auto\")) || options[0]).label\n"
+         "                                onPicked: id => veyra.setPreference(\"language\", id)\n"
+         "                            }\n"
+         "                        }",
+         "                        VRow {\n"
+         "                            label: qsTr(\"界面语言\")\n"
+         "                            hint: \"English is the only supported interface language.\"\n"
+         "                            Text {\n"
+         "                                text: \"English\"\n"
+         "                                color: Theme.t1\n"
+         "                                font.family: Theme.fontUi\n"
+         "                                font.pixelSize: Theme.fsBody\n"
+         "                            }\n"
+         "                        }"),
+    ],
+    "src/ui/bridge/Preferences.cpp": [
+        ("        static const QStringList languages{\"auto\", \"zh-CN\", \"zh-TW\", \"en\", \"ja\", \"ko\", \"es\", \"fr\", \"de\", \"pt-BR\", \"ru\"};\n"
+         "        if (!languages.contains(v)) return false;\n"
+         "        stored = v;",
+         "        // Keep accepting values saved by older versions, but normalize the interface to English.\n"
+         "        static const QStringList legacyLanguages{\"auto\", \"zh-CN\", \"zh-TW\", \"en\", \"ja\", \"ko\", \"es\", \"fr\", \"de\", \"pt-BR\", \"ru\"};\n"
+         "        if (!legacyLanguages.contains(v)) return false;\n"
+         "        stored = QStringLiteral(\"en\");"),
+    ],
+    "scripts/i18n/extract.py": [
+        ("Collect every Chinese source string into i18n/catalog.json, keeping existing translations.",
+         "Collect every Chinese source string into i18n/catalog.json, keeping English translations."),
+        ("LANGS = ('zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'pt-BR', 'ru')",
+         "LANGS = ('en',)"),
     ],
     "apps/veyra-qml/main.cpp": [
         ("std::wstring message = chinese + L\"\\n\" + english;",
@@ -262,9 +295,10 @@ def patch_source(root: Path, check: bool) -> list[str]:
         text = path.read_text(encoding="utf-8")
         changed = False
         for old, new in pairs:
+            if new in text:
+                continue
             if old not in text:
-                if new not in text:
-                    errors.append(f"cannot find product string in {relative}: {old}")
+                errors.append(f"cannot find product string in {relative}: {old}")
                 continue
             text = text.replace(old, new)
             changed = True
@@ -303,9 +337,129 @@ def patch_catalog(root: Path, check: bool) -> list[str]:
                     errors.append(f"English catalog text differs: {source}")
                 else:
                     entry["en"] = translation
+                    changed = True
+    # `src` and `note` are source metadata used by inventories and diagnostics.
+    # Keep them while dropping alternate display-language columns.
+    allowed_fields = {"zh", "en", "ctx", "src", "note"}
+    for index, entry in enumerate(entries, start=1):
+        extra = set(entry) - allowed_fields
+        if extra:
+            if check:
+                errors.append(f"non-English UI catalog fields remain in entry {index}: {', '.join(sorted(extra))}")
+            else:
+                for field in extra:
+                    entry.pop(field, None)
+                changed = True
     if not check and not errors:
         path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="")
     return errors
+
+
+def replace_function(text: str, start_marker: str, end_marker: str, replacement: str, check: bool, label: str) -> tuple[str, list[str]]:
+    errors: list[str] = []
+    start = text.find(start_marker)
+    if start < 0:
+        if replacement not in text:
+            errors.append(f"missing function marker for {label}")
+        return text, errors
+    end = text.find(end_marker, start + len(start_marker))
+    if end < 0:
+        errors.append(f"missing end marker for {label}")
+        return text, errors
+    if check:
+        errors.append(f"interface {label} is not pinned to English")
+        return text, errors
+    return text[:start] + replacement + text[end:], errors
+
+
+def patch_language_runtime(root: Path, check: bool) -> list[str]:
+    path = root / "src/ui/UiLanguage.cpp"
+    if not path.is_file():
+        return ["missing source file: src/ui/UiLanguage.cpp"]
+    text = path.read_text(encoding="utf-8")
+    errors: list[str] = []
+    resolve = (
+        "QString resolve(const QString&) {\n"
+        "    return QStringLiteral(\"en\");\n"
+        "}\n\n"
+    )
+    text, found = replace_function(
+        text,
+        "QString resolve(const QString& preference) {",
+        "bool apply(",
+        resolve,
+        check,
+        "locale resolution",
+    )
+    errors.extend(found)
+    apply = (
+        "bool apply(const QString&) {\n"
+        "    std::lock_guard guard(lock);\n"
+        "    if (active) { QCoreApplication::removeTranslator(active.get()); active.reset(); }\n"
+        "    cache.clear();\n"
+        "    currentCode = QStringLiteral(\"en\");\n"
+        "    active = load(currentCode);\n"
+        "    if (!active) return false;\n"
+        "    QCoreApplication::installTranslator(active.get());\n"
+        "    return true;\n"
+        "}\n\n"
+    )
+    text, found = replace_function(
+        text,
+        "bool apply(const QString& code) {",
+        "QString current()",
+        apply,
+        check,
+        "translator application",
+    )
+    errors.extend(found)
+    if "QString currentCode = QStringLiteral(\"en\");" not in text:
+        if check:
+            errors.append("interface language state does not default to English")
+        else:
+            text = re.sub(r'QString currentCode = QStringLiteral\("[^"]*"\);',
+                          'QString currentCode = QStringLiteral("en");', text, count=1)
+    if not check and not errors:
+        path.write_text(text, encoding="utf-8", newline="")
+    return errors
+
+
+def patch_language_tests(root: Path, check: bool) -> list[str]:
+    path = root / "tests/unit/UiLanguageTests.cpp"
+    if not path.is_file():
+        return ["missing test file: tests/unit/UiLanguageTests.cpp"]
+    text = path.read_text(encoding="utf-8")
+    namespace = "klystral::ui" if "using namespace klystral::ui;" in text else "veyra::ui"
+    test = f'''int main(int argc, char** argv) {{
+    QCoreApplication app(argc, argv);
+    using namespace {namespace};
+    const char* requested[] = {{"", "auto", "en", "zh-CN", "zh-TW", "ja", "ko", "es", "fr", "de", "pt-BR", "ru", "xx"}};
+    for (const char* value : requested) {{
+        const auto preference = QString::fromLatin1(value);
+        expect(i18n::resolve(preference), QStringLiteral("en"), "all interface preferences resolve to English");
+        if (!i18n::apply(preference)) {{ std::printf("FAIL English catalog did not load\\n"); return 1; }}
+        expect(i18n::current(), QStringLiteral("en"), "English remains active");
+    }}
+    expect(QCoreApplication::translate("Any", "导出完成"), QStringLiteral("Export finished"),
+           "English catalog remains active");
+    expect(i18n::text(QStringLiteral("主机搜索发生错误（5），详情见日志；可手填 IP。")),
+           QStringLiteral("Host search hit an error (5); details in the log. You can enter the IP by hand."),
+           "English runtime message");
+    expect(i18n::text(QStringLiteral("D:/Video/My Film.mkv")), QStringLiteral("D:/Video/My Film.mkv"),
+           "file paths stay unchanged");
+    std::printf("English-only UI language tests: %d failures\\n", failures);
+    return failures ? 1 : 0;
+}}
+'''
+    marker = "int main(int argc, char** argv) {"
+    if marker not in text:
+        return ["could not find UI language test entry point"]
+    if test.strip() in text:
+        return []
+    if check:
+        return ["UI language tests still permit non-English interface languages"]
+    path.write_text(text[:text.index(marker)] + test, encoding="utf-8", newline="")
+    return []
 
 
 def coverage_errors(root: Path) -> list[str]:
@@ -334,6 +488,8 @@ def coverage_errors(root: Path) -> list[str]:
 
 def apply(root: Path, check: bool) -> list[str]:
     errors = patch_source(root, check)
+    errors.extend(patch_language_runtime(root, check))
+    errors.extend(patch_language_tests(root, check))
     errors.extend(patch_catalog(root, check))
     if check:
         errors.extend(coverage_errors(root))

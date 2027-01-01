@@ -199,7 +199,7 @@ REWRITES = {
          "    if (packageFlavor(root).empty() || !plainPath(root / versionState, false))\n"
          "        return showError(localizedPair(L\"\u4FBF\u643A\u5305\u6587\u4EF6\u4E0D\u5B8C\u6574，\u8BF7\u91CD\u65B0\u89E3\u538B。\", L\"Extract the complete Klystral portable ZIP.\").c_str());"),
         ("    const auto profile = resolveProfile(root, initialArgs);",
-         "    const auto profile = resolveProfile(root, versions, initialArgs);\n"
+         "    const auto profile = resolveProfile(root, initialArgs);\n"
          "    gEnglishUi = englishUiPreference(profile);"),
         ("    if (lockError == ERROR_SHARING_VIOLATION)\n"
          "        return showError(L\"\u8FD9\u4EFD Klystral \u6B63\u5728\u8FD0\u884C\u6216\u66F4\u65B0。\\nThis copy of Klystral is running or updating.\");",
@@ -320,6 +320,13 @@ def patch_source(root: Path, check: bool) -> list[str]:
             changed = True
         if changed and not check:
             path.write_text(text, encoding="utf-8", newline="")
+    launcher = root / "apps/veyra-portable/Launcher.cpp"
+    if launcher.is_file():
+        launcher_text = launcher.read_text(encoding="utf-8")
+        if "const auto profile = resolveProfile(root, initialArgs);" not in launcher_text:
+            errors.append("portable launcher profile call does not match the pinned source signature")
+        if "resolveProfile(root, versions, initialArgs)" in launcher_text:
+            errors.append("portable launcher profile call has an unsupported extra argument")
     return errors
 
 

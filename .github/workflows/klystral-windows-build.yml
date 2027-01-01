@@ -6,7 +6,7 @@ on:
       release_version:
         description: 'Version for the Windows portable package.'
         required: false
-        default: '1.2.9'
+        default: '1.2.10'
         type: string
       release_channel:
         description: 'Candidate builds include NVIDIA and AMD portable ZIPs. Stable 1.0+ publishes the NVIDIA portable ZIP; AMD remains outside the validated stable scope.'

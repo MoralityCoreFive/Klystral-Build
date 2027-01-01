@@ -33,9 +33,13 @@ def replace_once(root: Path, rel: str, old: str, new: str) -> None:
 
 
 def check(root: Path) -> bool:
+    rebrand_verifier = read(root, "scripts/klystral-rebrand-check.py")
     checks = {
         "Klystral 0.2.0 project version": UPGRADED_PROJECT_MARKER in read(root, "CMakeLists.txt"),
-        "in-tree rebrand verifier version": UPGRADED_PROJECT_MARKER in read(root, "scripts/klystral-rebrand-check.py"),
+        # The current rebrand verifier accepts any three-part product version.
+        # Requiring the historical CMake marker here made later portable release
+        # versions fail even when the checker was correctly updated.
+        "in-tree rebrand verifier version": r"project\(klystral VERSION [0-9]+\.[0-9]+\.[0-9]+ LANGUAGES C CXX\)" in rebrand_verifier,
         "deinterlace option types": (root / "include/veyra/media/DeinterlaceOptions.h").is_file(),
         "engine preserves source processing options": "o.deinterlaceOptions=keep->deinterlaceOptions" in read(root, "include/veyra/engine/EngineController.h"),
         "source receives selected mode": "od.deinterlaceOptions=options.deinterlaceOptions" in read(root, "src/engine/EngineController.cpp"),

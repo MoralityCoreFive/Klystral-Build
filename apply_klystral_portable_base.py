@@ -11,6 +11,7 @@ from pathlib import Path
 V02 = "project(klystral VERSION 0.2.0 LANGUAGES C CXX)"
 V03 = "project(klystral VERSION 0.3.0 LANGUAGES C CXX)"
 MARKER = "KLYSTRAL_GENERIC_PORTABLE_030"
+VERSION_CHECK_CONTRACT = r"project\(klystral VERSION [0-9]+\.[0-9]+\.[0-9]+ LANGUAGES C CXX\)"
 
 
 def read(root: Path, rel: str) -> str:
@@ -27,8 +28,10 @@ def write(root: Path, rel: str, value: str) -> None:
 def verify(root: Path) -> bool:
     cmake = read(root, "CMakeLists.txt")
     layout = read(root, "include/veyra/base/PortableLayout.h")
+    checker = read(root, "scripts/klystral-rebrand-check.py")
     checks = {
         "Klystral 0.3.0 project identity": V03 in cmake,
+        "in-tree version checker accepts release versions": VERSION_CHECK_CONTRACT in checker,
         "generic portable marker accepted": 'marker == "KLYSTRAL_PORTABLE_V1\\nGENERIC\\n"' in layout,
         "NVIDIA portable marker retained": 'marker == "KLYSTRAL_PORTABLE_V1\\nNVIDIA\\n"' in layout,
         "AMD portable marker retained": 'marker == "KLYSTRAL_PORTABLE_V1\\nAMD\\n"' in layout,
@@ -63,10 +66,8 @@ def apply(root: Path) -> None:
     write(root, "CMakeLists.txt", cmake.replace(V02, V03, 1))
 
     checker = read(root, "scripts/klystral-rebrand-check.py")
-    checker = checker.replace(V02, V03)
-    if V03 not in checker:
-        raise RuntimeError("Could not update the in-tree Klystral version checker to 0.3.0")
-    write(root, "scripts/klystral-rebrand-check.py", checker)
+    if VERSION_CHECK_CONTRACT not in checker:
+        raise RuntimeError("The in-tree Klystral version checker must accept three-part release versions")
 
     write(root, "docs/KLYSTRAL_0.3.0_PORTABLE_BASE.md", """# Klystral 0.3.0 — generic portable baseline\n\nKlystral 0.3.0 adds a `GENERIC` portable package flavor. It is intended for a clean source build that contains the open-source application, Qt deployment, FFmpeg build, shaders, and redistributable components, but deliberately omits proprietary GPU runtime DLLs and model weights.\n\nThe launcher accepts `KLYSTRAL_PORTABLE_V1\\nGENERIC\\n` alongside the existing NVIDIA and AMD flavor markers. The update channel remains disabled until Klystral has its own release repository and Ed25519 signing key. The generic package therefore does not attempt to self-update.\n\nThis is a packaging/bootstrap improvement, not a claim that the generic package includes DLSS, XeSS, FSR, RIFE, ANR, or vendor-specific inference runtimes. Availability depends on the files and licences in the exact package.\n""")
 

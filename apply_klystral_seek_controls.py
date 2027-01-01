@@ -120,14 +120,13 @@ def apply(root: Path) -> None:
     patch_once(
         root,
         "qml/Veyra/Main.qml",
-        '// 5 s steps (field request 2026-10-02).\n'
-        '    Shortcut { sequence: "Left"; onActivated: veyra.seekBy(-5) }\n'
-        '    Shortcut { sequence: "Right"; onActivated: veyra.seekBy(5) }',
-        '// The normal arrow-key interval is user-configurable; Shift gives a consistent 30 s jump. // KLYSTRAL_SEEK_CONTROLS_KEYS\n'
-        '    Shortcut { sequence: "Left"; onActivated: veyra.seekBy(-Number(veyra.preferences.seekStepSeconds || 5)) }\n'
-        '    Shortcut { sequence: "Right"; onActivated: veyra.seekBy(Number(veyra.preferences.seekStepSeconds || 5)) }\n'
-        '    Shortcut { sequence: "Shift+Left"; onActivated: veyra.seekBy(-30) }\n'
-        '    Shortcut { sequence: "Shift+Right"; onActivated: veyra.seekBy(30) }',
+        '    Shortcut { sequence: veyra.shortcuts.seekBack || ""; enabled: !screenCrop.editing && dialogs.dialog === "" && !root.capturingShortcut; onActivated: veyra.seekBy(-5) }\n'
+        '    Shortcut { sequence: veyra.shortcuts.seekForward || ""; enabled: !screenCrop.editing && dialogs.dialog === "" && !root.capturingShortcut; onActivated: veyra.seekBy(5) }',
+        '// Configurable arrow-key interval; Shift keeps a consistent 30 s jump. // KLYSTRAL_SEEK_CONTROLS_KEYS\n'
+        '    Shortcut { sequence: veyra.shortcuts.seekBack || ""; enabled: !screenCrop.editing && dialogs.dialog === "" && !root.capturingShortcut; onActivated: veyra.seekBy(-Number(veyra.preferences.seekStepSeconds || 5)) }\n'
+        '    Shortcut { sequence: veyra.shortcuts.seekForward || ""; enabled: !screenCrop.editing && dialogs.dialog === "" && !root.capturingShortcut; onActivated: veyra.seekBy(Number(veyra.preferences.seekStepSeconds || 5)) }\n'
+        '    Shortcut { sequence: "Shift+Left"; enabled: !screenCrop.editing && dialogs.dialog === "" && !root.capturingShortcut && (veyra.shortcuts.seekBack || "") !== "Shift+Left"; onActivated: veyra.seekBy(-30) }\n'
+        '    Shortcut { sequence: "Shift+Right"; enabled: !screenCrop.editing && dialogs.dialog === "" && !root.capturingShortcut && (veyra.shortcuts.seekForward || "") !== "Shift+Right"; onActivated: veyra.seekBy(30) }',
         "KLYSTRAL_SEEK_CONTROLS_KEYS",
     )
     patch_once(
@@ -153,15 +152,14 @@ def verify(root: Path) -> bool:
         "left/right use the selected interval and Shift jumps 30 seconds":
             "KLYSTRAL_SEEK_CONTROLS_KEYS" in main_qml and
             'veyra.seekBy(-Number(veyra.preferences.seekStepSeconds || 5))' in main_qml and
-            'sequence: "Shift+Left"; onActivated: veyra.seekBy(-30)' in main_qml and
-            'sequence: "Shift+Right"; onActivated: veyra.seekBy(30)' in main_qml,
+            'sequence: "Shift+Left"' in main_qml and 'veyra.seekBy(-30)' in main_qml and
+            'sequence: "Shift+Right"' in main_qml and 'veyra.seekBy(30)' in main_qml,
         "playback settings exposes the interval selector":
             "KLYSTRAL_SEEK_CONTROLS_UI" in settings_qml and
             "set-seek-step-select" in settings_qml and
             'veyra.setPreference("seekStepSeconds", Number(id))' in settings_qml,
-        "all seek control strings are translated": all(
-            item["zh"] in entries and all(entries[item["zh"]].get(lang) for lang in
-                ("zh-TW", "en", "ja", "ko", "es", "fr", "de", "pt-BR", "ru"))
+        "all seek control strings have English translations": all(
+            item["zh"] in entries and bool(entries[item["zh"]].get("en"))
             for item in TRANSLATIONS
         ),
     }

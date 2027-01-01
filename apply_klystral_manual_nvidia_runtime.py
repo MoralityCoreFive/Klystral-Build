@@ -81,7 +81,7 @@ def verify(root: Path) -> bool:
     runtime_paths = read(root, "src/base/RuntimePaths.cpp")
     checks = {
         "flat NVIDIA-original NR DLL is detected": MARKER in hardware and 'exists(nr / "nvngx_dlssnr.dll")' in hardware,
-        "mode-specific NR folder still has priority": 'exists(nr / "nr-original/nvngx_dlssnr.dll")' in hardware,
+        "mode-specific NR folder still has priority": 'const auto originalDirectory=nrDirectory/L"nr-original";' in graph and 'is_regular_file(originalDirectory/L"nvngx_dlssnr.dll",runtimeError)' in graph,
         "flat NVIDIA-original NR DLL is loaded from the shared folder": MARKER in graph and 'originalDirectory/L"nvngx_dlssnr.dll"' in graph,
         "Ampere NR keeps its dedicated runtime folder": 'if(selectedNr==engine::NrRuntime::Ampere)nrDirectory/=L"nr-ampere";' in graph,
         "portable runtime folder resolves from package root": PORTABLE_RUNTIME_MARKER in runtime_paths and 'managedRoot().empty()?applicationRoot():managedRoot()' in runtime_paths,

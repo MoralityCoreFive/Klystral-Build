@@ -4,14 +4,14 @@ on:
   workflow_dispatch:
     inputs:
       release_version:
-        description: 'Optional version for portable ZIP packages, for example 1.2.0. Leave blank for the generic build.'
+        description: 'Version for the Windows portable package.'
         required: false
-        default: ''
+        default: '1.2.9'
         type: string
       release_channel:
         description: 'Candidate builds include NVIDIA and AMD portable ZIPs. Stable 1.0+ publishes the NVIDIA portable ZIP; AMD remains outside the validated stable scope.'
         required: true
-        default: candidate
+        default: stable
         type: choice
         options: [candidate, stable]
       compile_only:
@@ -46,8 +46,8 @@ concurrency:
 
 env:
   UPSTREAM_REPOSITORY: Likely7/Veyra-NRVideo
-  UPSTREAM_TAG: v2.2.2
-  UPSTREAM_COMMIT: 52481824847b6ad20c9872af1fa3575ff8b74141
+  UPSTREAM_TAG: v2.2.7
+  UPSTREAM_COMMIT: 41c34fad845625b09c5c553c6abf6a50da7d90f3
   VCPKG_COMMIT: 30ef65cad98f08e7197c9a1656fbd871bcb72f2d
   QT_VERSION: '6.8.3'
   CARGO_C_VERSION: '0.10.26'

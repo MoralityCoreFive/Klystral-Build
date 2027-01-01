@@ -387,6 +387,7 @@ def update(root: Path, apply: bool) -> list[str]:
     }
     perf = perf_path.read_text(encoding="utf-8")
     perf_updated = replace_all(perf, translations)
+    perf_updated = perf_updated.replace('P::tr("未测量")', 'P::tr("Not measured")')
     perf_updated = perf_updated.replace('tr("\u6B63\u5728\u5206\u6790…")', 'tr("Analyzing…")')
     perf_updated = perf_updated.replace('if (v.isBool()) return v.boolean() ? "\u662F" : "\u5426";',
                                         'if (v.isBool()) return v.boolean() ? "Yes" : "No";')
@@ -404,6 +405,123 @@ def update(root: Path, apply: bool) -> list[str]:
 
     report = report_path.read_text(encoding="utf-8")
     report_updated = replace_all(report, REPORT_TRANSLATIONS)
+    report_updated = replace_all(report_updated, {
+        "\u4E0D\u8FBE\u6807": "Below target",
+        "\u672A\u6D4B\u91CF": "Not measured",
+        "\u4E0D\u652F\u6301": "Unsupported",
+        "real\u4E0A\u5C4F": "actual scanout",
+        "\u4E0A\u5C4F": "scanout",
+        "\u76D1\u63A7": "monitoring",
+        "\u5747\u5E27": "average FPS",
+        "\u4E2D\u4F4D": "median",
+        "\u6700\u4F4E": "minimum",
+        "\u7A33\u5B9A\u6BB5": "steady segment",
+        "\u4E22\u5E27": "dropped frames",
+        "/\u5206\u949F": " per minute",
+        "\u5168\u7A0B": "overall",
+        "\u91CD\u590D": "repeats",
+        "3+\u5237\u65B0\u91CD\u590D": "repeats across 3+ refreshes",
+        "\u5224\u5B9A": "verdict",
+        "\u672A\u542F\u7528": "disabled",
+        "\u672A\u91C7\u96C6\u5230": "not collected",
+        "\u5141\u8BB8\u6495\u88C2\u6A21\u5F0F\u4E0D\u652F\u6301\u4E0A\u5C4F\u76D1\u63A7": "Scanout monitoring is unavailable in tearing mode",
+        "XeSS \u63A5\u7BA1Present, \u4E0D\u652F\u6301\u4E0A\u5C4F\u76D1\u63A7": "XeSS controls Present. Scanout monitoring is unavailable",
+        "\u5141\u8BB8\u6495\u88C2\u6A21\u5F0F": "Tearing mode",
+        "XeSS \u63A5\u7BA1Present,": "XeSS controls Present,",
+        "DXGI \u4E0A\u5C4F\u7EDF\u8BA1": "DXGI scanout statistics",
+        "DXGI scanout\u7EDF\u8BA1": "DXGI scanout statistics",
+        "\u65E5\u5FD7\u91CC\u7684\u6BCFs\u7EDF\u8BA1(\u6CA1\u6709per-frame\u6570\u636E)": "Per-second log statistics (no per-frame data)",
+        "\u6BCFsPresentCount": "Presents per second",
+        "\u79D2\u6570": "seconds",
+        "s\u6570": "seconds",
+        "\u6BCF\u5206\u949F": "per minute",
+        "\u5E27\u7387": "frame rate",
+        "\u4E0A\u5C4F\u4E22\u5E27": "scanout drops",
+        "real\u4E0A\u5C4F\u4E22\u5E27(\u7A33\u5B9A\u6BB5 / \u6BCF\u5206\u949F / \u5168\u7A0B)": "Actual scanout dropped frames (steady segment / per minute / total)",
+        "\u4E0A\u5C4F\u91CD\u590D": "scanout repeats",
+        "\u5E27": "frames",
+        "\u6B21": "times",
+        "\u4E0A\u5C4F\u8DEF\u5F84": "scanout path",
+        "\u7CFB\u7EDF\u5408\u6210": "system composed",
+        "\u72EC\u7ACB\u7FFB\u8F6C": "independent flip",
+        "\u4E22\u5F03": "dropped",
+        "\u8FDF\u5230": "missed",
+        "\u76F8\u90BB\u4E24\u5E27\u5904\u7406\u4E4B\u95F4 GPU \u7A7A\u95F2": "GPU idle between adjacent frame-processing stages",
+        "\u5360\u6BD4": "share",
+        "\u5F00\u5DE5": "start",
+        "Present\u8C03\u7528\u2192\u53EF\u4E0A\u5C4F": "Present-to-scanout-ready",
+        "\u8C03\u7528": "call",
+        "\u53EFscanout": "scanout-ready",
+        "\u753B\u9762\u7A97\u53E3": "video window",
+        "None\u533A\u57DF/\u77E9\u5F62/\u88AB\u6316\u6D1E": "none/simple/occluded regions",
+        "\u4F18\u5148\u7EA7\u5207\u6362Count / \u8D85\u8F7D\u5B88\u536B\u89E6\u53D1": "priority changes / overload guard triggers",
+        "Per-frame interval\u53D6\u6BCF\u6B21 Present \u8C03\u7528\u7684\u65F6\u523B(\u4E0E RTSS/PresentMon Same\u7684\u8F6F\u4EF6Present\u53E3\u5F84);": "Per-frame intervals use each Present call time (the same software-Present metric as RTSS/PresentMon);",
+        "\u201Creal\u4E0A\u5C4F\u5E27\u7387 / real\u4E0A\u5C4F 1% low / \u4E0A\u5C4F\u4E22\u5E27 / \u4E0A\u5C4F\u91CD\u590D\u201D\u6765\u81EA\u4E9A\u5237\u65B0 DXGI \u5E27\u7EDF\u8BA1\u76D1\u63A7(ScanoutMonitor), \u5141\u8BB8\u6495\u88C2\u6216 XeSS \u6A21\u5F0F\u4E0B\u4E0D\u53EF\u7528.": "Actual scanout FPS, scanout 1% low, drops, and repeats come from sub-refresh DXGI frame statistics (ScanoutMonitor) and are unavailable in tearing or XeSS modes.",
+        "stutters: \u5E27interval\u8D85\u8FC7targetinterval 1.5 \u500D\u4E14\u591A 4 ms \u4EE5\u4E0A; Attribution\u6BD4\u8F83\u8FD9\u4E00\u5E27\u5728\u201CInput\u2192\u5904\u7406\u2192GPU ready\u2192Present\u201D\u5404\u6BB5\u6BD4\u5E73\u65F6\u591A\u82B1\u7684Time.": "Stutters occur when a frame interval exceeds 1.5 times the target and by at least 4 ms. Attribution compares each stage in Input → processing → GPU ready → Present with its usual time.",
+        "\u5168\u90E8\u6570\u636E\u89C1 report.json \u4E0E frames.csv.": "See report.json and frames.csv for all data.",
+    })
+    # Several report labels are partially translated and use terms from the shared map.
+    # Repeat both passes together so one clean application reaches the final English text.
+    for _ in range(3):
+        previous_report = report_updated
+        report_updated = replace_all(report_updated, REPORT_TRANSLATIONS)
+        report_updated = replace_all(report_updated, {
+            "\u4E0D\u8FBE\u6807": "Below target",
+            "\u672A\u6D4B\u91CF": "Not measured",
+            "\u4E0D\u652F\u6301": "Unsupported",
+            "real\u4E0A\u5C4F": "actual scanout",
+            "\u4E0A\u5C4F": "scanout",
+            "\u76D1\u63A7": "monitoring",
+            "\u5747\u5E27": "average FPS",
+            "\u4E2D\u4F4D": "median",
+            "\u6700\u4F4E": "minimum",
+            "\u7A33\u5B9A\u6BB5": "steady segment",
+            "\u4E22\u5E27": "dropped frames",
+            "/\u5206\u949F": " per minute",
+            "\u5168\u7A0B": "overall",
+            "\u91CD\u590D": "repeats",
+            "3+\u5237\u65B0\u91CD\u590D": "repeats across 3+ refreshes",
+            "\u5224\u5B9A": "verdict",
+            "\u672A\u542F\u7528": "disabled",
+            "\u672A\u91C7\u96C6\u5230": "not collected",
+            "\u5141\u8BB8\u6495\u88C2\u6A21\u5F0F\u4E0D\u652F\u6301\u4E0A\u5C4F\u76D1\u63A7": "Scanout monitoring is unavailable in tearing mode",
+            "XeSS \u63A5\u7BA1Present, \u4E0D\u652F\u6301\u4E0A\u5C4F\u76D1\u63A7": "XeSS controls Present. Scanout monitoring is unavailable",
+            "\u5141\u8BB8\u6495\u88C2\u6A21\u5F0F": "Tearing mode",
+            "XeSS \u63A5\u7BA1Present,": "XeSS controls Present,",
+            "DXGI \u4E0A\u5C4F\u7EDF\u8BA1": "DXGI scanout statistics",
+            "DXGI scanout\u7EDF\u8BA1": "DXGI scanout statistics",
+            "\u65E5\u5FD7\u91CC\u7684\u6BCFs\u7EDF\u8BA1(\u6CA1\u6709per-frame\u6570\u636E)": "Per-second log statistics (no per-frame data)",
+            "\u6BCFsPresentCount": "Presents per second",
+            "\u79D2\u6570": "seconds",
+            "s\u6570": "seconds",
+            "\u6BCF\u5206\u949F": "per minute",
+            "\u5E27\u7387": "frame rate",
+            "\u4E0A\u5C4F\u4E22\u5E27": "scanout drops",
+            "real\u4E0A\u5C4F\u4E22\u5E27(\u7A33\u5B9A\u6BB5 / \u6BCF\u5206\u949F / \u5168\u7A0B)": "Actual scanout dropped frames (steady segment / per minute / total)",
+            "\u4E0A\u5C4F\u91CD\u590D": "scanout repeats",
+            "\u5E27": "frames",
+            "\u6B21": "times",
+            "\u4E0A\u5C4F\u8DEF\u5F84": "scanout path",
+            "\u7CFB\u7EDF\u5408\u6210": "system composed",
+            "\u72EC\u7ACB\u7FFB\u8F6C": "independent flip",
+            "\u4E22\u5F03": "dropped",
+            "\u8FDF\u5230": "missed",
+            "\u76F8\u90BB\u4E24\u5E27\u5904\u7406\u4E4B\u95F4 GPU \u7A7A\u95F2": "GPU idle between adjacent frame-processing stages",
+            "\u5360\u6BD4": "share",
+            "\u5F00\u5DE5": "start",
+            "Present\u8C03\u7528\u2192\u53EF\u4E0A\u5C4F": "Present-to-scanout-ready",
+            "\u8C03\u7528": "call",
+            "\u53EFscanout": "scanout-ready",
+            "\u753B\u9762\u7A97\u53E3": "video window",
+            "None\u533A\u57DF/\u77E9\u5F62/\u88AB\u6316\u6D1E": "none/simple/occluded regions",
+            "\u4F18\u5148\u7EA7\u5207\u6362Count / \u8D85\u8F7D\u5B88\u536B\u89E6\u53D1": "priority changes / overload guard triggers",
+            "Per-frame interval\u53D6\u6BCF\u6B21 Present \u8C03\u7528\u7684\u65F6\u523B(\u4E0E RTSS/PresentMon Same\u7684\u8F6F\u4EF6Present\u53E3\u5F84);": "Per-frame intervals use each Present call time (the same software-Present metric as RTSS/PresentMon);",
+            "\u201Creal\u4E0A\u5C4F\u5E27\u7387 / real\u4E0A\u5C4F 1% low / \u4E0A\u5C4F\u4E22\u5E27 / \u4E0A\u5C4F\u91CD\u590D\u201D\u6765\u81EA\u4E9A\u5237\u65B0 DXGI \u5E27\u7EDF\u8BA1\u76D1\u63A7(ScanoutMonitor), \u5141\u8BB8\u6495\u88C2\u6216 XeSS \u6A21\u5F0F\u4E0B\u4E0D\u53EF\u7528.": "Actual scanout FPS, scanout 1% low, drops, and repeats come from sub-refresh DXGI frame statistics (ScanoutMonitor) and are unavailable in tearing or XeSS modes.",
+            "stutters: \u5E27interval\u8D85\u8FC7targetinterval 1.5 \u500D\u4E14\u591A 4 ms \u4EE5\u4E0A; Attribution\u6BD4\u8F83\u8FD9\u4E00\u5E27\u5728\u201CInput\u2192\u5904\u7406\u2192GPU ready\u2192Present\u201D\u5404\u6BB5\u6BD4\u5E73\u65F6\u591A\u82B1\u7684Time.": "Stutters occur when a frame interval exceeds 1.5 times the target and by at least 4 ms. Attribution compares each stage in Input → processing → GPU ready → Present with its usual time.",
+            "\u5168\u90E8\u6570\u636E\u89C1 report.json \u4E0E frames.csv.": "See report.json and frames.csv for all data.",
+        })
+        if report_updated == previous_report:
+            break
     report_updated = report_updated.replace('if (v.isBool()) return v.boolean() ? "\u662F" : "\u5426";',
                                             'if (v.isBool()) return v.boolean() ? "Yes" : "No";')
     report_updated = report_updated.replace("zh-CN", "en-US").replace("Veyra", "Klystral")
@@ -440,12 +558,197 @@ def update(root: Path, apply: bool) -> list[str]:
     new_head_lookup = ('        if (fs::exists(raw / "klystral-log-head.txt")) in.logHeadFile = raw / "klystral-log-head.txt";\n'
                        '        else if (fs::exists(raw / "veyra-log-head.txt")) in.logHeadFile = raw / "veyra-log-head.txt";')
     analysis_updated = replace_all(analysis, ANALYSIS_TRANSLATIONS)
+    analysis_updated = replace_all(analysis_updated, {
+        "长间隔来自片源本身的时间戳（变帧率片源）": "Long intervals come from the source timestamps (variable-frame-rate source)",
+        "这些间隔片源里本来就有（录制或转码时丢过帧），播放器按片源时间显示；比较流畅度请换恒帧率片源。": "These intervals are present in the source, possibly because frames were dropped during recording or transcoding. The player follows source timestamps. Compare smoothness with a constant-frame-rate source.",
+        "\u957F\u95F4\u9694\u6765\u81EA\u7247\u6E90\u672C\u8EAB\u7684timestamps(variable-frame-rate\u7247\u6E90)": "Long intervals come from the source timestamps (variable-frame-rate source)",
+        "\u8FD9\u4E9B\u95F4\u9694\u7247\u6E90\u91CC\u672C\u6765\u5C31\u6709(\u5F55\u5236\u6216\u8F6C\u7801\u65F6dropped frames), the player follows source timestamps; compare smoothness with a constant-frame-rate source. ": "These intervals are present in the source, possibly because frames were dropped during recording or transcoding. The player follows source timestamps. Compare smoothness with a constant-frame-rate source.",
+        "\u753B\u9762\u4E0Acontinuously coverUI elements, \u753B\u9762\u8D70\u7CFB\u7EDF\u5408\u6210": "UI elements continuously cover the video, so the desktop compositor handles presentation",
+        "close\u76D6\u5728\u753B\u9762\u4E0A\u7684\u83DC\u5355, \u63D0\u793A\u6216\u9762\u677F; \u5168\u5C4F\u65F6\u8BA9controls to hide automatically. ": "Close menus, notifications, or panels over the video. In fullscreen, let the controls hide automatically.",
+        "\u5F53\u524D\u5904\u4E8Ewindowed composition, \u5BB9\u6613\u51FA\u73B0\u4E0A\u5C4Frepeat frames\u4E0Edrops; \u8BF7\u5207\u6362\u5168\u5C4F\u64AD\u653E\u5E76keep display sync on Auto\u4EE5\u542F\u7528independent flip. ": "Windowed playback uses desktop composition, which can repeat or drop presented frames. Try fullscreen and keep sync on Auto to enable independent flip.",
+        "\u56FA\u5B9A\u5237\u65B0\u4F4E\u5237\u5C4F\u5EFA\u8BAEkeep display sync on Auto(with tearing disabled)\u8BA9 DisplayLock align with refresh, \u6216check GPU headroom. ": "On fixed-refresh displays, keep sync on Auto with tearing disabled so DisplayLock can align with refresh, or check available GPU headroom.",
+        "\u68C0\u67E5 GPU load\u4E0EbackgroundGPU-intensive programs, \u9002\u5F53reduceframe-generation level\u6216processing resolution; \u5168\u5C4F\u6A21\u5F0F\u53EF\u51CF\u5C11\u5408\u6210\u5668drops. ": "Check GPU load and background GPU users. Reduce frame-generation level or processing resolution if needed. Fullscreen can reduce compositor drops.",
+        ", DisplayLock \u5DF2\u542F\u7528": ", DisplayLock enabled",
+        "\u8F6F\u4EF6presentationframes\u7387\u770B\u4F3C\u6B63\u5E38, \u4F46Actual scanout 1% low \u660E\u663E\u6389\u4F4E, \u5E38\u89C1\u4E8E\u56FA\u5B9A\u5237\u65B0\u4E0B\u7684\u201Crepeats 1 frames + replacing 1 frames\u201D\u632F\u8361\u6216windowed composition; \u8BF7\u5207\u6362\u5168\u5C4F\u5E76keep sync on Auto\u4EE5\u542F\u7528 DisplayLock, \u6216enablevariable refresh. ": "Submitted frame rate can look normal while actual scanout 1% low falls sharply. Fixed-refresh cadence or windowed composition can cause a repeat-one/drop-one oscillation. Try fullscreen with sync on Auto to enable DisplayLock, or enable variable refresh.",
+        "Actual scanout 1% low \u4F4E\u4E8E\u76EE\u6807threshold; \u8BF7\u7ED3\u5408above\u4E0A\u5C4Fdrops, GPU \u9884\u7B97\u4E0Einput jitter\u9879\u6392\u67E5\u74F6\u9888. ": "Actual scanout 1% low is below its target. Review scanout drops, GPU budget, and input jitter above to find the bottleneck.",
+        "\u771F\u5B9E\u4E0A\u5C4Faverage FPS": "actual scanout average FPS",
+        "Actual scanout 1% low \u4F4E\u4E8Ethreshold(": "Actual scanout 1% low is below threshold (",
+        "\u8BF7\u5728\u64AD\u653E\u6216\u91C7\u96C6\u753B\u9762\u65F6\u5F00\u59CB\u8BCA\u65AD; this recording contains onlysystem load and logs. ": "Start diagnostics while video playback or capture is active. This recording contains only system load and logs.",
+        "\u53EA\u6709\u65E5\u5FD7, \u6CA1\u6709per-frame data": "Log only, with no per-frame data",
+        "\u8FD9\u4E2A\u7248\u672C\u6CA1\u6709\u5185\u7F6E\u8BB0\u5F55\u5668; \u7ED3\u8BBAuse per-second statistics only, \u5361\u987F\u5F52\u56E0\u9700\u8981a newer performance diagnostics build. ": "This version has no built-in recorder. Findings use per-second statistics only. Use a newer performance diagnostics build for hitch attribution.",
+        "presentation\u7EDF\u8BA1": "presentation stats",
+        "during the recordingno frames were presented\u7684\u753B\u9762(nothing was playing)": "No frames were presented during the recording (nothing was playing)",
+        "Log only: per-second presentsAverage ": "Log only: per-second present average ",
+        "(\u6CA1\u6709per-frame data)": "(no per-frame data)",
+        "\u4E0A\u5C4Fdrops(\u7A33\u5B9A\u6BB5)": "Scanout drops (steady segment)",
+        "\u957F\u95F4\u9694\u6765\u81EA\u7247\u6E90\u672C\u8EAB\u7684\u65F6\u95F4\u6233(\u53D8\u5E27\u7387\u7247\u6E90)": "Long intervals come from the source timestamps (variable-frame-rate source)",
+        "\u8FD9\u4E9B\u95F4\u9694\u7247\u6E90\u91CC\u672C\u6765\u5C31\u6709(\u5F55\u5236\u6216\u8F6C\u7801\u65F6\u4E22\u8FC7\u5E27), \u64AD\u653E\u5668\u6309\u7247\u6E90\u65F6\u95F4\u663E\u793A; \u6BD4\u8F83\u6D41\u7545\u5EA6\u8BF7\u6362\u6052\u5E27\u7387\u7247\u6E90. ": "These intervals are present in the source, possibly because frames were dropped during recording or transcoding. The player follows source timestamps. Compare smoothness with a constant-frame-rate source.",
+        "% \u843D\u5728\u7247\u6E90\u65F6\u95F4\u6233\u8DF3\u53D8\u5904": "% occurs at source timestamp jumps",
+        "\u753B\u9762\u4E0A\u4E00\u76F4\u76D6\u7740\u754C\u9762\u5143\u7D20, \u753B\u9762\u8D70\u7CFB\u7EDF\u5408\u6210": "UI elements continuously cover the video, so the desktop compositor handles presentation",
+        "\u5173\u95ED\u76D6\u5728\u753B\u9762\u4E0A\u7684\u83DC\u5355, \u63D0\u793A\u6216\u9762\u677F; \u5168\u5C4F\u65F6\u8BA9\u63A7\u5236\u680F\u81EA\u52A8\u9690\u85CF. ": "Close menus, notifications, or panels over the video. In fullscreen, let the controls hide automatically.",
+        "\u753B\u9762\u7A97\u53E3\u88AB\u754C\u9762\u6316\u6D1E\u7684\u65F6\u95F4\u5360 ": "The video window is occluded by UI for ",
+        "\u5F53\u524D\u5904\u4E8E\u7A97\u53E3\u7CFB\u7EDF\u5408\u6210, \u5BB9\u6613\u51FA\u73B0\u4E0A\u5C4F\u9876\u5E27\u4E0E\u4E22\u5E27; \u8BF7\u5207\u6362\u5168\u5C4F\u64AD\u653E\u5E76\u4FDD\u6301\u663E\u793A\u540C\u6B65\u4E3A\u201C\u81EA\u52A8\u201D\u4EE5\u542F\u7528\u72EC\u7ACB\u7FFB\u8F6C. ": "Windowed playback uses desktop composition, which can repeat or drop presented frames. Try fullscreen and keep sync on Auto to enable independent flip.",
+        "\u56FA\u5B9A\u5237\u65B0\u4F4E\u5237\u5C4F\u5EFA\u8BAE\u4FDD\u6301\u663E\u793A\u540C\u6B65\u4E3A\u201C\u81EA\u52A8\u201D(\u5173\u95ED\u5141\u8BB8\u6495\u88C2)\u8BA9 DisplayLock \u5BF9\u9F50\u5237\u65B0\u5468\u671F, \u6216\u68C0\u67E5 GPU \u4F59\u91CF. ": "On fixed-refresh displays, keep sync on Auto with tearing disabled so DisplayLock can align with refresh, or check available GPU headroom.",
+        "\u68C0\u67E5 GPU \u8D1F\u8F7D\u4E0E\u540E\u53F0\u5360\u5361\u7A0B\u5E8F, \u9002\u5F53\u964D\u4F4E\u8865\u5E27\u6863\u4F4D\u6216\u5904\u7406\u5206\u8FA8\u7387; \u5168\u5C4F\u6A21\u5F0F\u53EF\u51CF\u5C11\u5408\u6210\u5668\u4E22\u5E27. ": "Check GPU load and background GPU users. Reduce frame-generation level or processing resolution if needed. Fullscreen can reduce compositor drops.",
+        "\u7A33\u5B9A\u6BB5\u771F\u5B9E\u4E0A\u5C4F\u4E22\u5E27 ": "Steady-segment actual scanout drops ",
+        "times/\u5206\u949F": "times per minute",
+        "\u5176\u4E2D\u8FDE\u7EED 3+ \u5237\u65B0\u91CD\u590D ": "including repeats across 3+ refreshes: ",
+        "; \u5C4F\u5E55 ": "; display ",
+        ", \u7A97\u53E3\u7CFB\u7EDF\u5408\u6210": ", window-composed",
+        ", DisplayLock \u5DF2\u542F\u7528": ", DisplayLock enabled",
+        "\u5C4F\u5E55\u5B9E\u9645\u663E\u793A\u5B58\u5728\u660E\u663E\u4E0A\u5C4F\u4E22\u5E27": "The display has significant actual scanout drops",
+        "\u5C4F\u5E55\u5B9E\u9645\u663E\u793A\u5B58\u5728\u4E0A\u5C4F\u4E22\u5E27": "The display has actual scanout drops",
+        "\u8F6F\u4EF6\u9001\u663E\u5E27\u7387\u770B\u4F3C\u6B63\u5E38, \u4F46\u771F\u5B9E\u4E0A\u5C4F 1% low \u660E\u663E\u6389\u4F4E, \u5E38\u89C1\u4E8E\u56FA\u5B9A\u5237\u65B0\u4E0B\u7684\u201C\u91CD\u590D 1 \u5E27 + \u9876\u6389 1 \u5E27\u201D\u632F\u8361\u6216\u7A97\u53E3\u5408\u6210; \u8BF7\u5207\u6362\u5168\u5C4F\u5E76\u4FDD\u6301\u201C\u81EA\u52A8\u201D\u540C\u6B65\u4EE5\u542F\u7528 DisplayLock, \u6216\u5F00\u542F\u53EF\u53D8\u5237\u65B0. ": "Submitted frame rate can look normal while actual scanout 1% low falls sharply. Fixed-refresh cadence or windowed composition can cause a repeat-one/drop-one oscillation. Try fullscreen with sync on Auto to enable DisplayLock, or enable variable refresh.",
+        "\u771F\u5B9E\u4E0A\u5C4F 1% low \u4F4E\u4E8E\u76EE\u6807\u95E8\u69DB; \u8BF7\u7ED3\u5408\u4E0A\u65B9\u4E0A\u5C4F\u4E22\u5E27, GPU \u9884\u7B97\u4E0E\u8F93\u5165\u6296\u52A8\u9879\u6392\u67E5\u74F6\u9888. ": "Actual scanout 1% low is below its target. Review scanout drops, GPU budget, and input jitter above to find the bottleneck.",
+        "\u771F\u5B9E\u4E0A\u5C4F 1% low \u4E2D\u4F4D ": "Actual scanout 1% low median ",
+        " fps(\u6700\u4F4E ": " fps (minimum ",
+        " fps, \u95E8\u69DB ": " fps, threshold ",
+        " fps); \u771F\u5B9E\u4E0A\u5C4F\u5747\u5E27 ": " fps); actual scanout average FPS ",
+        ", \u63D0\u4EA4 1% low(P99) ": ", submitted 1% low (P99) ",
+        "\u771F\u5B9E\u4E0A\u5C4F 1% low \u4F4E\u4E8E\u95E8\u69DB(": "Actual scanout 1% low is below threshold (",
+        "\u8BB0\u5F55\u671F\u95F4\u6CA1\u6709\u5728\u64AD\u653E": "Nothing was playing during the recording",
+        "\u8BF7\u5728\u64AD\u653E\u6216\u91C7\u96C6\u753B\u9762\u65F6\u5F00\u59CB\u8BCA\u65AD; \u8FD9\u6B21\u53EA\u8BB0\u5F55\u5230\u7CFB\u7EDF\u8D1F\u8F7D\u548C\u65E5\u5FD7. ": "Start diagnostics while video playback or capture is active. This recording contains only system load and logs.",
+        "\u6574\u6BB5\u8BB0\u5F55\u6CA1\u6709\u4E00\u6B21\u9001\u663E": "No frames were presented during the recording",
+        "\u53EA\u6709\u65E5\u5FD7, \u6CA1\u6709\u9010\u5E27\u6570\u636E": "Log only, with no per-frame data",
+        "\u8FD9\u4E2A\u7248\u672C\u6CA1\u6709\u5185\u7F6E\u8BB0\u5F55\u5668; \u7ED3\u8BBA\u53EA\u6765\u81EA\u6BCF\u79D2\u7EDF\u8BA1, \u5361\u987F\u5F52\u56E0\u9700\u8981\u65B0\u7248\u7684\u6027\u80FD\u8BCA\u65AD. ": "This version has no built-in recorder. Findings use per-second statistics only. Use a newer performance diagnostics build for hitch attribution.",
+        "\u65E5\u5FD7 ": "Logs ",
+        ", \u9001\u663E\u7EDF\u8BA1 ": ", present statistics ",
+        "; \u771F\u5B9E\u4E0A\u5C4F ": "; actual scanout ",
+        "(1% low ": "(1% low ",
+        "fps, \u4E22\u5E27 0)": "fps, 0 drops)",
+        "\u8BB0\u5F55\u671F\u95F4\u6CA1\u6709\u9001\u663E\u7684\u753B\u9762(\u6CA1\u6709\u5728\u64AD\u653E)": "No frames were presented during the recording (nothing was playing)",
+        "\u4EC5\u65E5\u5FD7\uFF1A\u6BCF\u79D2\u9001\u663EDisplay average ": "Log only: per-second present average ",
+        "\u4EC5\u65E5\u5FD7\uFF1A\u6BCF\u79D2\u9001\u663EDisplay Average ": "Log only: per-second present average ",
+        "\u4EC5\u65E5\u5FD7\uFF1A\u6BCF\u79D2\u9001\u663EDisplayAverage ": "Log only: per-second present average ",
+        "\u4EC5\u65E5\u5FD7\uFF1A\u6BCF\u79D2\u9001\u663EDisplay": "Log only: per-second present",
+        "\u4EC5\u65E5\u5FD7\uFF1A\u6BCF\u79D2\u9001\u663E": "Log only: per-second presents",
+        "\u6700\u4F4E\u4E00\u79D2 ": "minimum per-second rate ",
+        "(\u6CA1\u6709\u9010\u5E27\u6570\u636E)": "(no per-frame data)",
+        "\u771F\u5B9E\u4E0A\u5C4F ": "actual scanout ",
+        "\u4E0A\u5C4F\u4E22\u5E27 ": "scanout drops ",
+        "\u771F\u5B9E\u4E0A\u5C4F\u5E27\u7387": "Actual scanout FPS",
+        "\u771F\u5B9E\u4E0A\u5C4F 1% low": "Actual scanout 1% low",
+        "\u4E0A\u5C4F\u4E22\u5E27(\u7A33\u5B9A\u6BB5)": "Scanout drops (steady segment)",
+        "\u9876\u6389": "replacing",
+        "\u8F93\u5165\u6296\u52A8": "input jitter",
+        "\u663E\u793A\u540C\u6B65": "display sync",
+        "\u72EC\u7ACB\u7FFB\u8F6C": "independent flip",
+        "\u53EF\u53D8\u5237\u65B0": "variable refresh",
+        "\u8865\u5E27\u6863\u4F4D": "frame-generation level",
+        "\u5904\u7406\u5206\u8FA8\u7387": "processing resolution",
+        "\u5360\u5361\u7A0B\u5E8F": "GPU-intensive programs",
+        "\u5C4F\u5E55\u5B9E\u9645\u663E\u793A": "The display",
+        "\u4E22\u5E27": "drops",
+        "\u590D\u590D\u5237\u65B0": "refresh repeats",
+        "\u7A97\u53E3\u5408\u6210": "windowed composition",
+        "\u4FDD\u6301\u201C\u81EA\u52A8\u201D\u540C\u6B65": "keep sync on Auto",
+        "\u4FDD\u6301\u663E\u793A\u540C\u6B65\u4E3A\u201C\u81EA\u52A8\u201D": "keep display sync on Auto",
+        "\u5173\u95ED\u5141\u8BB8\u6495\u88C2": "with tearing disabled",
+        "\u5904\u7406\u65F6\u95F4\u6233": "processing timestamps",
+        "\u65F6\u95F4\u6233": "timestamps",
+        "\u4E22\u8FC7\u5E27": "dropped frames",
+        "\u64AD\u653E\u5668\u6309\u7247\u6E90\u65F6\u95F4\u663E\u793A": "the player follows source timestamps",
+        "\u6BD4\u8F83\u6D41\u7545\u5EA6\u8BF7\u6362\u6052\u5E27\u7387\u7247\u6E90": "compare smoothness with a constant-frame-rate source",
+        "\u684C\u9762\u5408\u6210": "desktop composition",
+        "\u9876\u5E27": "repeat frames",
+        "\u53D8\u5E27\u7387": "variable-frame-rate",
+        "\u4E2D\u4F4D": "median",
+        "\u6700\u4F4E": "minimum",
+        "\u95E8\u69DB": "threshold",
+        "\u5747\u5E27": "average FPS",
+        "\u5E27": "frames",
+        "\u91CD\u590D": "repeats",
+        "\u5C4F\u5E55": "display",
+        "\u7A97\u53E3\u7CFB\u7EDF\u5408\u6210": "windowed composition",
+        "\u663E\u793A\u540C\u6B65": "display sync",
+        "\u5BF9\u9F50\u5237\u65B0\u5468\u671F": "align with refresh",
+        "\u68C0\u67E5 GPU \u4F59\u91CF": "check GPU headroom",
+        "\u8FD9\u6B21\u53EA\u8BB0\u5F55\u5230": "this recording contains only",
+        "\u7CFB\u7EDF\u8D1F\u8F7D\u548C\u65E5\u5FD7": "system load and logs",
+        "\u53EA\u6765\u81EA\u6BCF\u79D2\u7EDF\u8BA1": "use per-second statistics only",
+        "\u65B0\u7248\u7684\u6027\u80FD\u8BCA\u65AD": "a newer performance diagnostics build",
+        "\u9010\u5E27\u6570\u636E": "per-frame data",
+        "\u4E00\u6B21\u9001\u663E": "any frame presentation",
+        "\u5168\u6BB5\u8BB0\u5F55": "the full recording",
+        "\u4E00\u76F4\u76D6\u7740": "continuously cover",
+        "\u754C\u9762\u5143\u7D20": "UI elements",
+        "\u63A7\u5236\u680F\u81EA\u52A8\u9690\u85CF": "controls to hide automatically",
+        "\u4E0A\u65B9": "above",
+        "\u964D\u4F4E": "reduce",
+        "\u8D1F\u8F7D": "load",
+        "\u540E\u53F0": "background",
+        "\u5F00\u542F": "enable",
+        "\u6D41\u7545\u5EA6": "smoothness",
+        "\u65F6\u95F4\u6233\u8DF3\u53D8\u5904": "timestamp jumps",
+        "\u5B58\u5728\u660E\u663E": "has significant",
+        "\u5B58\u5728": "has",
+        "\u6CA1\u6709\u5728\u64AD\u653E": "nothing was playing",
+        "\u6CA1\u6709\u9001\u663E": "no frames were presented",
+        "\u6CA1\u6709\u4E00\u6B21": "no",
+        "\u4EC5\u65E5\u5FD7": "Log only",
+        "\u6BCF\u79D2": "per second",
+        "\u9001\u663E": "presentation",
+        "\u6700\u4F4E\u4E00\u79D2": "minimum per second",
+        "\u6BCF\u5206\u949F": "per minute",
+        "\u8BB0\u5F55\u671F\u95F4": "during the recording",
+        "\u62A5\u544A": "report",
+        "\u5173\u95ED": "close",
+        "\u6253\u5F00": "open",
+        "\u5F3A\u5237": "refresh",
+    })
     analysis_updated = analysis_updated.replace('fmt(hitchesPerMin, 1) + " times"', 'fmt(hitchesPerMin, 1)')
     analysis_updated = analysis_updated.replace('fmt(s["hitches"].number(), 0) + " times"', 'fmt(s["hitches"].number(), 0)')
     analysis_updated = analysis_updated.replace('fmt(hitchesPerMin, 1) + ""', 'fmt(hitchesPerMin, 1)')
     analysis_updated = analysis_updated.replace('fmt(s["hitches"].number(), 0) + ""', 'fmt(s["hitches"].number(), 0)')
     for old, new in (("（", "("), ("）", ")"), ("，", ", "), ("；", "; "), ("、", ", "), ("。", ". ")):
         analysis_updated = analysis_updated.replace(old, new)
+    # Normalize these v2.2.7 mixed-language source findings after punctuation cleanup.
+    analysis_updated = analysis_updated.replace(
+        "画面上continuously coverUI elements, 画面走系统合成",
+        "UI elements continuously cover the video, so the desktop compositor handles presentation",
+    )
+    analysis_updated = analysis_updated.replace(
+        "close盖在画面上的菜单, 提示或面板; 全屏时让controls to hide automatically. ",
+        "Close menus, notifications, or panels over the video. In fullscreen, let the controls hide automatically.",
+    )
+    analysis_updated = analysis_updated.replace(
+        "当前处于windowed composition, 容易出现上屏repeat frames与drops; 请切换全屏播放并keep display sync on Auto以启用independent flip. ",
+        "Windowed playback uses desktop composition, which can repeat or drop presented frames. Try fullscreen and keep sync on Auto to enable independent flip.",
+    )
+    analysis_updated = analysis_updated.replace(
+        "固定刷新低刷屏建议keep display sync on Auto(with tearing disabled)让 DisplayLock align with refresh, 或check GPU headroom. ",
+        "On fixed-refresh displays, keep sync on Auto with tearing disabled so DisplayLock can align with refresh, or check available GPU headroom.",
+    )
+    analysis_updated = analysis_updated.replace(
+        "检查 GPU load与backgroundGPU-intensive programs, 适当reduceframe-generation level或processing resolution; 全屏模式可减少合成器drops. ",
+        "Check GPU load and background GPU users. Reduce frame-generation level or processing resolution if needed. Fullscreen can reduce compositor drops.",
+    )
+    analysis_updated = analysis_updated.replace(", DisplayLock 已启用", ", DisplayLock enabled")
+    analysis_updated = analysis_updated.replace(
+        "软件presentationframes率看似正常, 但Actual scanout 1% low 明显掉低, 常见于固定刷新下的“repeats 1 frames + replacing 1 frames”振荡或windowed composition; 请切换全屏并keep sync on Auto以启用 DisplayLock, 或enablevariable refresh. ",
+        "Submitted frame rate can look normal while actual scanout 1% low falls sharply. Fixed-refresh cadence or windowed composition can cause a repeat-one/drop-one oscillation. Try fullscreen with sync on Auto to enable DisplayLock, or enable variable refresh.",
+    )
+    analysis_updated = analysis_updated.replace(
+        "Actual scanout 1% low 低于目标threshold; 请结合above上屏drops, GPU 预算与input jitter项排查瓶颈. ",
+        "Actual scanout 1% low is below its target. Review scanout drops, GPU budget, and input jitter above to find the bottleneck.",
+    )
+    analysis_updated = analysis_updated.replace("提交 1% low(P99) ", "Submitted 1% low (P99) ")
+    analysis_updated = analysis_updated.replace("Actual scanout 1% low 低于threshold(", "Actual scanout 1% low is below threshold (")
+    analysis_updated = analysis_updated.replace(
+        "请在播放或采集画面时开始诊断; this recording contains onlysystem load and logs. ",
+        "Start diagnostics while video playback or capture is active. This recording contains only system load and logs.",
+    )
+    analysis_updated = analysis_updated.replace("只有日志, 没有per-frame data", "Log only, with no per-frame data")
+    analysis_updated = analysis_updated.replace(
+        "这个版本没有内置记录器; 结论use per-second statistics only, 卡顿归因需要a newer performance diagnostics build. ",
+        "This version has no built-in recorder. Findings use per-second statistics only. Use a newer performance diagnostics build for hitch attribution.",
+    )
+    analysis_updated = analysis_updated.replace(
+        "during the recordingno frames were presented的画面(nothing was playing)",
+        "No frames were presented during the recording (nothing was playing)",
+    )
+    analysis_updated = analysis_updated.replace("times(没有per-frame data)", "times (no per-frame data)")
+    analysis_updated = analysis_updated.replace("上屏drops(稳定段)", "Scanout drops (steady segment)")
     analysis_updated = analysis_updated.replace(old_log_lookup, new_log_lookup).replace(old_head_lookup, new_head_lookup)
     analysis_updated = analysis_updated.replace("veyra_qml_ui.exe", "Klystral.Player.exe")
     analysis_updated = analysis_updated.replace("veyra_frame_analyzer", "Klystral.FrameAnalyzer")
@@ -455,6 +758,7 @@ def update(root: Path, apply: bool) -> list[str]:
 
     analysis_internal = analysis_internal_path.read_text(encoding="utf-8")
     analysis_internal_updated = replace_all(analysis_internal, ANALYSIS_TRANSLATIONS)
+    analysis_internal_updated = analysis_internal_updated.replace("\u7247\u6E90\u65F6\u95F4\u6233\u4E0D\u8FDE\u7EED\uFF08\u53D8\u5E27\u7387\u7247\u6E90\uFF09", "Source timestamp discontinuity (variable-frame-rate source)")
     analysis_internal_updated = analysis_internal_updated.replace("veyra_qml_ui.exe", "Klystral.Player.exe")
     if analysis_internal_updated != analysis_internal:
         changes.append("translated diagnostic hitch-cause labels")
@@ -504,11 +808,14 @@ def update(root: Path, apply: bool) -> list[str]:
         elif before != after:
             raise SystemExit(f"Klystral diagnostics localization is not applied: {path.relative_to(root)}")
 
+    untranslated = []
     for path, content in ((perf_path, perf_updated), (report_path, report_updated), (analyzer_path, analyzer_updated),
                           (analysis_path, analysis_updated), (analysis_internal_path, analysis_internal_updated)):
         for line_no, line in enumerate(content.splitlines(), 1):
             if re.search(r"[\u3400-\u9fff]", line) and not line.lstrip().startswith("//"):
-                raise SystemExit(f"Chinese remains in user-facing diagnostics source {path.relative_to(root)}:{line_no}")
+                untranslated.append(f"{path.relative_to(root)}:{line_no}: {line.strip()}")
+    if untranslated:
+        raise SystemExit("Chinese remains in user-facing diagnostics source:\n" + "\n".join(untranslated))
     if ("Veyra" in report_updated or "Veyra\u8BCA\u65AD" in perf_updated
             or any(name in content for content in (perf_updated, analyzer_updated, analysis_updated, system_updated, capture_updated, qml_dialog_updated)
                    for name in ("veyra_qml_ui.exe", "veyra_frame_analyzer.exe"))):

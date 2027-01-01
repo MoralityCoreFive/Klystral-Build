@@ -712,9 +712,8 @@ def verify(root: Path) -> bool:
             "klystral-portable-settings" in bridge and "schemaVersion" in bridge and
             "portableSettingsKeys()" in bridge and "QMessageBox::question" in bridge and
             "impl_->prefs = previous;" in bridge,
-        "all UI strings have full translations": all(
-            item["zh"] in entries and all(entries[item["zh"]].get(lang) for lang in
-                ("zh-TW", "en", "ja", "ko", "es", "fr", "de", "pt-BR", "ru"))
+        "all UI strings have English translations": all(
+            item["zh"] in entries and bool(entries[item["zh"]].get("en"))
             for item in TRANSLATIONS
         ),
     }

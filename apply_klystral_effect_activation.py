@@ -9,15 +9,8 @@ from pathlib import Path
 PATCHES = {
     "src/ui/bridge/Hardware.cpp": [
         (
-            "    if(s.running&&!engine::videoSrAvailableForSource(engine::kVideoSrXess,s.image,s.capture))\n"
-            "        caps[\"sr\"+QString::number(engine::kVideoSrXess)]=QVariantMap{\n"
-            "            {\"available\",false},{\"reason\",tr(\"Intel XeSS \u8D85\u5206\u5F53\u524D\u4EC5\u7528\u4E8E\u89C6\u9891\u64AD\u653E\")}};\n"
             "    return caps;",
-            '''    if(s.running&&!engine::videoSrAvailableForSource(engine::kVideoSrXess,s.image,s.capture))
-        caps["sr"+QString::number(engine::kVideoSrXess)]=QVariantMap{
-            {"available",false},{"reason",tr("Intel XeSS \u8D85\u5206\u5F53\u524D\u4EC5\u7528\u4E8E\u89C6\u9891\u64AD\u653E")}};
-
-    // A file/adapter scan is only a preflight. "working" requires the live
+            '''    // A file/adapter scan is only a preflight. "working" requires the live
     // graph to have measured an effect stage and presented its result.
     const auto& requestedSettings=settings();
     for(auto it=caps.begin();it!=caps.end();++it){

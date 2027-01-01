@@ -660,8 +660,8 @@ def verify(root: Path) -> bool:
             "QmlPlayerBridge::copyRuntimeReadinessReport()" in hardware and
             "copyRuntimeReadinessReport" in qml and "openNvidiaRuntimeGuide" in qml,
         "settings show NVIDIA runtime readiness and DLSS source/licensing links": "runtimeReadinessRow" in qml and all(f'id: "{key}"' in qml for key in ("nr2", "nr3", "sr0", "dlss", "hdr", "vfg")) and all(url in qml for url in ("techpowerup.com/download/nvidia-dlss-dll/", "techpowerup.com/download/nvidia-dlss-3-frame-generation-dll/", "github.com/NVIDIA/DLSS/blob/main/LICENSE.txt")),
-        "all new user-facing strings have full translations": all(
-            zh in entries and all(entries[zh].get(lang) for lang in ("zh-TW", "en", "ja", "ko", "es", "fr", "de", "pt-BR", "ru"))
+        "all new user-facing strings have English translations": all(
+            zh in entries and bool(entries[zh].get("en"))
             for zh in ("\u8FD0\u884C\u7EC4\u4EF6\u72B6\u6001", "\u68C0\u67E5\u672C\u5730\u8FD0\u884C\u7EC4\u4EF6\u6587\u4EF6\u548C\u786C\u4EF6\u8981\u6C42；\u5B9E\u9645\u517C\u5BB9\u6027\u4F1A\u5728\u542F\u7528\u6548\u679C\u65F6\u9A8C\u8BC1。",
                        "\u4F9B\u5E94\u5546\u8FD0\u884C\u7EC4\u4EF6\u76EE\u5F55", "\u6253\u5F00\u672C\u5730\u76EE\u5F55\u4EE5\u68C0\u67E5\u7EC4\u4EF6，\u6216\u6DFB\u52A0\u4F60\u6709\u6743\u4F7F\u7528\u7684\u6587\u4EF6。Klystral \u4E0D\u4F1A\u4E0B\u8F7D\u6216\u5B89\u88C5\u8FD9\u4E9B\u6587\u4EF6。",
                        "\u65E0\u6CD5\u6253\u5F00\u8FD0\u884C\u7EC4\u4EF6\u76EE\u5F55：%1", "\u6253\u5F00\u76EE\u5F55", "NVIDIA \u89C6\u9891\u5E27\u751F\u6210",

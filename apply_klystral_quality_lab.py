@@ -362,7 +362,7 @@ bool QmlPlayerBridge::saveQualityComparisonReport() {
     "src/ui/bridge/Export.cpp": [
         (
             '            i.lastScreenshot=written;i.pendingScreenshot.clear();\n'
-            '            veyra::log::info("ui-screenshot","saved path="+written.toStdString());',
+            '            veyra::log::info("ui-screenshot","saved path="+written.toStdString()+(secondary.isEmpty()?"":" secondary="+secondary.toStdString()));',
             '''            i.lastScreenshot=written;
             QFile captured(written);
             bool sidecarWritten=false;
@@ -420,8 +420,8 @@ bool QmlPlayerBridge::saveQualityComparisonReport() {
             "KLYSTRAL_QUALITY_LAB_COLUMN",
         ),
         (
-            '{ id: "perf",   label: qsTr("\u6027\u80FD"), icon: "gauge" },',
-            '{ id: "perf",   label: qsTr("\u6027\u80FD"), icon: "gauge" },\n'
+            '{ id: "perf",   label: qsTr("\u6027\u80FD\u4E0E\u8BCA\u65AD"), icon: "gauge" },',
+            '{ id: "perf",   label: qsTr("\u6027\u80FD\u4E0E\u8BCA\u65AD"), icon: "gauge" },\n'
             '        { id: "quality", label: qsTr("Quality Lab"), icon: "monitor" },',
             "KLYSTRAL_QUALITY_LAB_NAV",
         ),

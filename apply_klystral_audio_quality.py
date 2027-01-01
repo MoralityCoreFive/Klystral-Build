@@ -61,11 +61,11 @@ NEW_INVALID = '''    limitPcmPeaks(invalid.data(),2,2);
 HEALTH_PATCHES = (
     (
         "include/veyra/ui/QmlPlayerBridge.h",
-        "    Q_PROPERTY(bool audioSkewKnown READ audioSkewKnown NOTIFY snapshotChanged)",
-        "    Q_PROPERTY(bool audioSkewKnown READ audioSkewKnown NOTIFY snapshotChanged)\n"
-        "    Q_PROPERTY(qulonglong captureAudioUnderruns READ captureAudioUnderruns NOTIFY snapshotChanged)\n"
-        "    Q_PROPERTY(qulonglong captureAudioResets READ captureAudioResets NOTIFY snapshotChanged)\n"
-        "    Q_PROPERTY(qulonglong captureAudioEndpointRetries READ captureAudioEndpointRetries NOTIFY snapshotChanged)\n"
+        "    Q_PROPERTY(bool audioSkewKnown READ audioSkewKnown NOTIFY telemetryChanged)",
+        "    Q_PROPERTY(bool audioSkewKnown READ audioSkewKnown NOTIFY telemetryChanged)\n"
+        "    Q_PROPERTY(qulonglong captureAudioUnderruns READ captureAudioUnderruns NOTIFY telemetryChanged)\n"
+        "    Q_PROPERTY(qulonglong captureAudioResets READ captureAudioResets NOTIFY telemetryChanged)\n"
+        "    Q_PROPERTY(qulonglong captureAudioEndpointRetries READ captureAudioEndpointRetries NOTIFY telemetryChanged)\n"
         "    // KLYSTRAL_AUDIO_HEALTH_PROPERTIES",
         "KLYSTRAL_AUDIO_HEALTH_PROPERTIES",
     ),

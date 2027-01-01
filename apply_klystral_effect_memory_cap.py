@@ -60,26 +60,34 @@ inline FailedBackend memoryBudgetCapFallback(uint64_t capBytes, bool frameGenera
         "KLYSTRAL_EFFECT_MEMORY_CAP_SETTER",
     ),
     "src/engine/EngineController.cpp#apply": (
-        "auto initializePreview=[&](pipeline::EnhanceGraphDesc& desc,PlayerOptions& selected,bool preserveWorkingFg=false,bool preserveWorkingNr=false){\n"
+        "auto initializePreview=[&](pipeline::EnhanceGraphDesc& desc,PlayerOptions& selected,bool preserveWorkingFg=false,\n"
+        "                                       bool preserveWorkingNr=false,bool deblurBudgetVerified=false){\n"
         "                backendRecoveryWarning.clear();",
-        "auto initializePreview=[&](pipeline::EnhanceGraphDesc& desc,PlayerOptions& selected,bool preserveWorkingFg=false,bool preserveWorkingNr=false){\n"
+        "auto initializePreview=[&](pipeline::EnhanceGraphDesc& desc,PlayerOptions& selected,bool preserveWorkingFg=false,\n"
+        "                                       bool preserveWorkingNr=false,bool deblurBudgetVerified=false){\n"
         "                backendRecoveryWarning.clear();\n"
         "                desc.effectVramCapMiB=effectVramCapMiB_.load();",
         "KLYSTRAL_EFFECT_MEMORY_CAP_APPLY",
     ),
     "src/engine/EngineController.cpp#prewarm": (
-        "pending_=[this,settings,width,height]{\n"
-        "            if(!prewarmEnabled_)return;\n"
-        "            CoInitializeEx(nullptr,COINIT_MULTITHREADED);\n"
-        "            auto candidate=std::make_unique<PreviewGpuSession>();prewarmed_.reset();\n"
-        "            log::info(\"prewarm\",\"event=begin owner=engine-dispatcher\");\n"
-        "            const bool ready=candidate->prepare(settings,width,height);",
-        "pending_=[this,settings,width,height,effectCap=uint32_t(effectVramCapMiB_.load())]{\n"
-        "            if(!prewarmEnabled_)return;\n"
-        "            CoInitializeEx(nullptr,COINIT_MULTITHREADED);\n"
-        "            auto candidate=std::make_unique<PreviewGpuSession>();prewarmed_.reset();\n"
-        "            log::info(\"prewarm\",\"event=begin owner=engine-dispatcher\");\n"
-        "            const bool ready=candidate->prepare(settings,width,height,effectCap);",
+        "pending_=[this,settings,width,height,coreOnly,enabled]{\n"
+        "            if(!enabled()||(coreOnly&&prewarmed_))return;\n"
+        "            const auto com=CoInitializeEx(nullptr,COINIT_MULTITHREADED);\n"
+        "            {\n"
+        "                auto candidate=std::make_unique<PreviewGpuSession>();\n"
+        "                prewarmed_.reset();\n"
+        "                const auto kind=coreOnly?\"ngx-core\":\"full\";\n"
+        "                log::info(\"prewarm\",std::format(\"event=begin kind={} owner=engine-dispatcher\",kind));\n"
+        "                const bool ready=coreOnly?candidate->prepareCore(settings,width,height):candidate->prepare(settings,width,height);",
+        "pending_=[this,settings,width,height,coreOnly,enabled,effectCap=uint32_t(effectVramCapMiB_.load())]{\n"
+        "            if(!enabled()||(coreOnly&&prewarmed_))return;\n"
+        "            const auto com=CoInitializeEx(nullptr,COINIT_MULTITHREADED);\n"
+        "            {\n"
+        "                auto candidate=std::make_unique<PreviewGpuSession>();\n"
+        "                prewarmed_.reset();\n"
+        "                const auto kind=coreOnly?\"ngx-core\":\"full\";\n"
+        "                log::info(\"prewarm\",std::format(\"event=begin kind={} owner=engine-dispatcher\",kind));\n"
+        "                const bool ready=coreOnly?candidate->prepareCore(settings,width,height):candidate->prepare(settings,width,height,effectCap);",
         "KLYSTRAL_EFFECT_MEMORY_CAP_PREWARM_CALL",
     ),
     "include/veyra/engine/PreviewGpuSession.h": (
@@ -183,17 +191,6 @@ inline FailedBackend memoryBudgetCapFallback(uint64_t capBytes, bool frameGenera
     if(context_.videoMemoryInfo(budget,usage)){
         veyra::log::info("memory",std::format("graph lower-bound={}MiB budget={}MiB usage={}MiB; SDK allocations additional",estimate>>20,budget>>20,usage>>20));""",
         "KLYSTRAL_EFFECT_MEMORY_CAP_ESTIMATES",
-    ),
-    "src/pipeline/EnhanceGraph.cpp#removeold": (
-        "        const unsigned temporalModels=srEnabled_?unsigned(temporalSrQuality(finalVideoSrQuality(desc_)))+\n"
-        "            unsigned(desc_.firstSrRuns(0))+unsigned(desc_.firstSrRuns(engine::kVideoSrFsr))+\n"
-        "            unsigned(desc_.firstSrRuns(engine::kVideoSrXess)):0u;\n"
-        "        const uint64_t srModels=std::max(1u,unsigned(vfxFinal)+unsigned(vfxFirst)+unsigned(srEnabled_&&ngxVideoSrPass(desc_))+temporalModels);\n"
-        "        const uint64_t stagedReserve=stagedSr?((nrEnabled_?(1024ull<<20):0)+\n"
-        "            (vfg?uint64_t(workW_)*workH_*128u:0)+srModels*(256ull<<20)):0;\n"
-        "        const uint64_t sdkReserve=stagedReserve+dlaaInstances*(256ull<<20);\n",
-        "        // SDK reservations are calculated above with the effect-specific estimates.\n",
-        "KLYSTRAL_EFFECT_MEMORY_CAP_REMOVE_OLD_RESERVES",
     ),
     "src/engine/EngineController.cpp#notice": (
         'backendRecoveryWarning+=std::format(L"Available video memory is too low; {} was disabled to keep the remaining pipeline running",stage);',

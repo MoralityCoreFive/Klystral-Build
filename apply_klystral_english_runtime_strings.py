@@ -72,7 +72,9 @@ REWRITES = {
          "                                    { id: \"fr\", label: \"Français\" },\n"
          "                                    { id: \"de\", label: \"Deutsch\" },\n"
          "                                    { id: \"pt-BR\", label: \"Português (Brasil)\" },\n"
-         "                                    { id: \"ru\", label: \"Русский\" }\n"
+         "                                    { id: \"ru\", label: \"Русский\" },\n"
+         "                                    { id: \"tr\", label: \"Türkçe\" },\n"
+         "                                    { id: \"pl\", label: \"Polski\" }\n"
          "                                ]\n"
          "                                value: (options.find(o => o.id === (veyra.preferences.language || \"auto\")) || options[0]).label\n"
          "                                onPicked: id => veyra.setPreference(\"language\", id)\n"
@@ -90,18 +92,18 @@ REWRITES = {
          "                        }"),
     ],
     "src/ui/bridge/Preferences.cpp": [
-        ("        static const QStringList languages{\"auto\", \"zh-CN\", \"zh-TW\", \"en\", \"ja\", \"ko\", \"es\", \"fr\", \"de\", \"pt-BR\", \"ru\"};\n"
+        ("        static const QStringList languages{\"auto\", \"zh-CN\", \"zh-TW\", \"en\", \"ja\", \"ko\", \"es\", \"fr\", \"de\", \"pt-BR\", \"ru\", \"tr\", \"pl\"};\n"
          "        if (!languages.contains(v)) return false;\n"
          "        stored = v;",
          "        // Keep accepting values saved by older versions, but normalize the interface to English.\n"
-         "        static const QStringList legacyLanguages{\"auto\", \"zh-CN\", \"zh-TW\", \"en\", \"ja\", \"ko\", \"es\", \"fr\", \"de\", \"pt-BR\", \"ru\"};\n"
+         "        static const QStringList legacyLanguages{\"auto\", \"zh-CN\", \"zh-TW\", \"en\", \"ja\", \"ko\", \"es\", \"fr\", \"de\", \"pt-BR\", \"ru\", \"tr\", \"pl\"};\n"
          "        if (!legacyLanguages.contains(v)) return false;\n"
          "        stored = QStringLiteral(\"en\");"),
     ],
     "scripts/i18n/extract.py": [
         ("Collect every Chinese source string into i18n/catalog.json, keeping existing translations.",
          "Collect every Chinese source string into i18n/catalog.json, keeping English translations."),
-        ("LANGS = ('zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'pt-BR', 'ru')",
+        ("LANGS = ('zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'pt-BR', 'ru', 'tr', 'pl')",
          "LANGS = ('en',)"),
     ],
     "apps/veyra-qml/main.cpp": [
@@ -196,7 +198,7 @@ REWRITES = {
          "    gEnglishUi = englishUiPreference(root / L\"runtime_local\" / L\"user-data-2.0.0\");\n"
          "    if (packageFlavor(root).empty() || !plainPath(root / versionState, false))\n"
          "        return showError(localizedPair(L\"\u4FBF\u643A\u5305\u6587\u4EF6\u4E0D\u5B8C\u6574，\u8BF7\u91CD\u65B0\u89E3\u538B。\", L\"Extract the complete Klystral portable ZIP.\").c_str());"),
-        ("    const auto profile = resolveProfile(root, versions, initialArgs);",
+        ("    const auto profile = resolveProfile(root, initialArgs);",
          "    const auto profile = resolveProfile(root, versions, initialArgs);\n"
          "    gEnglishUi = englishUiPreference(profile);"),
         ("    if (lockError == ERROR_SHARING_VIOLATION)\n"
@@ -281,7 +283,21 @@ ENGLISH = {
     " · \u9A71\u52A8\u9ED8\u8BA4": " · Driver default",
     " · \u5F53\u524D\u64AD\u653E\u5668\u4E0D\u652F\u6301": " · Unsupported by this player",
     " · \u8303\u56F4\u5019\u9009（\u8FDE\u63A5\u65F6\u9A8C\u8BC1）": " · Range candidate (verified on connection)",
-    " · \u6821\u51C6\u4E2D": " · calibrating",
+    " · \u6821\u51C6\u4E2D": " · calibrating",    "；本次进程内 CUDA 上下文已受损，请重启 Veyra 后即可正常使用 VFG 高档或低档":
+        "; the CUDA context in this process is damaged. Restart Klystral before using VFG High or Low again.",
+    "无法采集此窗口：目标窗口可能以管理员权限运行（请尝试以管理员身份运行 Veyra），或启用了防截屏 / DRM 保护":
+        "Cannot capture this window. The target may be running as administrator (try running Klystral as administrator) or may use screen-capture protection or DRM.",
+    "导入 Veyra 权重配方请选择当前槽位": "Select the current slot before importing a Klystral weight recipe.",
+    "配置已写入 NVIDIA 驱动，需重启 Veyra 生效": "The configuration was written to the NVIDIA driver. Restart Klystral to apply it.",
+    "GameSub 更新尚未恢复，请重启 Veyra": "GameSub is not ready after updating. Restart Klystral.",
+    "正在等待 Veyra 音频…": "Waiting for Klystral audio…",
+    "正在匹配 Veyra 音频…": "Matching Klystral audio…",
+    "检测到 OBS。GPU 优先级已限制为“高”，重启 Veyra 后界面将使用软件绘制。":
+        "OBS detected. GPU priority is limited to High. The interface will use software rendering after Klystral restarts.",
+    "检测到 OBS。重启 Veyra 后界面将使用软件绘制。":
+        "OBS detected. The interface will use software rendering after Klystral restarts.",
+    "直播时画面输出 %1 帧，与 OBS 常用的 60 帧画布不成整数倍。请将输出帧率与画布匹配，或用 Veyra 虚拟摄像机按 OBS 帧率取帧":
+        "The live output rate of %1 fps is not an integer multiple of the common 60 fps OBS canvas. Match the output and canvas rates, or use the Klystral virtual camera to sample at the OBS rate.",
 }
 
 

@@ -3,7 +3,7 @@
 
 The engine's internal C++ namespace, QML module name, target names and third-party
 identifiers intentionally remain stable. Only product-facing identity and
-release/update boundaries are changed. Run with --apply on a clean v2.2.2 checkout.
+release/update boundaries are changed. Run with --apply on a clean v2.2.7 checkout.
 """
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 ASSETS = ROOT / "assets"
-BASE = "project(veyra VERSION 2.2.2 LANGUAGES C CXX)"
+BASE = "project(veyra VERSION 2.2.7 LANGUAGES C CXX)"
 
 # Product-facing Chinese strings introduced by the Klystral fork, plus inherited
 # UI strings that were missing English catalog entries. Keep these source keys
@@ -378,7 +378,7 @@ def patch_theme(path: Path) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, required=True, help="Path to a clean v2.2.2 checkout")
+    parser.add_argument("--root", type=Path, required=True, help="Path to a clean v2.2.7 checkout")
     parser.add_argument("--apply", action="store_true", help="Apply modifications (without this, only validate the base tree)")
     parser.add_argument("--check", action="store_true", help="Check a previously rebranded tree")
     args = parser.parse_args()
@@ -439,7 +439,7 @@ def main() -> int:
     if not args.apply:
         print("Base tree detected. Re-run with --apply to make the fork changes.")
         if BASE not in read(cmake):
-            parser.error("Expected the untouched v2.2.2 CMake project declaration")
+            parser.error("Expected the untouched v2.2.7 CMake project declaration")
         if not (ROOT_TREE / "LICENSE").is_file() or not (ROOT_TREE / "THIRD_PARTY_NOTICES.md").is_file():
             parser.error("Upstream licence or third-party notices are missing; refusing to continue")
         return 0
@@ -447,7 +447,7 @@ def main() -> int:
     if "project(klystral VERSION 0.1.0 LANGUAGES C CXX)" in read(cmake):
         parser.error("This tree already appears to be rebranded; refusing to apply twice")
     if BASE not in read(cmake):
-        parser.error("Expected untouched v2.2.2 source. Rebase this script before applying to another upstream revision.")
+        parser.error("Expected untouched v2.2.7 source. Rebase this script before applying to another source revision.")
     for required in ("LICENSE", "THIRD_PARTY_NOTICES.md", "apps/veyra-qml/main.cpp", "qml/Veyra/Theme.qml"):
         if not (ROOT_TREE / required).is_file():
             parser.error(f"Required upstream file is missing: {required}")
@@ -484,7 +484,7 @@ def main() -> int:
     cm = cm.replace('  add_executable(veyra_update_worker apps/veyra-portable/UpdateWorker.cpp)\n',
                     '  add_executable(veyra_update_worker apps/veyra-portable/UpdateWorker.cpp)\n'
                     '  set_target_properties(veyra_update_worker PROPERTIES OUTPUT_NAME "Klystral.UpdateWorker")\n')
-    player_anchor = ('  add_executable(veyra_qml_ui WIN32 apps/veyra-qml/main.cpp apps/veyra-qml/ProfileInstance.cpp\n'
+    player_anchor = ('  add_executable(veyra_qml_ui WIN32 apps/veyra-qml/main.cpp apps/veyra-qml/ProfileInstance.cpp apps/veyra-qml/GameSubSelfTest.cpp\n'
                      '    src/ui/QmlDataDirectory.cpp src/ui/QmlDiskCache.cpp)\n')
     if cm.count(player_anchor) != 1:
         raise RuntimeError("Could not locate the native player target")
@@ -943,37 +943,37 @@ See [development notes](docs/DEVELOPMENT.md), the [GPL-3.0 license](LICENSE), an
 """)
     write(ROOT_TREE / "docs/DEVELOPMENT.md", """# Klystral development
 
-Klystral is a Windows x64 C++20 / Qt 6 / QML / Direct3D 12 source fork. Use a current Visual Studio 2022 C++ toolchain, CMake 3.24+, Ninja, the Qt version specified by the upstream build, and the audited FFmpeg/SDK dependencies required by your selected feature switches.
+Klystral is a Windows x64 C++20 / Qt 6 / QML / Direct3D 12 source fork. Use a current Visual Studio 2022 C++ toolchain, CMake 3.24+, Ninja, Qt 6.8.3, and the pinned FFmpeg/SDK dependencies required by your selected feature switches.
 
 Start with `docs/KLYSTRAL_FORK.md` and the repository's `CMakePresets.json`. Configure a fresh build directory; do not reuse an upstream CMake cache. A basic local configuration is:
 
 ```powershell
 cmake -S . -B out/build/klystral -G Ninja -DCMAKE_BUILD_TYPE=Release -DKLYSTRAL_RELEASE_REPOSITORY= -DKLYSTRAL_UPDATE_PUBLIC_KEY=
-cmake --build out/build/klystral --target veyra_qml_ui
+cmake --build out/build/klystral --config Release
 ```
 
 The build target and some internal source paths retain established compatibility identifiers. They do not change the product identity. Add SDK roots and optional feature switches only when those dependencies have been installed and licensed locally.
 
-Do not package a release until both GPU-specific stages and every runtime/redistribution licence have been audited. Update checks are intentionally unavailable until a Klystral repository and new Ed25519 public key have been configured.
+Stable Windows portable builds use the configured Klystral release repository and public update key. Keep the signing key offline and preserve the source and third-party notices included with the project.
 """)
-    write(ROOT_TREE / "docs/KLYSTRAL_FORK.md", '''# Klystral fork integration notes
+    write(ROOT_TREE / "docs/KLYSTRAL_FORK.md", '''# Klystral source and integration notes
 
 ## Source baseline
 
-- Source baseline: pinned upstream revision
-- Base tag: `v2.2.2`
-- Base commit: `52481824847b6ad20c9872af1fa3575ff8b74141`
-- Fork product version: `0.1.0`
+- Source baseline: pinned release
+- Base tag: `v2.2.7`
+- Base commit: `41c34fad845625b09c5c553c6abf6a50da7d90f3`
+- Klystral product version: configured by the portable release workflow
 - Product identity: `Klystral`
-- Public release repository: **not configured**
+- Public release repository: `MoralityCoreFive/Klystral-Build`
 
 ## Important boundaries
 
-1. Some upstream namespaces, internal QML module identifiers, CMake target names and source filenames remain for build compatibility. Renaming those globally would touch generated Qt resources, plugin imports, shaders, tests and build scripts.
+1. Some inherited namespaces, internal QML module identifiers, CMake target names and source filenames remain for build compatibility. Renaming those globally would touch generated Qt resources, plugin imports, shaders, tests and build scripts.
 2. The product profile, single-instance identity, screenshot folder, portable launcher, portable marker, installer identity and visible artwork are Klystral-specific. Install Klystral in a dedicated folder.
-3. Automatic release checks and signed portable updates are inactive in generic builds. Signed Klystral release builds must configure `KLYSTRAL_RELEASE_REPOSITORY=owner/name` and the matching Klystral Ed25519 public key. Keep the private key offline and do not reuse upstream signing material.
-4. Creator sponsorship destinations and upstream issue/release routing are removed from the product UI. Configure Klystral's own support pages only after the fork has its own maintainer and repository.
-5. Third-party source, proprietary SDKs, models, driver runtimes and redistribution permissions must be audited separately. A successful compile is not evidence that a distributable package is legally or technically complete.
+3. Signed portable update checks are enabled only in stable builds with `KLYSTRAL_RELEASE_REPOSITORY=owner/name` and the matching Klystral Ed25519 public key. The private key is stored offline and is never included in source or build artifacts.
+4. Product support and release links use Klystral destinations.
+5. Retain the included source and third-party notices when modifying or redistributing the project. Proprietary driver runtimes and model files are supplied separately by the user.
 
 ## Branding files
 
@@ -981,17 +981,17 @@ Do not package a release until both GPU-specific stages and every runtime/redist
 
 ## Build and validation
 
-Use the repository's existing Windows/MSVC/Qt build instructions as the starting point. Replace machine-specific dependency paths with your local SDK/runtime locations. The inherited pipeline has extensive hardware-specific tests, but the Klystral rebrand patch itself has not been compiled or exercised on Windows in the patch-preparation environment.
+Use the repository's existing Windows/MSVC/Qt build instructions as the starting point. Replace machine-specific dependency paths with your local SDK/runtime locations. The portable release workflow builds and checks the Windows x64 packages on a Windows runner. Physical playback, image quality, frame pacing, HDR and audio synchronization still require testing on the target hardware.
 
 After applying, run:
 
 ```powershell
 python scripts/klystral-rebrand-check.py
 cmake -S . -B out/build/klystral -D KLYSTRAL_RELEASE_REPOSITORY= -D KLYSTRAL_UPDATE_PUBLIC_KEY=
-cmake --build out/build/klystral --target veyra_qml_ui --config Release
+cmake --build out/build/klystral --config Release
 ```
 
-The launcher/installer packaging path requires a complete audited GPU stage and Inno Setup. Do not publish a portable package until both per-GPU stages, manifests, licence files and runtime redistributables have been audited. The updater cannot check for releases until a repository and Klystral signing key are configured.
+Use the portable build workflow for distribution. Stable packages target NVIDIA Windows x64. User-supplied proprietary runtime files are not bundled. The updater requires a signed manifest matching the release public key.
 ''')
 
     print("Applied Klystral branding and fork-isolation changes.")

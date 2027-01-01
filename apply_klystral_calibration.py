@@ -25,11 +25,11 @@ PATCHES = {
     ],
     "include/veyra/ui/QmlPlayerBridge.h": [
         (
-            "    Q_PROPERTY(double scheduleP95Ms READ scheduleP95Ms NOTIFY snapshotChanged)",
-            "    Q_PROPERTY(double scheduleP95Ms READ scheduleP95Ms NOTIFY snapshotChanged)\n"
-            "    Q_PROPERTY(double chainP95Ms READ chainP95Ms NOTIFY snapshotChanged)\n"
-            "    Q_PROPERTY(double chainP99Ms READ chainP99Ms NOTIFY snapshotChanged)\n"
-            "    Q_PROPERTY(QString calibrationSourceSession READ calibrationSourceSession NOTIFY snapshotChanged)",
+            "    Q_PROPERTY(double scheduleP95Ms READ scheduleP95Ms NOTIFY telemetryChanged)",
+            "    Q_PROPERTY(double scheduleP95Ms READ scheduleP95Ms NOTIFY telemetryChanged)\n"
+            "    Q_PROPERTY(double chainP95Ms READ chainP95Ms NOTIFY telemetryChanged)\n"
+            "    Q_PROPERTY(double chainP99Ms READ chainP99Ms NOTIFY telemetryChanged)\n"
+            "    Q_PROPERTY(QString calibrationSourceSession READ calibrationSourceSession NOTIFY telemetryChanged)",
             "KLYSTRAL_CALIBRATION_PROPERTIES",
         ),
         (

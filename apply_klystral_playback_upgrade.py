@@ -54,7 +54,7 @@ def check(root: Path) -> bool:
 def _apply_in_place(root: Path) -> None:
     cmake = read(root, "CMakeLists.txt")
     if PROJECT_MARKER not in cmake:
-        raise RuntimeError("Apply the Klystral 0.1.0 rebrand first; refusing to patch an unknown source revision")
+        raise RuntimeError("Expected the rebranded Klystral 0.1.0 source baseline")
     if UPGRADED_PROJECT_MARKER in cmake:
         raise RuntimeError("Klystral 0.2.0 playback upgrade already appears to be applied")
     if (root / "include/veyra/media/DeinterlaceOptions.h").exists():
@@ -104,8 +104,8 @@ struct DeinterlaceOptions {
     replace_once(root, "include/veyra/media/FFmpegDeinterlacer.h",
                  "#include <memory>\n", "#include <memory>\n#include \"veyra/media/DeinterlaceOptions.h\"\n")
     replace_once(root, "include/veyra/media/FFmpegDeinterlacer.h",
-                 "bool open(const AVFrame*,const HardwareSurfaceView*,int tbNum,int tbDen,int fpsNum,int fpsDen);",
-                 "bool open(const AVFrame*,const HardwareSurfaceView*,int tbNum,int tbDen,int fpsNum,int fpsDen,DeinterlaceOptions options = {});")
+                 "bool open(const AVFrame*,const HardwareSurfaceView*,int tbNum,int tbDen,int fpsNum,int fpsDen,std::optional<bool> topFieldFirst={});",
+                 "bool open(const AVFrame*,const HardwareSurfaceView*,int tbNum,int tbDen,int fpsNum,int fpsDen,std::optional<bool> topFieldFirst={},DeinterlaceOptions options = {});")
     replace_once(root, "include/veyra/source/IFrameSource.h",
                  "#include \"veyra/media/NetworkSettings.h\"\n",
                  "#include \"veyra/media/NetworkSettings.h\"\n#include \"veyra/media/DeinterlaceOptions.h\"\n")
@@ -119,20 +119,19 @@ struct DeinterlaceOptions {
                  "    bool deinterlace=true; // automatic file deinterlace, preserves progressive bypass\n",
                  "    bool deinterlace=true; // automatic file deinterlace, preserves progressive bypass\n    media::DeinterlaceOptions deinterlaceOptions; // Klystral 0.2.0 explicit path/cadence/parity\n")
     replace_once(root, "include/veyra/engine/EngineController.h",
-                 "        if(keep){o.audioPath=keep->audioPath;o.network.requestHeaders=keep->network.requestHeaders;o.network.userAgent=keep->network.userAgent;}\n",
-                 "        if(keep){o.audioPath=keep->audioPath;o.network.requestHeaders=keep->network.requestHeaders;o.network.userAgent=keep->network.userAgent;\n"
-                 "            o.deinterlace=keep->deinterlace;o.deinterlaceOptions=keep->deinterlaceOptions;}\n")
+                 "        if(keep){o.deinterlace=keep->deinterlace;",
+                 "        if(keep){o.deinterlace=keep->deinterlace;o.deinterlaceOptions=keep->deinterlaceOptions;")
 
     # Give MediaFileSource the requested options and pass them to the filter.
     replace_once(root, "include/veyra/source/MediaFileSource.h",
                  "    bool deinterlaceEnabled_=true,filterDraining_=false;\n",
                  "    bool deinterlaceEnabled_=true,filterDraining_=false;\n    media::DeinterlaceOptions deinterlaceOptions_{};\n")
     replace_once(root, "src/source/MediaFileSource.cpp",
-                 "    deinterlaceEnabled_=desc.deinterlace;filterDraining_=false;\n",
-                 "    deinterlaceEnabled_=desc.deinterlace;deinterlaceOptions_=desc.deinterlaceOptions;filterDraining_=false;\n")
+                 "    deinterlaceEnabled_=desc.deinterlace;filterDraining_=false;closeFieldParser();\n",
+                 "    deinterlaceEnabled_=desc.deinterlace;deinterlaceOptions_=desc.deinterlaceOptions;filterDraining_=false;closeFieldParser();\n")
     replace_once(root, "src/source/MediaFileSource.cpp",
-                 "if(!deinterlacer_.open(frame,surface,decoder_.frameTimeBaseNum(),decoder_.frameTimeBaseDen(),rate.num,rate.den)){",
-                 "if(!deinterlacer_.open(frame,surface,decoder_.frameTimeBaseNum(),decoder_.frameTimeBaseDen(),rate.num,rate.den,deinterlaceOptions_)){")
+                 "if(!deinterlacer_.open(frame,surface,decoder_.frameTimeBaseNum(),decoder_.frameTimeBaseDen(),rate.num,rate.den,topFirst)){",
+                 "if(!deinterlacer_.open(frame,surface,decoder_.frameTimeBaseNum(),decoder_.frameTimeBaseDen(),rate.num,rate.den,topFirst,deinterlaceOptions_)){")
     replace_once(root, "src/source/MediaFileSource.cpp",
                  "                    info_.averageFps=av_q2d(rate)*2;info_.nominalRateNum=rate.num*2;info_.nominalRateDen=rate.den;\n",
                  "                    const int outputMultiplier=(deinterlacer_.path()==\"bwdif-software\"&&deinterlaceOptions_.output==media::DeinterlaceOutput::Film)?1:2;\n"
@@ -158,8 +157,8 @@ struct DeinterlaceOptions {
     # Make the FFmpeg filter select only a real path. CPU BWDIF supports film/video
     # cadence and explicit field parity; the D3D12 provider remains field-rate.
     replace_once(root, "src/media/FFmpegDeinterlacer.cpp",
-                 "bool FFmpegDeinterlacer::open(const AVFrame* frame,const HardwareSurfaceView* surface,int num,int den,int fpsNum,int fpsDen){",
-                 "bool FFmpegDeinterlacer::open(const AVFrame* frame,const HardwareSurfaceView* surface,int num,int den,int fpsNum,int fpsDen,DeinterlaceOptions options){")
+                 "bool FFmpegDeinterlacer::open(const AVFrame* frame,const HardwareSurfaceView* surface,int num,int den,int fpsNum,int fpsDen,std::optional<bool> topFieldFirst){",
+                 "bool FFmpegDeinterlacer::open(const AVFrame* frame,const HardwareSurfaceView* surface,int num,int den,int fpsNum,int fpsDen,std::optional<bool> topFieldFirst,DeinterlaceOptions options){")
     replace_once(root, "src/media/FFmpegDeinterlacer.cpp",
                  "    const bool hardware=input->format==AV_PIX_FMT_D3D12;\n"
                  "    const char* name=hardware?\"deinterlace_d3d12\":\"bwdif\";\n"
@@ -202,8 +201,12 @@ struct DeinterlaceOptions {
                  "                if(!i.observedPictureTicks)i.observedPictureTicks=spacing;\n",
                  "                if(clock.interlaced&&!i.observedPictureTicks)i.observedPictureTicks=spacing;\n")
     replace_once(root, "src/media/FFmpegDeinterlacer.cpp",
-                 "    log::info(\"deinterlace\",std::format(\"method={} fieldRate=true inputFps={}/{} outputTimeBase={}/{} gpuPixelReadbacks=0\",i.path,fpsNum,fpsDen,i.num,i.den));\n",
-                 "    log::info(\"deinterlace\",std::format(\"method={} fieldRate={} inputFps={}/{} outputTimeBase={}/{} gpuPixelReadbacks=0\",i.path,i.outputMode==DeinterlaceOutput::Video,fpsNum,fpsDen,i.num,i.den));\n")
+                 "    const bool flagged=(frame->flags&AV_FRAME_FLAG_TOP_FIELD_FIRST)!=0;\n"
+                 "    log::info(\"deinterlace\",std::format(\"method={} fieldRate=true inputFps={}/{} outputTimeBase={}/{} topFieldFirst={} gpuPixelReadbacks=0\",\n"
+                 "        i.path,fpsNum,fpsDen,i.num,i.den,flagged==topFieldFirst.value_or(flagged)?(flagged?\"flag\":\"no\"):flagged?\"forced-no\":\"forced\"));\n",
+                 "    const bool flagged=(frame->flags&AV_FRAME_FLAG_TOP_FIELD_FIRST)!=0;\n"
+                 "    log::info(\"deinterlace\",std::format(\"method={} fieldRate={} inputFps={}/{} outputTimeBase={}/{} topFieldFirst={} gpuPixelReadbacks=0\",\n"
+                 "        i.path,i.outputMode==DeinterlaceOutput::Video,fpsNum,fpsDen,i.num,i.den,flagged==topFieldFirst.value_or(flagged)?(flagged?\"flag\":\"no\"):flagged?\"forced-no\":\"forced\"));\n")
     # Extend the existing synthetic field-cadence fixture with a Film-cadence
     # fixture; both exercise the real bundled CPU BWDIF implementation.
     replace_once(root, "tests/integration/NetworkInterlaceTests.cpp",
@@ -214,7 +217,7 @@ struct DeinterlaceOptions {
                  "        ok=ok&&filter.open(input,nullptr,1,90000,50,1);\n",
                  "        media::DeinterlaceOptions deinterlaceOptions;\n"
                  "        if(film){deinterlaceOptions.mode=media::DeinterlaceMode::CpuBwdif;deinterlaceOptions.output=media::DeinterlaceOutput::Film;deinterlaceOptions.parity=media::DeinterlaceParity::TopFirst;}\n"
-                 "        ok=ok&&filter.open(input,nullptr,1,90000,50,1,deinterlaceOptions);\n")
+                 "        ok=ok&&filter.open(input,nullptr,1,90000,50,1,std::nullopt,deinterlaceOptions);\n")
     replace_once(root, "tests/integration/NetworkInterlaceTests.cpp",
                  "                ok=ok&&std::abs(offset-n*.02)<.0001;\n",
                  "                ok=ok&&std::abs(offset-n*(film?.04:.02))<.0001;\n"
@@ -258,10 +261,10 @@ struct DeinterlaceOptions {
                  "    options.deinterlaceOptions.parity=static_cast<media::DeinterlaceParity>(std::clamp(impl_->prefInt(\"deinterlaceParity\",0),0,2));\n"
                  "    options.deinterlace=deinterlaceAvailable()&&options.deinterlaceOptions.mode!=media::DeinterlaceMode::Disabled;\n")
     replace_once(root, "src/ui/bridge/Preferences.cpp",
-                 '        {"replaySeconds", {15, 600}}};\n',
+                 '        {"replaySeconds", {15, 600}},\n',
                  '        {"replaySeconds", {15, 600}},\n'
                  '        // Klystral 0.2.0: mode 0 auto, 1 D3D12, 2 CPU BWDIF, 3 off.\n'
-                 '        {"deinterlaceMode", {0, 3}}, {"deinterlaceOutput", {0, 1}}, {"deinterlaceParity", {0, 2}}};\n')
+                 '        {"deinterlaceMode", {0, 3}}, {"deinterlaceOutput", {0, 1}}, {"deinterlaceParity", {0, 2}},\n')
 
     # Replace the opaque toggle with transparent backend/cadence controls.
     old_qml = '''                        VRow {

@@ -9,8 +9,8 @@ from pathlib import Path
 HDR_OUTPUT_ROW = (
     '                        VRow {\n'
     '                            label: qsTr("HDR \u8F93\u51FA\u683C\u5F0F")\n'
-    '                            hint: qsTr("HDR10 \u9ED8\u8BA4；\u8865\u5E27\u56FA\u5B9A HDR10，\u9700\u8981 Windows HDR \u5F00\u542F")\n'
-    '                            VSeg { options: [{id:"0",label:"HDR10"},{id:"1",label:qsTr("scRGB \u6D6E\u70B9")}]; current: String(veyra.hdrOutputMode); onPicked: id => veyra.hdrOutputMode = Number(id) }\n'
+    '                            hint: qsTr("HDR10\uFF08\u63A8\u8350\uFF0C\u517C\u5BB9\u5168\u90E8\u8865\u5E27\uFF09\uFF1B\u9AD8\u7CBE\u5EA6\u6D6E\u70B9\u4EC5\u7528\u4E8E\u65E0\u8865\u5E27\u7CBE\u7EC6\u8C03\u8272\uFF0C\u5747\u9700\u5F00\u542F Windows HDR")\n'
+    '                            VSeg { options: [{id:"0",label:"HDR10"},{id:"1",label:qsTr("\u9AD8\u7CBE\u5EA6\u6D6E\u70B9")}]; current: String(veyra.hdrOutputMode); onPicked: id => veyra.hdrOutputMode = Number(id) }\n'
     '                        }'
 )
 

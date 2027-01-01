@@ -58,13 +58,9 @@ PATCHES = {
             "KLYSTRAL_VRAM_GROWTH_LIMIT_SETTER",
         ),
         (
-            "                    const auto timing=frameFlow->snapshot(now,false).enhancementProcessing;\n"
-            "                    const double transportFps=activeSource->info().averageFps*playbackRate;\n"
-            "                    const double budget=std::isfinite(transportFps)&&transportFps>0?800.0/transportFps:0;",
-            "                    const auto timing=frameFlow->snapshot(now,false).enhancementProcessing;\n"
-            "                    const double transportFps=activeSource->info().averageFps*playbackRate;\n"
+            "                    const double budget=std::isfinite(effectiveNrFps)&&effectiveNrFps>0?800.0/effectiveNrFps:0;",
             "                    const int budgetPercent=autoNrGpuBudgetPercent_.load();\n"
-            "                    const double budget=std::isfinite(transportFps)&&transportFps>0?(10.0*budgetPercent)/transportFps:0;",
+            "                    const double budget=std::isfinite(effectiveNrFps)&&effectiveNrFps>0?(10.0*budgetPercent)/effectiveNrFps:0;",
             "KLYSTRAL_AUTO_NR_BUDGET_USE",
         ),
         (
@@ -89,10 +85,10 @@ PATCHES = {
             "KLYSTRAL_VRAM_GROWTH_LIMIT_VALIDATE",
         ),
         (
-            '    if(key==QLatin1String("fullscreenMemoryProtection")){impl_->engine.setFullscreenMemoryProtection(impl_->prefBool("fullscreenMemoryProtection",false));emit snapshotChanged();}',
-            '    if(key==QLatin1String("fullscreenMemoryProtection")){impl_->engine.setFullscreenMemoryProtection(impl_->prefBool("fullscreenMemoryProtection",false));emit snapshotChanged();}\n'
+            '    if(key==QLatin1String("autoWindowsHdr"))syncAutoWindowsHdr(true);',
             '    if(key==QLatin1String("autoNrBudgetPercent"))impl_->engine.setAutoNrGpuBudgetPercent(impl_->prefs.value(QStringLiteral("autoNrBudgetPercent"),80).toInt());\n'
-            '    if(key==QLatin1String("fullscreenVramGrowthLimitMiB"))impl_->engine.setFullscreenVramGrowthLimitMiB(impl_->prefs.value(QStringLiteral("fullscreenVramGrowthLimitMiB"),0).toInt());',
+            '    if(key==QLatin1String("fullscreenVramGrowthLimitMiB"))impl_->engine.setFullscreenVramGrowthLimitMiB(impl_->prefs.value(QStringLiteral("fullscreenVramGrowthLimitMiB"),0).toInt());\n'
+            '    if(key==QLatin1String("autoWindowsHdr"))syncAutoWindowsHdr(true);',
             "KLYSTRAL_AUTO_NR_BUDGET_APPLY",
         ),
     ],
@@ -161,7 +157,7 @@ REQUIRED = {
         "void EngineController::setAutoNrGpuBudgetPercent(int percent){",
         "void EngineController::setFullscreenVramGrowthLimitMiB(int mebibytes){",
         "const int budgetPercent=autoNrGpuBudgetPercent_.load();",
-        "(10.0*budgetPercent)/transportFps",
+        "(10.0*budgetPercent)/effectiveNrFps",
         "const int configuredFullscreenLimitMiB=fullscreenVramGrowthLimitMiB_.load();",
     ],
     "src/ui/bridge/Preferences.cpp": [
@@ -195,7 +191,12 @@ def apply(root: Path, check_only: bool) -> list[str]:
             continue
         original = path.read_text(encoding="utf-8-sig")
         updated = original
-        if not check_only and all(needle in updated for needle in REQUIRED.get(relative, [])):
+        if relative == "qml/Veyra/SettingsPage.qml" and 'objectName: "set-auto-nr-gpu-budget"' in updated:
+            continue
+        if not check_only and (
+            all(needle in updated for needle in REQUIRED.get(relative, []))
+            or (relative == "qml/Veyra/SettingsPage.qml" and 'objectName: "set-auto-nr-gpu-budget"' in updated)
+        ):
             continue
         file_errors: list[str] = []
         for old, new, marker in replacements:

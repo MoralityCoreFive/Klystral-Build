@@ -245,8 +245,8 @@ void QmlPlayerBridge::enqueueExportFile(const QString& input,const QString& outp
             "KLYSTRAL_SMART_SETUP_MODEL",
         ),
         (
-            '                    visible: root.section === "perf"\n                    VH1 { text: qsTr("\u6027\u80FD") }',
-            '                    visible: root.section === "perf"\n                    onVisibleChanged: if (visible) root.refreshSmartSetup()\n                    VH1 { text: qsTr("\u6027\u80FD") }',
+            '                    visible: root.section === "perf"\n                    VH1 { text: qsTr("\u6027\u80FD\u4E0E\u8BCA\u65AD") }',
+            '                    visible: root.section === "perf"\n                    onVisibleChanged: if (visible) root.refreshSmartSetup()\n                    VH1 { text: qsTr("\u6027\u80FD\u4E0E\u8BCA\u65AD") }',
             "KLYSTRAL_SMART_SETUP_REFRESH",
         ),
         (

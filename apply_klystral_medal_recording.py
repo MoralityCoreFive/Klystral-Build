@@ -28,11 +28,11 @@ CHANGES = [
         },
     },
     {
-        "old": "OBS \u6E38\u620F\u91C7\u96C6\u517C\u5BB9\u5F00\u542F\u65F6，\u754C\u9762\u59CB\u7EC8\u8F6F\u4EF6\u7ED8\u5236",
-        "new": "\u6E38\u620F\u91C7\u96C6\u517C\u5BB9\u5F00\u542F\u65F6，\u754C\u9762\u59CB\u7EC8\u8F6F\u4EF6\u7ED8\u5236",
+        "old": "\u76F4\u64AD / OBS \u517C\u5BB9\u751F\u6548\u65F6，\u754C\u9762\u59CB\u7EC8\u8F6F\u4EF6\u7ED8\u5236",
+        "new": "\u76F4\u64AD / OBS \u517C\u5BB9\u751F\u6548\u65F6，\u754C\u9762\u59CB\u7EC8\u4EE5\u8F6F\u4EF6\u7ED8\u5236",
         "locales": {
             "zh-TW": "\u904A\u6232\u64F7\u53D6\u76F8\u5BB9\u958B\u555F\u6642，\u4ECB\u9762\u4E00\u5F8B\u4EE5\u8EDF\u9AD4\u7E6A\u88FD",
-            "en": "With game-capture compatibility on, the interface is always rendered in software.",
+            "en": "With Live / OBS compatibility active, the interface is always rendered in software.",
             "ja": "ゲームキャプチャ\u4E92\u63DBを\u6709\u52B9にすると、インターフェースは\u5E38にソフトウェアで\u63CF\u753Bされます。",
             "ko": "게임 캡처 호환성을 켜면 인터페이스가 항상 소프트웨어로 렌더링됩니다.",
             "es": "Con la compatibilidad de captura de juegos activada, la interfaz siempre se renderiza por software.",
@@ -43,11 +43,11 @@ CHANGES = [
         },
     },
     {
-        "old": "OBS \u6E38\u620F\u91C7\u96C6\u517C\u5BB9\u5DF2\u8BA9\u754C\u9762\u8F6F\u4EF6\u7ED8\u5236，\u5C0F\u98DE\u673A OSD \u53EA\u663E\u793A\u5728\u89C6\u9891\u4E0A",
-        "new": "\u6E38\u620F\u91C7\u96C6\u517C\u5BB9\u5DF2\u8BA9\u754C\u9762\u8F6F\u4EF6\u7ED8\u5236，\u5C0F\u98DE\u673A OSD \u53EA\u663E\u793A\u5728\u89C6\u9891\u4E0A",
+        "old": "\u76F4\u64AD / OBS \u517C\u5BB9\u5DF2\u8BA9\u754C\u9762\u8F6F\u4EF6\u7ED8\u5236，\u5C0F\u98DE\u673A OSD \u53EA\u663E\u793A\u5728\u89C6\u9891\u4E0A",
+        "new": "\u76F4\u64AD / OBS \u517C\u5BB9\u5DF2\u8BA9\u754C\u9762\u4EE5\u8F6F\u4EF6\u7ED8\u5236，\u5C0F\u98DE\u673A OSD \u53EA\u663E\u793A\u5728\u89C6\u9891\u4E0A",
         "locales": {
             "zh-TW": "\u904A\u6232\u64F7\u53D6\u76F8\u5BB9\u5DF2\u8B93\u4ECB\u9762\u4EE5\u8EDF\u9AD4\u7E6A\u88FD，\u5C0F\u98DB\u6A5F OSD \u53EA\u986F\u793A\u5728\u5F71\u7247\u4E0A",
-            "en": "Game-capture compatibility renders the interface in software, so the RTSS OSD appears only on the video.",
+            "en": "Live / OBS compatibility renders the interface in software, so the RTSS OSD appears only on the video.",
             "ja": "ゲームキャプチャ\u4E92\u63DBではインターフェースをソフトウェア\u63CF\u753Bするため、RTSS の OSD は\u6620\u50CFのみに\u8868\u793Aされます。",
             "ko": "게임 캡처 호환성은 인터페이스를 소프트웨어로 렌더링하므로 RTSS OSD가 영상에만 표시됩니다.",
             "es": "La compatibilidad de captura de juegos renderiza la interfaz por software, por lo que el OSD de RTSS solo aparece en el vídeo.",
@@ -58,11 +58,11 @@ CHANGES = [
         },
     },
     {
-        "old": "OBS \u6E38\u620F\u91C7\u96C6\u517C\u5BB9",
-        "new": "OBS / Medal \u6E38\u620F\u91C7\u96C6\u517C\u5BB9",
+        "old": "\u76F4\u64AD / OBS \u517C\u5BB9",
+        "new": "\u76F4\u64AD / OBS / Medal \u517C\u5BB9",
         "locales": {
             "zh-TW": "OBS / Medal \u904A\u6232\u64F7\u53D6\u76F8\u5BB9",
-            "en": "Game capture compatibility (OBS / Medal)",
+            "en": "Live / game capture compatibility (OBS / Medal)",
             "ja": "OBS / Medal ゲームキャプチャ\u4E92\u63DB",
             "ko": "OBS / Medal 게임 캡처 호환성",
             "es": "Compatibilidad de captura de juegos (OBS / Medal)",
@@ -73,11 +73,11 @@ CHANGES = [
         },
     },
     {
-        "old": "\u4EC5\u91C7\u96C6\u89C6\u9891；\u754C\u9762\u8F6F\u4EF6\u7ED8\u5236，\u90E8\u5206\u9634\u5F71\u4E0E\u6A21\u7CCA\u7B80\u5316",
-        "new": "Medal \u6216 OBS \u65E0\u6CD5\u91C7\u96C6\u89C6\u9891\u65F6\u542F\u7528；\u754C\u9762\u8F6F\u4EF6\u7ED8\u5236，\u90E8\u5206\u9634\u5F71\u4E0E\u6A21\u7CCA\u7B80\u5316",
+        "old": "\u8F6F\u4EF6\u7ED8\u5236：\u517C\u5BB9\u6027\u6700\u597D，\u4E0D\u5360\u663E\u5B58，\u4E0D\u548C\u89C6\u9891\u62A2 GPU；\u90E8\u5206\u9634\u5F71\u4E0E\u6A21\u7CCA\u7B80\u5316",
+        "new": "\u8F6F\u4EF6\u7ED8\u5236：\u517C\u5BB9\u6027\u6700\u597D，\u4E0D\u5360\u663E\u5B58，\u4E0D\u548C\u89C6\u9891\u62A2 GPU；\u90E8\u5206\u9634\u5F71\u4E0E\u6A21\u7CCA\u7B80\u5316。Medal / OBS \u65E0\u6CD5\u91C7\u96C6\u65F6\u53EF\u5C1D\u8BD5\u6B64\u6A21\u5F0F。",
         "locales": {
             "zh-TW": "Medal \u6216 OBS \u7121\u6CD5\u64F7\u53D6\u5F71\u7247\u6642\u555F\u7528；\u4ECB\u9762\u4EE5\u8EDF\u9AD4\u7E6A\u88FD，\u90E8\u5206\u9670\u5F71\u8207\u6A21\u7CCA\u6548\u679C\u6703\u7C21\u5316",
-            "en": "Enable this if Medal or OBS cannot capture the video. The interface uses software rendering, with some shadows and blur simplified.",
+            "en": "Software rendering offers the best compatibility, uses no video memory, and avoids competing with video for the GPU. Some shadows and blur are simplified. Try it if Medal or OBS cannot capture the video.",
             "ja": "Medal または OBS で\u6620\u50CFをキャプチャできない\u5834\u5408に\u6709\u52B9にしてください。インターフェースはソフトウェア\u63CF\u753Bになり、\u4E00\u90E8の\u5F71とぼかしが\u7C21\u7565\u5316されます。",
             "ko": "Medal 또는 OBS가 영상을 캡처하지 못할 때 켜세요. 인터페이스는 소프트웨어로 렌더링되며 일부 그림자와 흐림 효과가 단순화됩니다.",
             "es": "Actívalo si Medal u OBS no pueden capturar el vídeo. La interfaz usa renderizado por software y simplifica algunas sombras y desenfoques.",
@@ -134,7 +134,7 @@ NEW_ENTRIES = [
     },
 ]
 
-LANGUAGES = {"zh-TW", "en", "ja", "ko", "es", "fr", "de", "pt-BR", "ru"}
+LANGUAGES = {"en"}
 
 
 def read(root: Path, path: Path) -> str:

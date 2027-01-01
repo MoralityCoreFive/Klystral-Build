@@ -38,8 +38,15 @@ inline FailedBackend memoryBudgetFallback(bool frameGeneration, bool nr, bool dl
         "KLYSTRAL_MEMORY_BUDGET_STATE",
     ),
     "src/pipeline/EnhanceGraph.cpp": (
-        '        if(usage>=budget||required>(stagedSr?available*4/5:available)){veyra::log::error("memory","insufficient adapter budget for requested graph and SDK reservation; dimensions unchanged");return false;}',
-        '        if(usage>=budget||required>(stagedSr?available*4/5:available)){\n'
+        "        if (usage >= budget || required > limit) {\n"
+        "            if (rifeBytes && required - rifeBytes <= limit && usage < budget) {\n"
+        "                failedBackend_ = engine::FailedBackend::Fg;\n"
+        "                veyra::log::error(\"rife\",std::format(\"insufficient adapter budget for {}X: RIFE resources require {} MiB\",desc_.fgMultiplier,rifeBytes>>20));\n"
+        "            }\n"
+        "            veyra::log::error(\"memory\",\"insufficient adapter budget for requested graph and SDK reservation; dimensions unchanged\");\n"
+        "            return false;\n"
+        "        }",
+        '        if (usage >= budget || required > limit) {\n'
         '            memoryBudgetFailure_=true;\n'
         '            failedBackend_=engine::memoryBudgetFallback(fgEnabled_,nrEnabled_,(dlaaInstances+dlaaCopies)>0,srEnabled_,desc_.convertVideoHdr());\n'
         '            const char* fallback=failedBackend_==engine::FailedBackend::Fg?"frame-generation":\n'
@@ -57,8 +64,8 @@ inline FailedBackend memoryBudgetFallback(bool frameGeneration, bool nr, bool dl
         "KLYSTRAL_MEMORY_BUDGET_RESET",
     ),
     "src/engine/EngineController.cpp": (
-        "                    if(retryLow)backendRecoveryWarning+=vfgLowWarning;\n                    else if(selected.settings.frameGenerationBackend==FrameGenerationBackend::Anr&&failure==FailedBackend::Fg)",
-        "                    if(retryLow)backendRecoveryWarning+=vfgLowWarning;\n"
+        "                    if(retryLow)backendRecoveryWarning+=vfgFaultWarningText(keptHigh,cudaPoisonedBeforeShutdown);\n                    else if(selected.settings.frameGenerationBackend==FrameGenerationBackend::Anr&&failure==FailedBackend::Fg)",
+        "                    if(retryLow)backendRecoveryWarning+=vfgFaultWarningText(keptHigh,cudaPoisonedBeforeShutdown);\n"
         "                    else if(graph->memoryBudgetFailure()){\n"
         "                        const wchar_t* stage=failure==FailedBackend::Fg?L\"frame generation\":failure==FailedBackend::Nr?L\"noise reduction\":\n"
         "                            failure==FailedBackend::Dlaa?L\"DLAA\":failure==FailedBackend::Sr?L\"super resolution\":L\"HDR conversion\";\n"
@@ -69,7 +76,8 @@ inline FailedBackend memoryBudgetFallback(bool frameGeneration, bool nr, bool dl
     ),
     "tests/unit/RepairContractTests.cpp": (
         "        engine::EnhancementSettings requested;requested.nr=requested.sr=true;requested.multiplier=2;requested.audioOffsetMs=37;",
-        """        check(engine::memoryBudgetFallback(true,true,true,true,true)==engine::FailedBackend::Fg,
+        """        // KLYSTRAL_MEMORY_BUDGET_FALLBACK_TESTS
+        check(engine::memoryBudgetFallback(true,true,true,true,true)==engine::FailedBackend::Fg,
               "memory fallback removes frame generation first while preserving spatial effects");
         check(engine::memoryBudgetFallback(false,true,true,true,true)==engine::FailedBackend::Nr,
               "memory fallback removes NR before reducing spatial resolution");
@@ -95,6 +103,8 @@ def apply(root: Path, check: bool) -> list[str]:
             continue
         text = path.read_text(encoding="utf-8-sig")
         if marker in text or new in text:
+            continue
+        if relative == "src/engine/EngineController.cpp" and marker == "KLYSTRAL_MEMORY_BUDGET_NOTICE" and "else if(graph->memoryBudgetFailure())" in text:
             continue
         if relative == "include/veyra/engine/BackendRecovery.h" and "inline FailedBackend memoryBudgetFallback(" in text:
             # Treat the helper signature as the idempotence marker even if a

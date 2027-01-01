@@ -96,6 +96,10 @@ def apply(root: Path, check: bool) -> list[str]:
         content = path.read_text(encoding="utf-8")
         if new in content:
             continue
+        if marker == "KLYSTRAL_PRESET_QUALITY_SNAPSHOT_METHOD" and "saveQualityComparisonSnapshotBesidePreset()" in content:
+            continue
+        if marker == "KLYSTRAL_PRESET_QUALITY_SNAPSHOT_SAVE" and "QualitySnapshotStore::save(" in content:
+            continue
         if old not in content:
             errors.append(f"cannot locate insertion anchor in {relative}: {marker}")
             continue

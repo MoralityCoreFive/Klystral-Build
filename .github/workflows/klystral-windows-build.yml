@@ -121,6 +121,8 @@ jobs:
           python "$env:GITHUB_WORKSPACE\apply_klystral_audio_quality.py" --root $source --check
           python "$env:GITHUB_WORKSPACE\apply_klystral_hdr_metadata.py" --root $source --apply
           python "$env:GITHUB_WORKSPACE\apply_klystral_hdr_metadata.py" --root $source --check
+          python "$env:GITHUB_WORKSPACE\apply_klystral_windows_macro_compat.py" --root $source --apply
+          python "$env:GITHUB_WORKSPACE\apply_klystral_windows_macro_compat.py" --root $source --check
           python "$env:GITHUB_WORKSPACE\apply_klystral_hdr_status.py" --root $source --apply
           python "$env:GITHUB_WORKSPACE\apply_klystral_hdr_status.py" --root $source --check
           python "$env:GITHUB_WORKSPACE\apply_klystral_preset_quality_snapshots.py" --root $source --apply

@@ -379,7 +379,11 @@ jobs:
           Copy-Item C:\b\Klystral.UpdateWorker.exe $versionRoot
           Copy-Item C:\b\Klystral.FrameAnalyzer.exe $versionRoot
           Copy-Item C:\b\portable-update-trust.json $stage
-          Copy-Item C:\b\qml\Veyra "$versionRoot\qml\Veyra" -Recurse
+          $qmlModule = 'C:\b\qml\Klystral'
+          if (-not (Test-Path -LiteralPath $qmlModule -PathType Container)) {
+            throw "The deployed Klystral QML module is missing: $qmlModule"
+          }
+          Copy-Item -LiteralPath $qmlModule -Destination "$versionRoot\qml\Klystral" -Recurse
           $shaderRoot = (Resolve-Path C:\b\shaders).Path
           Get-ChildItem $shaderRoot -Recurse -Filter *.dxil | ForEach-Object {
             $dst = Join-Path "$versionRoot\shaders" $_.FullName.Substring($shaderRoot.Length + 1)

@@ -82,7 +82,6 @@ jobs:
           if ($actual -ne $env:UPSTREAM_COMMIT) { throw "Upstream source mismatch: got $actual expected $env:UPSTREAM_COMMIT" }
           python "$env:GITHUB_WORKSPACE\apply_klystral_rebrand.py" --root $source --apply
           python "$env:GITHUB_WORKSPACE\apply_klystral_rebrand.py" --root $source --check
-          python "$source\scripts\klystral-rebrand-check.py" $source
           python "$env:GITHUB_WORKSPACE\apply_klystral_diagnostics.py" --root $source --apply
           python "$env:GITHUB_WORKSPACE\apply_klystral_diagnostics.py" --root $source --check
           python "$env:GITHUB_WORKSPACE\apply_klystral_playback_upgrade.py" --root $source --apply
@@ -143,6 +142,9 @@ jobs:
           python "$env:GITHUB_WORKSPACE\apply_klystral_portable_path_compat.py" --root $source --check
           python "$env:GITHUB_WORKSPACE\apply_klystral_iptv_playlist.py" --root $source --apply
           python "$env:GITHUB_WORKSPACE\apply_klystral_iptv_playlist.py" --root $source --check
+          python "$env:GITHUB_WORKSPACE\apply_klystral_qml_module.py" --root $source --apply
+          python "$env:GITHUB_WORKSPACE\apply_klystral_qml_module.py" --root $source --check
+          python "$source\scripts\klystral-rebrand-check.py" $source
           New-Item -ItemType Directory -Force "$source\klystral-patches" | Out-Null
           Copy-Item "$env:GITHUB_WORKSPACE\apply_klystral_*.py" "$source\klystral-patches\"
           Copy-Item "$env:GITHUB_WORKSPACE\assets" "$source\klystral-patches\assets" -Recurse

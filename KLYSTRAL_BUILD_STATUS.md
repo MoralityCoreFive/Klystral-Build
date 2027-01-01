@@ -2,9 +2,9 @@
 
 ## Current release baseline
 
-GitHub's latest published stable release before this update is **1.2.8 NVIDIA Windows x64 portable**. This update targets **1.2.9** and pins source tag `v2.2.7` at commit `41c34fad845625b09c5c553c6abf6a50da7d90f3`.
+GitHub's latest published stable release before this update is **1.2.9 NVIDIA Windows x64 portable**. This update targets **1.2.10** and pins source tag `v2.2.7` at commit `41c34fad845625b09c5c553c6abf6a50da7d90f3`.
 
-The Windows build kit applies the full Klystral patch sequence to a clean pinned source checkout. It includes English-only application text, runtime readiness and feature activation checks, Smart Setup, quality comparison and motion-review tools, playback and audio diagnostics, HDR state refresh, portable settings backup, playlist support, and safer memory-budget recovery.
+The Windows build kit applies the full Klystral patch sequence to a clean pinned source checkout. It includes English-only application text, runtime readiness and feature activation checks, Smart Setup, quality comparison and motion-review tools, playback and audio diagnostics, HDR state refresh, portable settings backup, playlist support, safer memory-budget recovery, and a Klystral-owned deployed QML module path.
 
 ## Required release evidence
 

@@ -2,6 +2,7 @@
 """Small post-apply audit for the Klystral fork surface."""
 from pathlib import Path
 import json
+import re
 import sys
 
 root=Path(sys.argv[1] if len(sys.argv)>1 else ".").resolve()
@@ -18,12 +19,15 @@ integration_notes=(root/"third_party/gpu-dis/KLYSTRAL_INTEGRATION.md",
                    root/"third_party/redduke/KLYSTRAL_ORIGIN.md",
                    root/"third_party/soundtouch/KLYSTRAL_ORIGIN.md")
 checks={
- "Klystral project version": (root/"CMakeLists.txt").is_file() and "project(klystral VERSION 0.1.0 LANGUAGES C CXX)" in (root/"CMakeLists.txt").read_text(encoding="utf-8"),
+ "Klystral project version": (root/"CMakeLists.txt").is_file() and re.search(r"project\(klystral VERSION [0-9]+\.[0-9]+\.[0-9]+ LANGUAGES C CXX\)", (root/"CMakeLists.txt").read_text(encoding="utf-8")) is not None,
  "Klystral launcher identity": (root/"include/veyra/base/PortableLayout.h").is_file() and 'launcherName = L"Klystral.exe"' in (root/"include/veyra/base/PortableLayout.h").read_text(encoding="utf-8"),
  "Updater default disabled": (root/"include/veyra/ui/UpdateChecker.h").is_file() and "QUrl endpoint = veyra::portable::releaseApiUrl()" in (root/"include/veyra/ui/UpdateChecker.h").read_text(encoding="utf-8"),
  "Updater blank-channel guard": (root/"src/ui/UpdateChecker.cpp").is_file() and "if (endpoint_.isEmpty())" in (root/"src/ui/UpdateChecker.cpp").read_text(encoding="utf-8"),
  "No inherited update repository": (root/"src/base/PortableUpdateManifest.cpp").is_file() and "QStringLiteral(KLYSTRAL_RELEASE_REPOSITORY).isEmpty()" in (root/"src/base/PortableUpdateManifest.cpp").read_text(encoding="utf-8"),
  "Klystral icon installed": (root/"assets/veyra.ico").is_file(),
+"Klystral QML module installed": (root/"qml/Klystral/Main.qml").is_file() and (root/"qml/Klystral/qmldir").read_text(encoding="utf-8").startswith("module Klystral\n") and not (root/"qml"/"Veyra").exists(),
+"Klystral QML entry point selected": 'engine.loadFromModule("Klystral", "Main");' in (root/"apps/veyra-qml/main.cpp").read_text(encoding="utf-8") and 'QStringLiteral("/qml/Klystral")' in (root/"apps/veyra-qml/main.cpp").read_text(encoding="utf-8"),
+"Klystral update package entry point": 'qml/klystral/main.qml' in (root/"scripts/package-portable-update.py").read_text(encoding="utf-8").lower(),
  "Virtual camera uses Klystral device identity": (root/"src/virtualcam/virtualcam-guid.h").is_file() and "Klystral Virtual Camera" in (root/"src/virtualcam/virtualcam-guid.h").read_text(encoding="utf-8"),
  "Virtual camera module uses matching CLSID": (root/"third_party/obs_virtualcam/module/virtualcam-module.cpp").is_file() and "CLSID_Klystral_VirtualVideo" in (root/"third_party/obs_virtualcam/module/virtualcam-module.cpp").read_text(encoding="utf-8"),
  "Virtual camera product files have no upstream product label": all(p.is_file() and "Veyra" not in p.read_text(encoding="utf-8") for p in camera_product_files),

@@ -29,7 +29,7 @@ REQUIRED_VERSIONED = (
     "libcrypto-3-x64.dll",
     "libssl-3-x64.dll",
     "licenses/remoteplay/openssl/copyright",
-    "qml/Veyra/qmldir",
+    "qml/Klystral/qmldir",
     "qml/QtCore/qmldir",
     "qml/QtCore/qtqmlcoreplugin.dll",
     "qml/QtQuick/Dialogs/qmldir",
@@ -120,14 +120,14 @@ def validate_entries(
             pass
 
         version_root = f"versions/{version}/"
-        module_path = version_root + "qml/Veyra/qmldir"
+        module_path = version_root + "qml/Klystral/qmldir"
         if module_path in files:
             try:
                 first_line = read(module_path).decode("utf-8-sig").splitlines()[0]
-                if first_line != "module Veyra":
-                    errors.append(f"{label} inherited QML import directory must declare module Veyra")
+                if first_line != "module Klystral":
+                    errors.append(f"{label} Klystral QML module descriptor has the wrong module name")
             except (OSError, UnicodeDecodeError, IndexError, KeyError):
-                errors.append(f"{label} has an unreadable Veyra QML module descriptor")
+                errors.append(f"{label} has an unreadable Klystral QML module descriptor")
 
         for rel in PE_FILES:
             if rel in files and not is_windows_x64_pe(read(rel)):
